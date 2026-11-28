@@ -36,6 +36,8 @@ interface AccountFieldsProps {
   canChangeKind: boolean;
   // An existing account: More options starts open when something in it isn't the default
   editing?: boolean;
+  // What an existing account's interest has built up so far, which a blank Pending interest keeps
+  builtUp?: number | null;
   // Shown after the name, e.g. the "Where you get paid" switch
   afterKind?: ReactNode;
   // Shown after that for savings, e.g. the payments that pay in
@@ -58,6 +60,7 @@ export const AccountFields = ({
   today,
   canChangeKind,
   editing = false,
+  builtUp = null,
   afterKind,
   beforeCounts,
   showCounts = true,
@@ -135,6 +138,7 @@ export const AccountFields = ({
             errors={errors}
             balance={parseMoney(draft.balance)}
             today={today}
+            builtUp={builtUp}
           />
         </section>
       ) : null}

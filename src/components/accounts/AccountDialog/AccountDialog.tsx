@@ -1,7 +1,14 @@
 import { ArrowRight, ChevronRight, Repeat } from 'lucide-react';
 import { useBudget } from '~/hooks/useBudget';
 import { usePayCycle } from '~/hooks/usePayCycle';
-import { accountOf, isStale, spendingOf, toAccounts, updatedText } from '~/lib/accounts';
+import {
+  accountOf,
+  isStale,
+  pendingInterest,
+  spendingOf,
+  toAccounts,
+  updatedText
+} from '~/lib/accounts';
 import { cn } from '~/lib/cn';
 import { formatShortDate } from '~/lib/dates';
 import { formatMoney } from '~/lib/format';
@@ -116,6 +123,7 @@ export const AccountDialog = () => {
           // A new account's type was chosen first; an existing one's can change under More options
           canChangeKind={!!account && dialog.canChangeKind}
           editing={!!account}
+          builtUp={account ? pendingInterest(account, today) : null}
           showCounts={dialog.showCounts}
           showLogo
           afterKind={

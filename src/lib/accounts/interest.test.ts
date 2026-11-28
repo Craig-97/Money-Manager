@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkInterestDraft, EMPTY_INTEREST_DRAFT } from '~/components/accounts';
 import {
+  estimatedPending,
   hasMatured,
   interestLine,
   interestPerPayment,
@@ -73,19 +74,28 @@ describe('savings interest', () => {
     expect(nextMonthlyInterest(31, day('2026-11-02'))).toEqual(day('2026-11-30'));
   });
 
+  it('estimates what’s pending from the last payment, as it would have been earning', () => {
+    // 29 days since 3 Sep, as pendingInterest counts them
+    expect(
+      estimatedPending({ balance: 8650, interest: monthly(3, { next: '2026-10-03' }) }, TODAY)
+    ).toBe(30.31);
+    // A fixed term has no payment before, so nothing yet
+    expect(
+      estimatedPending(
+        {
+          balance: 8650,
+          interest: { rate: 4.5, frequency: 'MATURITY', day: 3, nextDate: day('2027-09-03') }
+        },
+        TODAY
+      )
+    ).toBe(0);
+  });
+
   it('counts interest so far from the payment before', () => {
     expect(previousInterestDate(monthly(3, { next: '2026-10-03' }))).toEqual(day('2026-09-03'));
     expect(previousInterestDate(monthly(31, { next: '2026-10-31' }))).toEqual(day('2026-09-30'));
     expect(
-      previousInterestDate({
-        rate: 5,
-        frequency: 'MATURITY',
-        day: 3,
-        nextDate: day('2027-09-03'),
-        accrued: 0,
-        accruedTo: null,
-        added: []
-      })
+      previousInterestDate({ frequency: 'MATURITY', day: 3, nextDate: day('2027-09-03') })
     ).toBeNull();
   });
 
@@ -213,10 +223,10 @@ describe('interest as typed', () => {
     expect(check('').input).not.toHaveProperty('pending');
     expect(check('53.45').input).toMatchObject({ pending: 53.45 });
     expect(check('lots').errors.pending).toBe('Enter an amount, like 12.50');
-    // Editing: the figure it started with stays the app's own; a new one, or clearing it, goes
+    // Editing: the figure it started with, or a blank box, leaves the app's own; a new one goes
     const before = { ...monthlyDraft, pending: '10.37' };
     expect(check('10.37', before).input).not.toHaveProperty('pending');
     expect(check('53.45', before).input).toMatchObject({ pending: 53.45 });
-    expect(check('', before).input).toMatchObject({ pending: 0 });
+    expect(check('', before).input).not.toHaveProperty('pending');
   });
 });
