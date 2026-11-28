@@ -10,8 +10,7 @@ export const LandingFooter = () => (
   <footer className={cn(wrapClasses, 'pb-7 md:pb-8')}>
     <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5 text-[13px] font-semibold text-muted md:pt-6 md:text-sm">
       <div className="inline-flex items-center gap-2 md:gap-2.5">
-        <BrandMark className="size-[26px] rounded-lg text-[13px] md:size-7 md:rounded-[9px] md:text-sm" />
-        © Money Manager
+        <BrandMark className="size-[26px] md:size-7" />© Money Manager
       </div>
       <div className="flex gap-1">
         <PageLink page="signIn" to={ROUTES.signIn} className={linkClasses}>
