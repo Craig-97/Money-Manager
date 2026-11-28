@@ -29,7 +29,6 @@ const carFinance: FakeRecurringPayment = {
   type: 'EXPENSE',
   firstPaymentDate: apiDate('2026-01-15'),
   lastPaymentDate: null,
-  nextDueDate: null,
   thisCycle: [],
   renewalDate: null,
   debt: { balance: 6860, startingBalance: 12000, apr: 6.9, balanceUpdatedAt: null }
@@ -172,7 +171,6 @@ const mortgageEnding = (rateEndsOn: string | null): FakeRecurringPayment => ({
   type: 'EXPENSE',
   firstPaymentDate: apiDate('2025-10-28'),
   lastPaymentDate: null,
-  nextDueDate: null,
   thisCycle: [],
   renewalDate: null,
   debt: {
@@ -789,7 +787,6 @@ describe('a payment on a weekend', () => {
     type: 'EXPENSE',
     firstPaymentDate: apiDate('2026-01-24'),
     lastPaymentDate: null,
-    nextDueDate: null,
     thisCycle: [],
     renewalDate: null
   };

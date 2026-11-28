@@ -10,7 +10,6 @@ import {
 import { fromApiDate } from '../dates';
 import { BankHolidays } from '../payday';
 import { DateMove, DEFAULT_NON_WORKING_DAY, goesOutOn } from './nonWorkingDay';
-import { nextOccurrence } from './recurrence';
 import {
   DEFAULT_REMINDER_SETTINGS,
   ReminderSettings,
@@ -138,10 +137,8 @@ const toRecurringPayment = (
   const firstPaymentDate = fromApiDate(payment.firstPaymentDate) ?? today;
   const lastPaymentDate = fromApiDate(payment.lastPaymentDate);
   const move = { ...usualMove, rule: payment.nonWorkingDay ?? usualMove.rule };
-  // Payments saved before the API tracked due dates don't have one, so work it out
-  const scheduled =
-    fromApiDate(payment.nextDueDate) ??
-    nextOccurrence({ firstPaymentDate, frequency: payment.frequency, lastPaymentDate }, today);
+  // None once the payment has ended
+  const scheduled = fromApiDate(payment.nextDueDate);
   const dueDate = scheduled && goesOutOn(scheduled, move);
 
   return {
