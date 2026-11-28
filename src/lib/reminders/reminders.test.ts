@@ -425,7 +425,8 @@ describe('savings interest', () => {
       day: 1,
       nextDate: day(next),
       accrued: 0,
-      accruedTo: null,
+      // Counted up to today
+      accruedTo: TODAY,
       added
     },
     purpose: null,
@@ -467,7 +468,8 @@ describe('savings interest', () => {
     expect(newReminders(ahead).map(item => item.kind)).not.toContain('interest');
     expect(upcomingReminders(ahead).find(item => item.kind === 'interest')).toMatchObject({
       name: 'Easy access interest',
-      body: 'About £14.09 · added on Sun 1 Nov'
+      // 30 days of a monthly payment's share of 4.1% on £4,200, as the app will add it
+      body: 'About £13.89 · added on Sun 1 Nov'
     });
     const today = sources({ accounts: [easy('2026-10-02')] });
     expect(newReminders(today).map(item => item.kind)).not.toContain('interest');

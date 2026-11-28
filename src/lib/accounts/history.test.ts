@@ -60,10 +60,16 @@ describe('balanceChanges', () => {
   });
 
   it('leads with the next interest, worked out ahead, on savings paid on a schedule', () => {
-    const [next] = balanceChanges(easyAccess, { records, next: true });
+    // £8 built up by 20 Oct, then 12 more days to 1 Nov at today's balance
+    const counted = {
+      ...easyAccess,
+      interest: { ...easyAccess.interest, accrued: 8, accruedTo: new Date(2026, 9, 20) }
+    };
+    const [next] = balanceChanges(counted, { records, next: true });
 
-    // A twelfth of 4.1% AER, compounding, on £4,200
-    const month = Math.round(4200 * (1.041 ** (1 / 12) - 1) * 100) / 100;
+    // A day's share of a twelfth of 4.1% AER, compounding, on £4,200
+    const daily = (4200 * 12 * (1.041 ** (1 / 12) - 1)) / 365;
+    const month = Math.round((8 + daily * 12) * 100) / 100;
     expect(next).toMatchObject({
       kind: 'DUE',
       label: 'Interest due',
