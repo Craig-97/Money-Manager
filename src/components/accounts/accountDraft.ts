@@ -18,7 +18,7 @@ export interface InterestDraft {
   day: string;
   // The next payment, for the others: 'YYYY-MM-DD'
   nextDate: string;
-  // What the bank says is built up and not paid yet; blank for none
+  // What the bank says is built up and not paid yet; blank leaves the app to work it out
   pending: string;
 }
 
@@ -117,8 +117,8 @@ export interface InterestDraftErrors {
  * What's wrong with interest as typed, and the interest as the API takes it: null for none. A rate
  * on its own is shown only; saying when it's paid needs a rate, a day for monthly and a date after
  * today for the others. Unchanged from `before`, a date that has since gone by is fine. Pending
- * interest goes only when it changed, so the app's own unrounded figure carries on otherwise; blank
- * is none.
+ * interest goes only when it's typed and changed, so otherwise the app's own figure carries on, or
+ * a new schedule is counted from the last payment.
  */
 export const checkInterestDraft = (
   draft: InterestDraft,
@@ -127,7 +127,7 @@ export const checkInterestDraft = (
   const { rate, valid } = parseRate(draft.rate);
   const day = Number(draft.day.trim());
   const next = parseIsoDate(draft.nextDate);
-  const pending = draft.pending.trim() ? parseMoney(draft.pending) : 0;
+  const pending = draft.pending.trim() ? parseMoney(draft.pending) : undefined;
   const unchanged = !!before && sameInterest(draft, before);
   const monthly = draft.frequency === 'MONTHLY';
   const errors: InterestDraftErrors = {
@@ -156,7 +156,7 @@ export const checkInterestDraft = (
           ...(monthly ? { day } : {}),
           ...(draft.frequency && !monthly ? { nextDate: draft.nextDate } : {}),
           ...(draft.frequency &&
-          pending !== null &&
+          typeof pending === 'number' &&
           !samePending(draft, before ?? EMPTY_INTEREST_DRAFT)
             ? { pending }
             : {})

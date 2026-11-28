@@ -192,7 +192,7 @@ export const pendingDebtInterest = (
 
 /*
  * The day a debt's interest has built up from, as the API counts it: its last scheduled payment,
- * or when its balance was typed in from a statement since then
+ * which a balance typed in is after, or when the balance was set before its first
  */
 export const debtInterestSince = (debt: DebtPayment) => {
   const { dueDate, debt: owed } = debt;
@@ -201,7 +201,5 @@ export const debtInterestSince = (debt: DebtPayment) => {
         -1
       ) ?? null)
     : null;
-  const set = owed.balanceUpdatedAt;
-  if (set && (!previous || set > previous)) return set;
-  return previous;
+  return previous ?? owed.balanceUpdatedAt;
 };

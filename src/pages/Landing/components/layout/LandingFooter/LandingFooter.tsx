@@ -19,7 +19,7 @@ export const LandingFooter = () => (
           <a
             href="#top"
             className="inline-flex h-11 items-center gap-[9px] text-text no-underline md:gap-2.5">
-            <BrandMark className="md:size-[34px] md:rounded-[11px] md:text-[17px]" />
+            <BrandMark className="md:size-[34px]" />
             <span className="text-base font-extrabold tracking-[-0.02em] md:text-[17px]">
               Money Manager
             </span>

@@ -51,7 +51,7 @@ export const AuthLayout = ({
         page="landing"
         to={ROUTES.home}
         className="relative inline-flex items-center gap-2.5 self-start text-hero-text no-underline">
-        <BrandMark className="size-[34px] rounded-[11px] bg-hero-text text-[17px] text-hero-bg" />
+        <BrandMark className="size-[34px]" />
         <span className="text-[17px] font-extrabold tracking-[-0.02em]">Money Manager</span>
       </PageLink>
       {panel}

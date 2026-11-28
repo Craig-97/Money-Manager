@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { AccountInterestInput } from '~/graphql/generated';
 import { useBackToAccount } from '~/hooks/useBackToAccount';
-import { Account } from '~/lib/accounts';
+import { Account, pendingInterest } from '~/lib/accounts';
 import { useAccountQuickStore } from '~/state/accountQuick';
 import { Modal, ModalActions } from '../../ui';
 import { checkInterestDraft, InterestDraft, interestDraftOf } from '../accountDraft';
@@ -78,6 +78,7 @@ export const InterestDialog = ({ accounts, today, onSave }: InterestDialogProps)
         errors={submitted ? check.errors : {}}
         balance={account.balance}
         today={today}
+        builtUp={pendingInterest(account, today)}
       />
     </Modal>
   );
