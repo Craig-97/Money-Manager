@@ -1,8 +1,21 @@
 import { InterestFrequency } from '~/graphql/generated';
-import { FREQUENCY_NAMES, interestPerPayment, nextMonthlyInterest } from '~/lib/accounts';
+import {
+  FREQUENCY_NAMES,
+  interestPerPayment,
+  nextInterestPayment,
+  nextMonthlyInterest
+} from '~/lib/accounts';
 import { addDays, formatShortDate, parseIsoDate, toIsoDate } from '~/lib/dates';
-import { formatMoney } from '~/lib/format';
-import { DatePicker, FieldError, FieldHint, Label, Select, TextInput } from '../../form';
+import { formatMoney, parseMoney } from '~/lib/format';
+import {
+  AmountInput,
+  DatePicker,
+  FieldError,
+  FieldHint,
+  Label,
+  Select,
+  TextInput
+} from '../../form';
 import { InterestDraft, InterestDraftErrors } from '../accountDraft';
 
 // A select can't hold an empty value, so not said yet has one of its own
@@ -17,11 +30,11 @@ const OPTIONS: { value: FrequencyChoice; label: string }[] = [
   }))
 ];
 
-const THEN: Record<InterestFrequency, string> = {
-  MONTHLY: 'then each month',
-  QUARTERLY: 'then every 3 months',
-  YEARLY: 'then each year',
-  MATURITY: 'when it matures'
+// After the first payment, which is what's pending plus the days to it, a whole one each time
+const EACH: Record<Exclude<InterestFrequency, 'MATURITY'>, string> = {
+  MONTHLY: 'each month',
+  QUARTERLY: 'every 3 months',
+  YEARLY: 'each year'
 };
 
 interface InterestFieldsProps {
@@ -37,10 +50,13 @@ interface InterestFieldsProps {
 const HOW_IT_WORKS =
   'Worked out on each day’s balance and added on the day it’s paid. If your bank pays a different amount, update the balance.';
 
+const PENDING_HINT = 'What your bank shows as earned but not paid yet.';
+
 /*
  * A savings account's interest: its rate (AER), how often it's paid, then the day of the month or
- * the next date. With those, what the next payment should be, worked out on each day's balance.
- * Three across on desktop; on a phone the day or date goes under the other two.
+ * the next date. Three across on desktop; on a phone the day or date goes under the other two.
+ * Once it's said when it's paid, what's pending so far, on its own row. With those, what the next
+ * payment should be: what's pending, then each day's interest up to it, as the app will add it.
  */
 export const InterestFields = ({ draft, set, errors, balance, today }: InterestFieldsProps) => {
   const frequency = draft.frequency || null;
@@ -52,10 +68,17 @@ export const InterestFields = ({ draft, set, errors, balance, today }: InterestF
         ? nextMonthlyInterest(day, today)
         : null
       : parseIsoDate(draft.nextDate);
-  const estimate =
-    frequency && draft.rate.trim() && Number.isFinite(rate) && balance !== null && next
-      ? `About ${formatMoney(interestPerPayment(balance, { rate, frequency }))} on ${formatShortDate(next, today)}, ${THEN[frequency]}.`
-      : null;
+  const pending = draft.pending.trim() ? parseMoney(draft.pending) : 0;
+  const estimateText = () => {
+    if (!frequency || !draft.rate.trim() || !Number.isFinite(rate)) return null;
+    if (balance === null || !next || pending === null) return null;
+    // Counted from today, from what's pending
+    const interest = { rate, frequency, nextDate: next, accrued: pending, accruedTo: today };
+    const first = `About ${formatMoney(nextInterestPayment({ balance, interest })!)} on ${formatShortDate(next, today)}`;
+    if (frequency === 'MATURITY') return `${first}, when it matures.`;
+    return `${first}, then about ${formatMoney(interestPerPayment(balance, { rate, frequency }))} ${EACH[frequency]}.`;
+  };
+  const estimate = estimateText();
   const whenField =
     frequency === 'MONTHLY' ? (
       <div>
@@ -128,6 +151,28 @@ export const InterestFields = ({ draft, set, errors, balance, today }: InterestF
         </div>
         {whenField ? <div className="max-md:col-span-1">{whenField}</div> : null}
       </div>
+      {frequency ? (
+        <div>
+          <Label tone="muted" htmlFor="account-interest-pending">
+            Pending interest
+          </Label>
+          <AmountInput
+            id="account-interest-pending"
+            value={draft.pending}
+            onChange={event => set({ pending: event.target.value })}
+            placeholder="0.00"
+            invalid={!!errors.pending}
+            aria-describedby={
+              errors.pending ? 'account-interest-pending-error' : 'account-interest-pending-help'
+            }
+          />
+          {errors.pending ? (
+            <FieldError id="account-interest-pending-error">{errors.pending}</FieldError>
+          ) : (
+            <FieldHint id="account-interest-pending-help">{PENDING_HINT}</FieldHint>
+          )}
+        </div>
+      ) : null}
       <FieldHint className="mt-0">
         {estimate ? (
           <>

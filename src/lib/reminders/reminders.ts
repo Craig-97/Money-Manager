@@ -1,4 +1,4 @@
-import { Account, AccountInterest, balanceAge, interestPerPayment, STALE_DAYS } from '../accounts';
+import { Account, AccountInterest, balanceAge, nextInterestPayment, STALE_DAYS } from '../accounts';
 import { addDays, daysBetween, formatShortDate, fromApiDate, inDays, toIsoDate } from '../dates';
 import { formatMoney } from '../format';
 import { Note, noteDateFrom, noteHeading, remindText, repeatText } from '../notes';
@@ -422,10 +422,7 @@ const interestEvents = ({ accounts = [], today }: ReminderSources): Omit<Reminde
   accounts.flatMap(account => {
     const { interest } = account;
     if (!interest?.frequency || !interest.nextDate) return [];
-    const estimate = interestPerPayment(account.balance, {
-      rate: interest.rate,
-      frequency: interest.frequency
-    });
+    const estimate = nextInterestPayment(account)!;
     const name =
       interest.frequency === 'MATURITY' ? `${account.name} matures` : `${account.name} interest`;
     return [

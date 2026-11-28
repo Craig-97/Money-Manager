@@ -250,6 +250,7 @@ input AccountInterestInput {
   frequency: InterestFrequency
   day: Int
   nextDate: String
+  pending: Float
 }
 
 type Account {

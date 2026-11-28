@@ -63,6 +63,7 @@ export type AccountInterestInput = {
   day?: InputMaybe<Scalars['Int']['input']>;
   frequency?: InputMaybe<InterestFrequency>;
   nextDate?: InputMaybe<Scalars['String']['input']>;
+  pending?: InputMaybe<Scalars['Float']['input']>;
   rate: Scalars['Float']['input'];
 };
 
