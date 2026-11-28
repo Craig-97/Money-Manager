@@ -106,7 +106,9 @@ export const nextMonthlyInterest = (day: number, today: Date) => {
 };
 
 /* The payment before the next one, which interest so far counts from. None for a fixed term. */
-export const previousInterestDate = (interest: AccountInterest) => {
+export const previousInterestDate = (
+  interest: Pick<AccountInterest, 'frequency' | 'nextDate' | 'day'>
+) => {
   const months = interest.frequency ? MONTHS[interest.frequency] : null;
   if (!months || !interest.nextDate) return null;
   const { nextDate } = interest;
@@ -115,6 +117,22 @@ export const previousInterestDate = (interest: AccountInterest) => {
     month: nextDate.getMonth() - months,
     day: interest.day ?? nextDate.getDate()
   });
+};
+
+/*
+ * What's pending on interest that isn't counted yet, as the API guesses it: each day since the last
+ * payment at this balance, as it would have been earning. From today for a fixed term.
+ */
+export const estimatedPending = (
+  account: {
+    balance: number;
+    interest: Pick<AccountInterest, 'rate' | 'frequency' | 'nextDate' | 'day'>;
+  },
+  today: Date
+) => {
+  const { interest } = account;
+  const accruedTo = previousInterestDate(interest) ?? today;
+  return pendingInterest({ ...account, interest: { ...interest, accrued: 0, accruedTo } }, today);
 };
 
 /* "An estimate worked out on each day’s balance since Sat 26 Sep." */
