@@ -828,12 +828,16 @@ describe('savings interest', () => {
     await user.click(within(dialog).getByRole('combobox', { name: 'Paid' }));
     await user.click(await screen.findByRole('option', { name: 'Monthly' }));
     await user.type(within(dialog).getByLabelText('Day of the month'), '3');
-    expect(dialog).toHaveTextContent('About £31.79 on Sat 3 Oct, then each month.');
+    // Counting from today: a day's interest by the 3rd, then a whole month each time
+    expect(dialog).toHaveTextContent('About £1.05 on Sat 3 Oct, then about £31.79 each month.');
+    // What the bank says is pending goes on top of the first one
+    await user.type(within(dialog).getByLabelText('Pending interest'), '20');
+    expect(dialog).toHaveTextContent('About £21.05 on Sat 3 Oct, then about £31.79 each month.');
     await user.click(within(dialog).getByRole('button', { name: 'Save interest' }));
 
     expect(await screen.findByText('Cash ISA saved')).toBeInTheDocument();
     expect(api.callsTo('UpdateAccount')).toEqual([
-      { id: 'isa', input: { interest: { rate: 4.5, frequency: 'MONTHLY', day: 3 } } }
+      { id: 'isa', input: { interest: { rate: 4.5, frequency: 'MONTHLY', day: 3, pending: 20 } } }
     ]);
   });
 });

@@ -71,22 +71,31 @@ const dailyInterest = (
     ((1 + rate / 100) ** (1 / PER_YEAR[frequency]) - 1)) /
   365;
 
+interface Accruing {
+  balance: number;
+  interest: Pick<
+    AccountInterest,
+    'rate' | 'frequency' | 'nextDate' | 'accrued' | 'accruedTo'
+  > | null;
+}
+
 /*
- * What's built up since the last payment, rounded: what the API has counted, then each day since at
- * today's balance. Today isn't over, so it doesn't count yet. None without a schedule.
+ * What's built up by the start of a day, rounded: what the API has counted, then each day to it at
+ * today's balance. None without a schedule.
  */
-export const pendingInterest = (
-  account: { balance: number; interest: AccountInterest | null },
-  today: Date
-) => {
-  const { interest } = account;
+const builtUpBy = ({ balance, interest }: Accruing, day: Date) => {
   if (!interest?.frequency || !interest.nextDate) return null;
-  const days = interest.accruedTo ? Math.max(0, daysBetween(interest.accruedTo, today)) : 0;
-  return roundPence(
-    interest.accrued +
-      dailyInterest(account.balance, { rate: interest.rate, frequency: interest.frequency }) * days
-  );
+  const { rate, frequency, accrued, accruedTo } = interest;
+  const days = accruedTo ? Math.max(0, daysBetween(accruedTo, day)) : 0;
+  return roundPence(accrued + dailyInterest(balance, { rate, frequency }) * days);
 };
+
+/* What's built up since the last payment. Today isn't over, so it doesn't count yet. */
+export const pendingInterest = (account: Accruing, today: Date) => builtUpBy(account, today);
+
+/* What the next payment should be, as the API will add it: what's built up by its day */
+export const nextInterestPayment = (account: Accruing) =>
+  account.interest?.nextDate ? builtUpBy(account, account.interest.nextDate) : null;
 
 /* A monthly payment's next date after today, on its day, as the API works it out */
 export const nextMonthlyInterest = (day: number, today: Date) => {

@@ -30,21 +30,19 @@ export const InterestDialog = ({ accounts, today, onSave }: InterestDialogProps)
   );
   const account = accounts.find(item => item.id === accountId);
   const back = useBackToAccount(account?.id);
-  const [draft, setDraft] = useState<InterestDraft>(() =>
-    interestDraftOf(account?.interest ?? null)
-  );
+  const [draft, setDraft] = useState<InterestDraft>(() => interestDraftOf(account, today));
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   // A new opening starts from its interest (React's "reset state on a prop change" pattern)
   const [currentOpening, setCurrentOpening] = useState(opened);
   if (opened !== currentOpening) {
     setCurrentOpening(opened);
-    setDraft(interestDraftOf(account?.interest ?? null));
+    setDraft(interestDraftOf(account, today));
     setSubmitted(false);
   }
 
   if (!account) return null;
-  const check = checkInterestDraft(draft, { today, before: interestDraftOf(account.interest) });
+  const check = checkInterestDraft(draft, { today, before: interestDraftOf(account, today) });
 
   const save = async () => {
     setSubmitted(true);

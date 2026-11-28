@@ -1,7 +1,7 @@
 import { AccountInterestInput, AccountKind, InterestFrequency } from '~/graphql/generated';
-import { AccountInterest } from '~/lib/accounts';
+import { AccountInterest, pendingInterest } from '~/lib/accounts';
 import { parseIsoDate, toIsoDate } from '~/lib/dates';
-import { parseMoney } from '~/lib/format';
+import { formatMoneyInput, parseMoney } from '~/lib/format';
 import { LOGO_INVALID, logoIconUrl, readLogoInput } from '~/lib/icons';
 
 /* An account's fields as typed, shared by the account dialog and setup */
@@ -18,6 +18,8 @@ export interface InterestDraft {
   day: string;
   // The next payment, for the others: 'YYYY-MM-DD'
   nextDate: string;
+  // What the bank says is built up and not paid yet; blank for none
+  pending: string;
 }
 
 export interface AccountDraft {
@@ -36,7 +38,8 @@ export const EMPTY_INTEREST_DRAFT: InterestDraft = {
   rate: '',
   frequency: '',
   day: '',
-  nextDate: ''
+  nextDate: '',
+  pending: ''
 };
 
 export const EMPTY_ACCOUNT_DRAFT: AccountDraft = {
@@ -68,23 +71,32 @@ export const blankDraft = (kind: AccountKind): AccountDraft => ({
   counts: kind === 'SPENDING'
 });
 
-/* An account's interest as the form starts it */
-export const interestDraftOf = (interest: AccountInterest | null): InterestDraft =>
-  interest
-    ? {
-        rate: String(interest.rate),
-        frequency: interest.frequency ?? '',
-        day: interest.day && interest.frequency === 'MONTHLY' ? String(interest.day) : '',
-        nextDate:
-          interest.nextDate && interest.frequency !== 'MONTHLY' ? toIsoDate(interest.nextDate) : ''
-      }
-    : EMPTY_INTEREST_DRAFT;
+/* An account's interest as the form starts it, with what's pending so far */
+export const interestDraftOf = (
+  account: { balance: number; interest: AccountInterest | null } | undefined,
+  today: Date
+): InterestDraft => {
+  const interest = account?.interest;
+  if (!interest) return EMPTY_INTEREST_DRAFT;
+  const pending = pendingInterest(account, today);
+  return {
+    rate: String(interest.rate),
+    frequency: interest.frequency ?? '',
+    day: interest.day && interest.frequency === 'MONTHLY' ? String(interest.day) : '',
+    nextDate:
+      interest.nextDate && interest.frequency !== 'MONTHLY' ? toIsoDate(interest.nextDate) : '',
+    pending: pending === null ? '' : formatMoneyInput(pending)
+  };
+};
+
+const samePending = (a: InterestDraft, b: InterestDraft) => a.pending.trim() === b.pending.trim();
 
 const sameInterest = (a: InterestDraft, b: InterestDraft) =>
   a.rate.trim() === b.rate.trim() &&
   a.frequency === b.frequency &&
   a.day.trim() === b.day.trim() &&
-  a.nextDate === b.nextDate;
+  a.nextDate === b.nextDate &&
+  samePending(a, b);
 
 /* A rate as typed: blank for none, otherwise a percentage from 0 to 100 */
 const parseRate = (value: string) => {
@@ -98,12 +110,15 @@ export interface InterestDraftErrors {
   rate?: string;
   day?: string;
   nextDate?: string;
+  pending?: string;
 }
 
 /*
  * What's wrong with interest as typed, and the interest as the API takes it: null for none. A rate
  * on its own is shown only; saying when it's paid needs a rate, a day for monthly and a date after
- * today for the others. Unchanged from `before`, a date that has since gone by is fine.
+ * today for the others. Unchanged from `before`, a date that has since gone by is fine. Pending
+ * interest goes only when it changed, so the app's own unrounded figure carries on otherwise; blank
+ * is none.
  */
 export const checkInterestDraft = (
   draft: InterestDraft,
@@ -112,6 +127,7 @@ export const checkInterestDraft = (
   const { rate, valid } = parseRate(draft.rate);
   const day = Number(draft.day.trim());
   const next = parseIsoDate(draft.nextDate);
+  const pending = draft.pending.trim() ? parseMoney(draft.pending) : 0;
   const unchanged = !!before && sameInterest(draft, before);
   const monthly = draft.frequency === 'MONTHLY';
   const errors: InterestDraftErrors = {
@@ -127,7 +143,8 @@ export const checkInterestDraft = (
     nextDate:
       draft.frequency && !monthly && (!next || (!unchanged && next <= today))
         ? 'Choose a date after today'
-        : undefined
+        : undefined,
+    pending: draft.frequency && pending === null ? 'Enter an amount, like 12.50' : undefined
   };
   const ok = Object.values(errors).every(error => !error);
   const input: AccountInterestInput | null =
@@ -137,7 +154,12 @@ export const checkInterestDraft = (
           rate,
           frequency: draft.frequency || null,
           ...(monthly ? { day } : {}),
-          ...(draft.frequency && !monthly ? { nextDate: draft.nextDate } : {})
+          ...(draft.frequency && !monthly ? { nextDate: draft.nextDate } : {}),
+          ...(draft.frequency &&
+          pending !== null &&
+          !samePending(draft, before ?? EMPTY_INTEREST_DRAFT)
+            ? { pending }
+            : {})
         };
   return { errors, valid: ok, input, unchanged };
 };

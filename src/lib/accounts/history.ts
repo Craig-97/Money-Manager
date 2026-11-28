@@ -2,7 +2,7 @@ import { AccountHistoryQuery } from '~/graphql/generated';
 import { fromApiDate } from '../dates';
 import { formatMoney, roundPence } from '../format';
 import { Account } from './accounts';
-import { interestPerPayment } from './interest';
+import { nextInterestPayment } from './interest';
 
 type ChangeRecord = NonNullable<AccountHistoryQuery['account']>['history'][number];
 
@@ -76,10 +76,7 @@ export const balanceChanges = (
   if (!next || !interest?.frequency || interest.frequency === 'MATURITY' || !interest.nextDate) {
     return changes;
   }
-  const added = interestPerPayment(account.balance, {
-    rate: interest.rate,
-    frequency: interest.frequency
-  });
+  const added = nextInterestPayment(account)!;
   return [
     {
       id: 'next',

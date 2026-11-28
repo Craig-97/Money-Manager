@@ -5,6 +5,7 @@ import {
   interestLine,
   interestPerPayment,
   interestScheduleText,
+  nextInterestPayment,
   nextMonthlyInterest,
   pendingInterest,
   previousInterestDate
@@ -47,6 +48,23 @@ describe('savings interest', () => {
         TODAY
       )
     ).toBe(5);
+  });
+
+  it('works out the next payment as what’s built up by its day, as the API adds it', () => {
+    // £20,000 at 3.85%, counted to 28 Nov, paid on 3 Dec: 5 days of about £2.07
+    const isa = {
+      balance: 20000,
+      interest: {
+        ...monthly(3, { next: '2026-12-03', since: '2026-11-28' }),
+        rate: 3.85
+      }
+    };
+    expect(nextInterestPayment(isa)).toBe(10.37);
+    // With what the bank says was pending on the 28th
+    expect(nextInterestPayment({ ...isa, interest: { ...isa.interest, accrued: 53.45 } })).toBe(
+      63.82
+    );
+    expect(nextInterestPayment({ ...isa, interest: null })).toBeNull();
   });
 
   it('finds a monthly payment’s next date after today, keeping a 31st in short months', () => {
@@ -169,9 +187,36 @@ describe('interest as typed', () => {
   });
 
   it('lets a payment date that has since gone by stand when it’s unchanged', () => {
-    const before = { rate: '4', frequency: 'YEARLY' as const, day: '', nextDate: '2026-09-01' };
+    const before = {
+      rate: '4',
+      frequency: 'YEARLY' as const,
+      day: '',
+      nextDate: '2026-09-01',
+      pending: '12.00'
+    };
     const { valid, unchanged } = checkInterestDraft(before, { today: TODAY, before });
     expect(valid).toBe(true);
     expect(unchanged).toBe(true);
+  });
+
+  it('sends pending interest only when it’s typed or changed', () => {
+    const monthlyDraft = {
+      ...EMPTY_INTEREST_DRAFT,
+      rate: '3.85',
+      frequency: 'MONTHLY' as const,
+      day: '3'
+    };
+    const check = (pending: string, before?: typeof EMPTY_INTEREST_DRAFT) =>
+      checkInterestDraft({ ...monthlyDraft, pending }, { today: TODAY, before });
+
+    // A new account: blank is none, an amount goes
+    expect(check('').input).not.toHaveProperty('pending');
+    expect(check('53.45').input).toMatchObject({ pending: 53.45 });
+    expect(check('lots').errors.pending).toBe('Enter an amount, like 12.50');
+    // Editing: the figure it started with stays the app's own; a new one, or clearing it, goes
+    const before = { ...monthlyDraft, pending: '10.37' };
+    expect(check('10.37', before).input).not.toHaveProperty('pending');
+    expect(check('53.45', before).input).toMatchObject({ pending: 53.45 });
+    expect(check('', before).input).toMatchObject({ pending: 0 });
   });
 });

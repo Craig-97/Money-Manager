@@ -17,14 +17,14 @@ import { AccountDraft, blankDraft, checkAccountDraft, interestDraftOf } from '..
 
 const draftOf = (
   account: Account | undefined,
-  { paidInto, kind }: { paidInto?: boolean; kind: AccountKind }
+  { paidInto, kind, today }: { paidInto?: boolean; kind: AccountKind; today: Date }
 ): AccountDraft =>
   account
     ? {
         name: account.name,
         kind: account.kind,
         balance: formatMoneyInput(account.balance),
-        interest: interestDraftOf(account.interest),
+        interest: interestDraftOf(account, today),
         purpose: account.purpose ?? '',
         logo: logoInputOf(account.iconUrl),
         counts: account.counts,
@@ -65,7 +65,7 @@ export const useAccountDialog = ({
     kind: dialog.view === 'add' ? dialog.kind : ('SAVINGS' as const)
   };
 
-  const [draft, setDraft] = useState(() => draftOf(account, asked));
+  const [draft, setDraft] = useState(() => draftOf(account, { ...asked, today }));
   const [submitted, setSubmitted] = useState(false);
   const [confirming, setConfirming] = useState(false);
 
@@ -73,7 +73,7 @@ export const useAccountDialog = ({
   const [currentOpening, setCurrentOpening] = useState(opened);
   if (opened !== currentOpening) {
     setCurrentOpening(opened);
-    setDraft(draftOf(account, asked));
+    setDraft(draftOf(account, { ...asked, today }));
     setSubmitted(false);
     setConfirming(dialog.view === 'edit' && !!dialog.confirmDelete);
   }
@@ -90,7 +90,7 @@ export const useAccountDialog = ({
     submitted,
     today,
     // Editing, interest only goes when it changed
-    before: account ? interestDraftOf(account.interest) : undefined
+    before: account ? interestDraftOf(account, today) : undefined
   });
 
   // Where pay lands stays put until another account takes it over
