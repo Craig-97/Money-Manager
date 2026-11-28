@@ -19,7 +19,6 @@ const monthly = (fields: Partial<FakeRecurringPayment> & { id: string; name: str
   type: 'EXPENSE' as const,
   firstPaymentDate: apiDate('2026-01-01'),
   lastPaymentDate: null,
-  nextDueDate: null,
   thisCycle: [],
   history: [],
   renewalDate: null,

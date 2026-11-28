@@ -60,7 +60,9 @@ export interface FakeRecurringPayment {
   type: 'INCOME' | 'EXPENSE';
   firstPaymentDate: string;
   lastPaymentDate: string | null;
-  nextDueDate: string | null;
+  // Null once it has ended. Left out, it's worked out from the schedule when the fake is made, as
+  // the API does when it saves a payment
+  nextDueDate?: string | null;
   // Its open pays and skips, oldest first, as the API's thisCycle field
   thisCycle: FakeRecord[];
   // Every record, newest first, as the API's history field
@@ -496,8 +498,6 @@ export const DEFAULT_BUDGET: FakeBudget = {
       type: 'EXPENSE',
       firstPaymentDate: apiDate('2026-01-28'),
       lastPaymentDate: null,
-      // Worked out by the client, as for payments saved before the API tracked due dates
-      nextDueDate: null,
       thisCycle: [],
       renewalDate: null
     }
@@ -585,10 +585,19 @@ const utcDayInMonth = ({ year, month, day }: { year: number; month: number; day:
   return Date.UTC(year, month, Math.min(day, last));
 };
 
-/* Interest as the API keeps it: a monthly payment's next date from its day, the others' as given */
+/*
+ * Interest as the API keeps it: a monthly payment's next date from its day, the others' as given.
+ * Pending interest given is what's built up, from today.
+ */
 const fakeInterestOf = (
   input:
-    | { rate: number; frequency?: string | null; day?: number | null; nextDate?: string | null }
+    | {
+        rate: number;
+        frequency?: string | null;
+        day?: number | null;
+        nextDate?: string | null;
+        pending?: number | null;
+      }
     | null
     | undefined,
   spending: boolean
@@ -596,19 +605,26 @@ const fakeInterestOf = (
   if (!input || spending) return null;
   const frequency = (input.frequency ?? null) as FakeInterest['frequency'];
   if (!frequency) return { rate: input.rate, frequency: null, day: null, nextDate: null };
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const pending = input.pending == null ? {} : { accrued: input.pending, accruedTo: String(today) };
   if (frequency === 'MONTHLY') {
-    const now = new Date();
-    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
     const day = input.day!;
     const thisMonth = utcDayInMonth({ year: now.getFullYear(), month: now.getMonth(), day: day });
     const next =
       thisMonth > today
         ? thisMonth
         : utcDayInMonth({ year: now.getFullYear(), month: now.getMonth() + 1, day: day });
-    return { rate: input.rate, frequency, day, nextDate: String(next) };
+    return { rate: input.rate, frequency, day, nextDate: String(next), ...pending };
   }
   const next = Date.parse(`${input.nextDate!.slice(0, 10)}T00:00:00Z`);
-  return { rate: input.rate, frequency, day: new Date(next).getUTCDate(), nextDate: String(next) };
+  return {
+    rate: input.rate,
+    frequency,
+    day: new Date(next).getUTCDate(),
+    nextDate: String(next),
+    ...pending
+  };
 };
 
 export const createFakeApi = ({
@@ -617,6 +633,9 @@ export const createFakeApi = ({
   budget = clone(DEFAULT_BUDGET)
 }: Options = {}): FakeApi => {
   const db: FakeDb = { user: clone(user), password, budget: budget ? clone(budget) : null };
+  for (const payment of db.budget?.recurringPayments ?? []) {
+    if (payment.nextDueDate === undefined) payment.nextDueDate = dueDateFor(payment);
+  }
   const resetTokens = new Set([VALID_RESET_TOKEN]);
   const calls: Call[] = [];
   const failures = new Map<string, GraphQLError>();

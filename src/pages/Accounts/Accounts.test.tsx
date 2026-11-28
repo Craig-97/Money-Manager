@@ -269,7 +269,6 @@ describe('several accounts to spend from', () => {
         type: 'EXPENSE',
         firstPaymentDate: apiDate('2026-01-09'),
         lastPaymentDate: null,
-        nextDueDate: null,
         thisCycle: [],
         renewalDate: null,
         account: 'joint'

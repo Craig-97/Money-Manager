@@ -82,12 +82,12 @@ describe('recurrence', () => {
     ).toBeNull();
   });
 
-  it('works out the due date when the API has none', () => {
+  it('has no due date once the API says it has ended', () => {
     const [netflix] = toPayments(
       { recurringPayments: [recurring({ name: 'Netflix', nextDueDate: null })] },
       { today: day('2026-10-03'), holidays: NO_HOLIDAYS }
     );
-    expect(toIsoDate(netflix.dueDate!)).toBe('2026-11-02');
+    expect(netflix.dueDate).toBeNull();
   });
 });
 

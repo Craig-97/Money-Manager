@@ -58,8 +58,6 @@ export const fakeRecurring = (
   type: 'EXPENSE',
   firstPaymentDate: apiDate('2026-01-02'),
   lastPaymentDate: null,
-  // Worked out by the app from the schedule
-  nextDueDate: null,
   thisCycle: [],
   renewalDate: null,
   ...fields
