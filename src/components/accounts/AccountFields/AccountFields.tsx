@@ -69,12 +69,9 @@ export const AccountFields = ({
   const placeholders = PLACEHOLDERS[draft.kind];
   const savings = draft.kind === 'SAVINGS';
   const usualCounts = draft.kind === 'SPENDING';
+  // A logo shows on the account already, so it alone doesn't open More options
   const [moreOpen, setMoreOpen] = useState(
-    () =>
-      editing &&
-      (!!draft.purpose.trim() ||
-        !!draft.logo.trim() ||
-        (showCounts && draft.counts !== usualCounts))
+    () => editing && (!!draft.purpose.trim() || (showCounts && draft.counts !== usualCounts))
   );
   const moreSummary = [
     draft.purpose.trim() || 'What it’s for',

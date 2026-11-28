@@ -912,17 +912,16 @@ describe('a logo', () => {
     expect(api.callsTo('UpdateRecurringPayment')).toEqual([]);
   });
 
-  it('opens More options with the website of a saved logo, and × takes it off', async () => {
+  it('keeps More options folded for a saved logo alone, which shows its website', async () => {
     const data = budget();
     data.recurringPayments.find(payment => payment.name === 'Mortgage')!.iconUrl = NETFLIX;
     const { user, api } = renderApp({ route: '/recurring', budget: data });
 
     await editFromRow(user, 'Mortgage');
     const dialog = await screen.findByRole('dialog', { name: 'Edit recurring payment' });
-    expect(within(dialog).getByRole('button', { name: /More options/ })).toHaveAttribute(
-      'aria-expanded',
-      'true'
-    );
+    const more = within(dialog).getByRole('button', { name: /More options/ });
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    await user.click(more);
     expect(within(dialog).getByLabelText('Logo')).toHaveValue('netflix.com');
 
     await user.click(within(dialog).getByRole('button', { name: 'Remove the logo' }));
