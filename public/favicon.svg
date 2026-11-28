@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .tile { fill: #111318 } .mark { fill: #EEF0F3 }
+    @media (prefers-color-scheme: dark) { .tile { fill: #F2F4F7 } .mark { fill: #0E1013 } }
+  </style>
+  <rect class="tile" width="32" height="32" rx="10"/>
+  <g class="mark"><path transform="translate(8.42 6.5) scale(0.025)" d="M0 757V627H100V252Q100 176 131.0 119.5Q162 63 220.0 31.5Q278 0 359 0Q419 0 472.0 23.0Q525 46 561.0 87.0Q597 128 604 183L469 227Q462 184 431.0 162.0Q400 140 359 140Q309 140 282.0 169.0Q255 198 255 252V627H573V757ZM0 423V333H444V423Z"/></g>
+</svg>
