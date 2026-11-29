@@ -207,14 +207,14 @@ const toOneOffPayment = (
 });
 
 interface BudgetPayments {
-  recurringPayments?: (RecurringPaymentFieldsFragment | null)[] | null;
-  oneOffPayments?: (OneOffPaymentFieldsFragment | null)[] | null;
+  recurringPayments: readonly RecurringPaymentFieldsFragment[];
+  oneOffPayments?: readonly OneOffPaymentFieldsFragment[];
   // The usual reminder timing, for payments that follow it
-  reminderSettings?: ReminderSettings | null;
+  reminderSettings?: ReminderSettings;
   // For the account a payment pays into
-  accounts?: readonly (IntoAccount | null)[] | null;
+  accounts?: readonly IntoAccount[];
   // When a payment on a weekend or bank holiday goes out, unless it has its own choice
-  nonWorkingDay?: NonWorkingDay | null;
+  nonWorkingDay?: NonWorkingDay;
 }
 
 /*
@@ -226,15 +226,13 @@ export const toPayments = (
   { today, holidays }: { today: Date; holidays: BankHolidays }
 ): Payment[] => {
   const settings = budget.reminderSettings ?? DEFAULT_REMINDER_SETTINGS;
-  const accounts = (budget.accounts ?? []).filter(account => account !== null);
+  const accounts = budget.accounts ?? [];
   const usualMove = { rule: budget.nonWorkingDay ?? DEFAULT_NON_WORKING_DAY, holidays };
   return [
-    ...(budget.recurringPayments ?? [])
-      .filter(payment => payment !== null)
-      .map(payment => toRecurringPayment(payment, { today, settings, accounts, usualMove })),
-    ...(budget.oneOffPayments ?? [])
-      .filter(payment => payment !== null)
-      .map(payment => toOneOffPayment(payment, settings))
+    ...budget.recurringPayments.map(payment =>
+      toRecurringPayment(payment, { today, settings, accounts, usualMove })
+    ),
+    ...(budget.oneOffPayments ?? []).map(payment => toOneOffPayment(payment, settings))
   ];
 };
 

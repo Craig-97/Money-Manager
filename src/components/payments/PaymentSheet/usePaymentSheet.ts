@@ -45,7 +45,9 @@ export const usePaymentSheet = () => {
   if (!payment) return { open: false, payment: null } as const;
 
   const recurring = payment.kind === 'recurring' ? payment : null;
-  const notes = recurring ? (notesByPayment(toNotes(budget?.notes)).get(recurring.id) ?? []) : [];
+  const notes = recurring
+    ? (notesByPayment(toNotes(budget?.notes ?? [])).get(recurring.id) ?? [])
+    : [];
   // A weekly payment can fall more than once before payday; it lists each date
   const dates = datesDue(payment, cycle);
   const then = (run: () => void) => () => {

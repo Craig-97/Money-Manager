@@ -71,13 +71,13 @@ export const usePaymentActions = (budgetId: string) => {
         payment =>
           payment.kind === 'recurring' &&
           payment.debt &&
-          after.find(updated => updated?.id === payment.id)?.debt?.balance === 0
+          after.find(updated => updated.id === payment.id)?.debt?.balance === 0
       );
       if (cleared.length === 1) showPaidOff(cleared[0]);
       else {
         const single = payments.length === 1 ? payments[0] : null;
         const debt = single
-          ? debtNote(single, after.find(updated => updated?.id === single.id)?.debt?.balance)
+          ? debtNote(single, after.find(updated => updated.id === single.id)?.debt?.balance)
           : '';
         showToast({
           message: `${describe(payments)} marked as paid${balanceNote(payments, true)}${debt}`

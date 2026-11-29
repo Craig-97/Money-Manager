@@ -37,8 +37,8 @@ export const useAccountActions = (budget: Budget | null | undefined) => {
               accounts: budget.accounts.map(item =>
                 item.id === account.id ? { ...item, counts } : item
               ),
-              recurringPayments: budget.recurringPayments ?? [],
-              oneOffPayments: budget.oneOffPayments ?? []
+              recurringPayments: budget.recurringPayments,
+              oneOffPayments: budget.oneOffPayments
             }
           }
         }

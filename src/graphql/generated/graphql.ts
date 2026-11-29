@@ -102,7 +102,7 @@ export type AssignPaymentAccountsMutation = {
           accruedTo: string | null;
           rateEndsOn: string | null;
         } | null;
-      } | null> | null;
+      }>;
     } | null;
   };
 };
@@ -250,7 +250,7 @@ export type CreateAccountMutation = {
           accruedTo: string | null;
           rateEndsOn: string | null;
         } | null;
-      } | null> | null;
+      }>;
     } | null;
   };
 };
@@ -329,7 +329,7 @@ export type DeleteAccountMutation = {
           accruedTo: string | null;
           rateEndsOn: string | null;
         } | null;
-      } | null> | null;
+      }>;
       oneOffPayments: Array<{
         __typename: 'OneOffPayment';
         id: string;
@@ -342,7 +342,7 @@ export type DeleteAccountMutation = {
         account: string | null;
         iconUrl: string | null;
         dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
-      } | null> | null;
+      }>;
     } | null;
   };
 };
@@ -449,7 +449,7 @@ export type UpdateAccountMutation = {
           accruedTo: string | null;
           rateEndsOn: string | null;
         } | null;
-      } | null> | null;
+      }>;
       oneOffPayments: Array<{
         __typename: 'OneOffPayment';
         id: string;
@@ -462,7 +462,7 @@ export type UpdateAccountMutation = {
         account: string | null;
         iconUrl: string | null;
         dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
-      } | null> | null;
+      }>;
     } | null;
   };
 };
@@ -732,7 +732,7 @@ export type BudgetQuery = {
         accruedTo: string | null;
         rateEndsOn: string | null;
       } | null;
-    } | null> | null;
+    }>;
     oneOffPayments: Array<{
       __typename: 'OneOffPayment';
       id: string;
@@ -745,7 +745,7 @@ export type BudgetQuery = {
       account: string | null;
       iconUrl: string | null;
       dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
-    } | null> | null;
+    }>;
     notes: Array<{
       __typename: 'Note';
       id: string;
@@ -757,7 +757,7 @@ export type BudgetQuery = {
       payment: string | null;
       createdAt: string;
       updatedAt: string;
-    } | null> | null;
+    }>;
     reminderSettings: {
       __typename: 'ReminderSettings';
       paymentDays: number;
@@ -865,7 +865,7 @@ export type BudgetFieldsFragment = {
       accruedTo: string | null;
       rateEndsOn: string | null;
     } | null;
-  } | null> | null;
+  }>;
   oneOffPayments: Array<{
     __typename: 'OneOffPayment';
     id: string;
@@ -878,7 +878,7 @@ export type BudgetFieldsFragment = {
     account: string | null;
     iconUrl: string | null;
     dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
-  } | null> | null;
+  }>;
   notes: Array<{
     __typename: 'Note';
     id: string;
@@ -890,7 +890,7 @@ export type BudgetFieldsFragment = {
     payment: string | null;
     createdAt: string;
     updatedAt: string;
-  } | null> | null;
+  }>;
   reminderSettings: {
     __typename: 'ReminderSettings';
     paymentDays: number;
@@ -1004,7 +1004,7 @@ export type CreateBudgetMutation = {
           accruedTo: string | null;
           rateEndsOn: string | null;
         } | null;
-      } | null> | null;
+      }>;
       oneOffPayments: Array<{
         __typename: 'OneOffPayment';
         id: string;
@@ -1017,7 +1017,7 @@ export type CreateBudgetMutation = {
         account: string | null;
         iconUrl: string | null;
         dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
-      } | null> | null;
+      }>;
       notes: Array<{
         __typename: 'Note';
         id: string;
@@ -1029,7 +1029,7 @@ export type CreateBudgetMutation = {
         payment: string | null;
         createdAt: string;
         updatedAt: string;
-      } | null> | null;
+      }>;
       reminderSettings: {
         __typename: 'ReminderSettings';
         paymentDays: number;
@@ -1131,7 +1131,7 @@ export type LogDebtOverpaymentMutation = {
           accruedTo: string | null;
           rateEndsOn: string | null;
         } | null;
-      } | null> | null;
+      }>;
     } | null;
   };
 };
@@ -1210,7 +1210,7 @@ export type MarkPaymentsPaidMutation = {
           accruedTo: string | null;
           rateEndsOn: string | null;
         } | null;
-      } | null> | null;
+      }>;
       oneOffPayments: Array<{
         __typename: 'OneOffPayment';
         id: string;
@@ -1223,7 +1223,7 @@ export type MarkPaymentsPaidMutation = {
         account: string | null;
         iconUrl: string | null;
         dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
-      } | null> | null;
+      }>;
     } | null;
   };
 };
@@ -1302,7 +1302,7 @@ export type MarkPaymentsUnpaidMutation = {
           accruedTo: string | null;
           rateEndsOn: string | null;
         } | null;
-      } | null> | null;
+      }>;
       oneOffPayments: Array<{
         __typename: 'OneOffPayment';
         id: string;
@@ -1315,7 +1315,7 @@ export type MarkPaymentsUnpaidMutation = {
         account: string | null;
         iconUrl: string | null;
         dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
-      } | null> | null;
+      }>;
     } | null;
   };
 };
@@ -1366,7 +1366,7 @@ export type SkipRecurringPaymentsMutation = {
           accruedTo: string | null;
           rateEndsOn: string | null;
         } | null;
-      } | null> | null;
+      }>;
     } | null;
   };
 };
@@ -1446,7 +1446,7 @@ export type StartPaydayCycleMutation = {
           accruedTo: string | null;
           rateEndsOn: string | null;
         } | null;
-      } | null> | null;
+      }>;
       oneOffPayments: Array<{
         __typename: 'OneOffPayment';
         id: string;
@@ -1459,7 +1459,7 @@ export type StartPaydayCycleMutation = {
         account: string | null;
         iconUrl: string | null;
         dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
-      } | null> | null;
+      }>;
     } | null;
   };
 };
@@ -1538,7 +1538,7 @@ export type UndoDebtOverpaymentMutation = {
           accruedTo: string | null;
           rateEndsOn: string | null;
         } | null;
-      } | null> | null;
+      }>;
     } | null;
   };
 };
