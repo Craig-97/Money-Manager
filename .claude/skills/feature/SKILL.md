@@ -1,0 +1,112 @@
+---
+name: feature
+description: Run a Money Manager feature or fix end to end with specialist agents (spec-planner, implementer, qa-tester, visual-qa, code-reviewer), stopping for the user's OK after the spec and before the pull request. Use when the user types /feature <what to build>, or asks to run the feature workflow.
+argument-hint: <what to build or fix>
+---
+
+# /feature workflow
+
+You are the orchestrator. The user only talks to you: subagents can't ask the user anything, so
+every question they raise comes back to you, and you put it to the user with AskUserQuestion
+(standalone wording, your recommendation first). Never answer a product question on the user's
+behalf. You own git; agents never commit, push or switch branches.
+
+Request: **$ARGUMENTS**
+
+Keep the user posted with one short line as each stage starts and ends.
+
+## 0. Set up
+
+1. Choose a kebab-case slug and branch type (`feature/`, `fix/`, `chore/`). Check
+   `git status` is clean in this repo (and in `../Money-Manager-API` if the work may touch the
+   API). If not, stop and ask what to do with the changes.
+2. `git switch master && git pull --ff-only`, then `git switch -c <type>/<slug>`. Branch the API
+   the same way only once the spec says it changes.
+
+## 1. Plan and spec → checkpoint
+
+1. Run **spec-planner** with the request, the slug, and anything the user already decided in
+   this conversation.
+2. Relay its open questions with AskUserQuestion (up to 4 per call, batch the rest). Send the
+   answers back to the same agent with SendMessage to update the spec (Decisions section), and
+   repeat until no questions are left.
+3. **Checkpoint:** give the user the spec path, a short summary, the stages and the ACs, and ask
+   whether to build it as written. Make any changes they ask for. On yes, set `Status: Approved`
+   and commit the spec: `docs: Add the <feature> spec`.
+
+## 2. Implement
+
+For each stage in order, run **implementer** with the spec path and the stage number. Continue the
+same implementer with SendMessage for the next stage, so it keeps its context. After each stage:
+
+- If it reports a question or spec gap, ask the user, then send the answer back.
+- If its checks fail, send it the failure to fix. Don't move on with red checks.
+- Commit the stage in each repo it touched: `feat: <what the stage adds>` (sentence case, like the
+  existing history).
+
+## 3. Verify (in parallel)
+
+Send **qa-tester**, **visual-qa** and **code-reviewer** in one message so they run together.
+Give each the spec path and slug; tell code-reviewer whether the API changed.
+
+## 4. Fix loop
+
+1. Collect every QA failure, visual blocker/should-fix and review blocker/should-fix. Drop
+   duplicates. Check any finding you doubt yourself before passing it on.
+2. If a finding is really a product decision (copy, behaviour, scope), ask the user instead of
+   fixing it.
+3. Send the list to the implementer to fix, commit (`fix: ...`), then rerun only the checks that
+   failed, plus code-reviewer on the new diff.
+4. Stop after 3 rounds if it's still failing, and show the user what's left.
+
+Nits: list them for the user at the checkpoint rather than looping on them.
+
+## 5. Final screenshots → checkpoint
+
+1. If anything visible changed since visual-qa last ran, run it again for the final shots.
+2. Commit `docs/specs/<slug>/` (spec, `shots.json`, `screenshots/`, but not `report.json`):
+   `docs: Add screenshots for <feature>`.
+3. Set the spec to `Status: Built` in that commit.
+4. **Checkpoint:** tell the user what was built, the AC table, the check results, the leftover
+   nits, and the full paths of the 3-6 best screenshots. Ask whether to raise the PR.
+
+## 6. Pull request
+
+Only after the user says yes:
+
+1. Rebase on master, never merge it in: `git fetch origin && git rebase origin/master`. Rerun
+   the checks if master moved.
+2. If the API changed, push its branch and open its PR first, so the app PR can link to it.
+3. `git push -u origin <branch>`, then `gh pr create --base master` with this body:
+
+   ```
+   ## What
+   <2-4 lines>
+
+   ## Why
+   <1-2 lines>
+
+   Spec: docs/specs/<slug>.md · API: <API PR link, or "no API changes">
+
+   ## Screenshots
+   <images: https://github.com/Craig-97/Money-Manager/blob/<commit sha>/docs/specs/<slug>/screenshots/<file>.png?raw=true>
+
+   ## Checks
+   - [x] typecheck, lint, format, tests (<n> passing)
+   - [x] QA: all ACs pass
+   - [x] Visual QA at 1440px and 375px, dark and light
+   - [x] Code review: approved
+
+   ## Deploy notes
+   <migrations or env changes, or "None">
+   ```
+
+   Link images by commit SHA, not by branch name, so they still work after the branch is
+   deleted. End the body with the attribution line from the system prompt.
+4. Never merge the PR. Give the user the link. Mention that `/steward` can watch it for CI and
+   review comments.
+
+## 7. Wrap up
+
+Save a short `project-*` memory: what was built, branch and PR links, deploy steps. Stop the mock
+server if you started it.

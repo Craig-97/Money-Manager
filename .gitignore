@@ -27,3 +27,6 @@ yarn-error.log*
 .todo
 # TypeScript incremental build info (tsc -b)
 *.tsbuildinfo
+
+# Screenshot reports from npm run shots
+docs/specs/**/report.json
