@@ -1,6 +1,6 @@
 # Schema descriptions and non-null list items
 
-Status: Approved
+Status: Built
 Branch: `chore/schema-descriptions` (app, worktree `Money-Manager-schema-descriptions`) ·
 `chore/schema-descriptions` (API)
 
