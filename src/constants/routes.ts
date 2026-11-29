@@ -14,5 +14,6 @@ export const ROUTES = {
   register: '/register',
   forgotPassword: '/forgot-password',
   // The API's reset email links here with ?token=
-  resetPassword: '/reset-password'
+  resetPassword: '/reset-password',
+  privacy: '/privacy'
 } as const;

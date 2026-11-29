@@ -18,9 +18,13 @@ describe('landing', () => {
     renderApp({ route: '/', session: null });
 
     const footer = await screen.findByRole('contentinfo');
-    expect(within(footer).getByRole('link', { name: 'Craig Baxter on GitHub' })).toHaveAttribute(
+    expect(within(footer).getByRole('link', { name: 'Craig on GitHub' })).toHaveAttribute(
       'href',
       'https://github.com/Craig-97'
+    );
+    expect(within(footer).getByRole('link', { name: 'Get in touch' })).toHaveAttribute(
+      'href',
+      'https://github.com/Craig-97/Money-Manager/issues'
     );
   });
 
