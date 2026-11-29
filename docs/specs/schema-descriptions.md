@@ -213,8 +213,7 @@ null in it (none found while planning). No new mock scenario needed.
   in the app.
 - **AC10** `app.ts` has a comment by the `ApolloServer` call saying introspection is off in
   production by Apollo's default; there's no change to the server's behaviour.
-- **AC11** Dashboard, Recurring and Notes look the same as on master in the smoke shots, desktop
-  and 375px mobile.
+- **AC11** Dropped: nothing visible changes, so no visual QA (user, 2026-11-29).
 
 ## QA notes
 
@@ -231,18 +230,7 @@ null in it (none found while planning). No new mock scenario needed.
 
 ## Screenshots
 
-Smoke set only, to show nothing changed. Default mock data unless named.
-
-| Shot | Route | Mock scenario | Viewport | Theme | Steps |
-| ---- | ----- | ------------- | -------- | ----- | ----- |
-| dashboard-desktop | `/dashboard` | default | desktop | dark | none |
-| dashboard-mobile | `/dashboard` | default | mobile (375) | dark | none |
-| dashboard-desktop-light | `/dashboard` | default | desktop | light | none |
-| recurring-desktop | `/recurring` | default | desktop | dark | none |
-| recurring-mobile | `/recurring` | default | mobile (375) | dark | none |
-| notes-desktop | `/notes` | default | desktop | dark | none |
-| notes-mobile | `/notes` | default | mobile (375) | dark | none |
-| notes-empty-mobile | `/notes` | `empty` | mobile (375) | dark | none |
+None: no visible change.
 
 ## Open questions
 
