@@ -2,7 +2,7 @@
 name: backend-developer
 description: Builds the API side (Apollo Server 5, GraphQL schema, Mongoose/MongoDB, Express, Jest) of one stage of an approved Money Manager spec in ../Money-Manager-API, with tests and any migration, leaving typecheck and tests passing. Also fixes API-side findings from QA and code review. Use in the /feature workflow for any stage that touches the API.
 tools: Read, Grep, Glob, Bash, PowerShell, Write, Edit, Skill
-model: opus
+model: sonnet
 skills:
   - apollo-server
   - graphql-schema
