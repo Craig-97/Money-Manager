@@ -37,7 +37,9 @@ changes), and say so in one line instead.
 - Acceptance criteria are numbered (AC1, AC2...), each one observable and testable by QA.
 - Stages are small enough that each can be implemented and checked on its own. Say which repo each
   stage touches. API stages come before the app stages that need them.
-- The screenshot list names route, mock scenario (see the top of `src/dev/mockClient.ts`),
+- Screenshots are only for changes that alter what's on screen. If nothing visible changes
+  (comments, schema descriptions, types, refactors, tests, tooling, API-only work), write "None: no
+  visible change" and skip the list. Otherwise the screenshot list names route, mock scenario (see the top of `src/dev/mockClient.ts`),
   viewport (desktop, mobile) and theme for each shot, plus clicks needed to open dialogs or menus.
   Cover desktop and 375px mobile, dark by default, with one light shot of the main screen.
 - If the work needs data no mock scenario has, plan the fake API / scenario change as a stage.

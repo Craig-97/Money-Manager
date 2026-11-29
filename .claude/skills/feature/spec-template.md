@@ -44,6 +44,8 @@ Edge cases to test beyond the ACs: dates, amounts, empty states, first-time user
 
 ## Screenshots
 
+Only when the change alters what's on screen; otherwise "None: no visible change".
+
 | Shot | Route | Mock scenario | Viewport | Theme | Steps |
 | ---- | ----- | ------------- | -------- | ----- | ----- |
 |      |       |               | desktop  | dark  |       |

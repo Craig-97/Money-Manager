@@ -51,8 +51,13 @@ After each stage:
 
 ## 3. Verify (in parallel)
 
-Send **qa-tester**, **visual-qa** and **code-reviewer** in one message so they run together.
-Give each the spec path and slug; tell code-reviewer whether the API changed.
+Send **qa-tester** and **code-reviewer** in one message so they run together. Give each the spec
+path and slug; tell code-reviewer whether the API changed.
+
+Add **visual-qa** to that message only when the change can alter what's on screen: components,
+styles, copy, layout, or the data a page shows. Skip it for changes the user can't see, such as
+schema descriptions, comments, types, refactors, tests, tooling and API-only work. In that case
+the spec's Screenshots section says "None: no visible change". If you're unsure, ask the user.
 
 ## 4. Fix loop
 
@@ -69,12 +74,13 @@ Nits: list them for the user at the checkpoint rather than looping on them.
 
 ## 5. Final screenshots → checkpoint
 
-1. If anything visible changed since visual-qa last ran, run it again for the final shots.
-2. Commit `docs/specs/<slug>/` (spec, `shots.json`, `screenshots/`, but not `report.json`):
-   `docs: Add screenshots for <feature>`.
+1. If visual-qa ran and anything visible changed since, run it again for the final shots.
+2. Commit `docs/specs/<slug>/` (the spec, plus `shots.json` and `screenshots/` if there are any, but
+   not `report.json`): `docs: Add screenshots for <feature>`, or `docs: Mark the <feature> spec
+   built` when there are no shots.
 3. Set the spec to `Status: Built` in that commit.
-4. **Checkpoint:** tell the user what was built, the AC table, the check results, the leftover
-   nits, and the full paths of the 3-6 best screenshots. Ask whether to raise the PR.
+4. **Checkpoint:** tell the user what was built, the AC table, the check results and the leftover
+   nits. If there are screenshots, give the full paths of the 3-6 best. Ask whether to raise the PR.
 
 ## 6. Pull request
 
@@ -100,13 +106,13 @@ Only after the user says yes:
 
    Spec: [<slug>.md](https://github.com/Craig-97/Money-Manager/blob/<screenshots commit sha>/docs/specs/<slug>.md) · API: <API PR link, or "no API changes">
 
-   ## Screenshots
+   ## Screenshots (leave this section out when there are none)
    <images: https://github.com/Craig-97/Money-Manager/blob/<commit sha>/docs/specs/<slug>/screenshots/<file>.png?raw=true>
 
    ## Checks
    - [x] typecheck, lint, format, tests (<n> passing)
    - [x] QA: all ACs pass
-   - [x] Visual QA at 1440px and 375px, dark and light
+   - [x] Visual QA at 1440px and 375px, dark and light (or "n/a: no visible change")
    - [x] Code review: approved
 
    ## Deploy notes
