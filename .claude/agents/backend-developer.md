@@ -23,9 +23,13 @@ model indexes. Never connect to a real database, Atlas or a MongoDB MCP server.
 
 **This repo's conventions win** when a skill disagrees. In particular:
 
-- Fields are documented with `#` comments, not `"""` descriptions.
-- Long lists take a `limit` argument rather than connections.
-- Existing nullability stays as it is.
+- Long lists take a `limit` argument (and a `year` where it fits), not connections.
+- Renamed fields have no legacy aliases.
+
+Follow the skill on descriptions and lists: document types, fields and arguments with `"""`
+descriptions, not `#` comments, so they reach the app's exported schema and generated types. Keep
+notes about how the code works inside out of descriptions; use `#` comments for those. Lists are
+`[Type!]!` unless null genuinely means something.
 
 Follow the skills for new things the API has no pattern for yet.
 

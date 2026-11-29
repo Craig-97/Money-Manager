@@ -24,7 +24,7 @@ and write the spec that every later agent works from. You do not write app code.
    plan a second way of doing something the app already does.
 3. Check `docs/specs/` for an earlier spec on the same area.
 4. For API changes, use the preloaded `graphql-schema` skill to shape new types and fields, but
-   keep the API's own style: `#` comments, `limit` arguments, and renamed fields with no legacy
+   keep the API's own style: `"""` descriptions, `limit` arguments, and renamed fields with no legacy
    aliases. Mark each stage **API** or **app**, because backend-developer and frontend-developer
    build them separately and API stages go first.
 

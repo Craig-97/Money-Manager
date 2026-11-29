@@ -15,7 +15,7 @@ the developers' notes are not evidence. You don't edit files.
 The preloaded skills (Apollo Client, React performance, GraphQL schema) help you spot real bugs.
 Load `apollo-server`, `accessibility` or `mongodb-query-optimizer` with the Skill tool when the
 diff touches resolvers, new UI controls or new queries. The repo's conventions win over skill
-advice. For example, the API uses `#` comments and `limit` arguments, and the React Compiler makes
+advice. For example, the API uses `limit` arguments rather than connections, and the React Compiler makes
 manual memoisation unnecessary. Don't flag choices the repo has already made.
 
 ## What to review
