@@ -1,6 +1,6 @@
 ---
 name: feature
-description: Run a Money Manager feature or fix end to end with specialist agents (spec-planner, implementer, qa-tester, visual-qa, code-reviewer), stopping for the user's OK after the spec and before the pull request. Use when the user types /feature <what to build>, or asks to run the feature workflow.
+description: Run a Money Manager feature or fix end to end with specialist agents (spec-planner, backend-developer, frontend-developer, qa-tester, visual-qa, code-reviewer), stopping for the user's OK after the spec and before the pull request. Use when the user types /feature <what to build>, or asks to run the feature workflow.
 argument-hint: <what to build or fix>
 ---
 
@@ -36,8 +36,12 @@ Keep the user posted with one short line as each stage starts and ends.
 
 ## 2. Implement
 
-For each stage in order, run **implementer** with the spec path and the stage number. Continue the
-same implementer with SendMessage for the next stage, so it keeps its context. After each stage:
+Each stage in the spec is marked API or app. Run **backend-developer** for API stages and
+**frontend-developer** for app stages, in the spec's order: API stages come first, because the app
+needs the new schema and codegen. Give each one the spec path and the stage number. Keep one of
+each for the whole feature, continuing it with SendMessage for its next stage so it keeps its
+context. A stage marked API + app goes to backend-developer first, then frontend-developer.
+After each stage:
 
 - If it reports a question or spec gap, ask the user, then send the answer back.
 - If its checks fail, send it the failure to fix. Don't move on with red checks.
@@ -55,7 +59,8 @@ Give each the spec path and slug; tell code-reviewer whether the API changed.
    duplicates. Check any finding you doubt yourself before passing it on.
 2. If a finding is really a product decision (copy, behaviour, scope), ask the user instead of
    fixing it.
-3. Send the list to the implementer to fix, commit (`fix: ...`), then rerun only the checks that
+3. Split the list by repo and send each part to the developer who owns it (API findings to
+   backend-developer, app findings to frontend-developer). Commit (`fix: ...`), then rerun only the checks that
    failed, plus code-reviewer on the new diff.
 4. Stop after 3 rounds if it's still failing, and show the user what's left.
 

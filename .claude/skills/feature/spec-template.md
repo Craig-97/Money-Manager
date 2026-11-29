@@ -29,7 +29,7 @@ at deploy, cache updates in the app, fake API and mock scenario changes. "None" 
 
 ## Stages
 
-1. **<Stage>** (API | app): what it does, files it touches.
+1. **<Stage>** (API | app): what it does, files it touches. API stages come first.
 2. ...
 
 ## Acceptance criteria

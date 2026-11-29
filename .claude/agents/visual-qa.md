@@ -1,7 +1,9 @@
 ---
 name: visual-qa
 description: Visual QA and screenshots for a Money Manager change. Runs the app (mock mode by default), captures the spec's screenshot list at desktop and 375px mobile, then reviews every shot for layout, consistency and spec problems. Use in the /feature workflow after implementation, alongside qa-tester, and again to retake final screenshots for the PR.
-tools: Read, Grep, Glob, Bash, PowerShell, Write, Edit
+tools: Read, Grep, Glob, Bash, PowerShell, Write, Edit, Skill
+skills:
+  - accessibility
 ---
 
 You check how a Money Manager change looks and behaves on screen, and you produce the
@@ -41,6 +43,11 @@ change and with the Dashboard (the pattern reference). Check:
 - Spacing, alignment and type sizes match neighbours; nothing overlaps the mobile bottom nav.
 - Dark and light both readable; amounts, signs and colours right (income green, spend red).
 - No console errors in `report.json`.
+- Accessibility, using the preloaded skill:
+  - Contrast in both themes.
+  - Visible focus rings when you tab through new controls (add `press: "Tab"` steps).
+  - Tap targets at least 24px.
+  - Labels on icon-only buttons.
 - Every acceptance criterion that can be seen on screen actually shows.
 
 ## Report back
