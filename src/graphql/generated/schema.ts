@@ -9,22 +9,38 @@ export type Scalars = {
   Float: { input: number; output: number };
 };
 
+/**
+ * A bank account in a budget: one to spend from, or savings. Balances are typed in, never linked
+ * to a bank.
+ */
 export type Account = {
   __typename: 'Account';
   balance: Scalars['Float']['output'];
+  /** When the balance was last typed in */
   balanceUpdatedAt: Scalars['String']['output'];
+  /** Part of free to spend. Where pay lands always counts; other accounts can be switched in or out. */
   counts: Scalars['Boolean']['output'];
+  /** What moved its balance since its history started, newest first */
   history: Array<AccountChange>;
+  /** The years it has changes in, newest first, for paging through its history by year */
   historyYears: Array<Scalars['Int']['output']>;
+  /** A logo shown in place of its letter: a link to an image. Null: the letter. */
   iconUrl: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
+  /** Savings only. None for an account that isn't savings or has no rate. */
   interest: Maybe<AccountInterest>;
   kind: AccountKind;
   name: Scalars['String']['output'];
+  /** Where pay lands: one spending account per budget. Payments that don't name an account use it. */
   paidInto: Scalars['Boolean']['output'];
+  /** What it's for, e.g. "Holiday fund" */
   purpose: Maybe<Scalars['String']['output']>;
 };
 
+/**
+ * A bank account in a budget: one to spend from, or savings. Balances are typed in, never linked
+ * to a bank.
+ */
 export type AccountHistoryArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   year?: InputMaybe<Scalars['Int']['input']>;
@@ -35,30 +51,62 @@ export type AccountBalanceInput = {
   balance: Scalars['Float']['input'];
 };
 
+/**
+ * Something that moved an account's balance: its opening balance, one typed in, interest added,
+ * a payment out of or into it, or money moved between accounts
+ */
 export type AccountChange = {
   __typename: 'AccountChange';
+  /**
+   * The balance afterwards. Exact for OPENING and BALANCE_SET; the rest is worked back from
+   * today's balance and the balances typed in.
+   */
   balanceAfter: Scalars['Float']['output'];
+  /** How far it moved the balance: negative for money out; the whole balance for OPENING */
   change: Scalars['Float']['output'];
+  /** The day it happened */
   date: Scalars['String']['output'];
   id: Scalars['ID']['output'];
   kind: AccountChangeKind;
+  /** The payment's name for PAYMENT; the other account for MOVE_IN and MOVE_OUT */
   name: Maybe<Scalars['String']['output']>;
 };
 
 export type AccountChangeKind =
   'BALANCE_SET' | 'INTEREST' | 'MOVE_IN' | 'MOVE_OUT' | 'OPENING' | 'PAYMENT';
 
+/**
+ * A savings account's interest. With a frequency it's worked out each day and each payment is
+ * checked before it's added; without one the rate is shown only.
+ */
 export type AccountInterest = {
   __typename: 'AccountInterest';
+  /**
+   * Interest built up since it was last paid, unrounded, worked out on each day's closing
+   * balance up to the start of accruedTo. The app adds the days since at the balance it has now.
+   */
   accrued: Scalars['Float']['output'];
   accruedTo: Maybe<Scalars['String']['output']>;
+  /**
+   * Payments the app added since the balance was last typed in, oldest first, to check against
+   * the bank
+   */
   added: Array<InterestAdded>;
+  /** The day of the month a monthly payment lands on */
   day: Maybe<Scalars['Int']['output']>;
   frequency: Maybe<InterestFrequency>;
+  /** When it's next paid. None once a fixed-term account has matured. */
   nextDate: Maybe<Scalars['String']['output']>;
+  /** AER, as a percentage */
   rate: Scalars['Float']['output'];
 };
 
+/**
+ * MONTHLY needs day (1 to 31); the others need nextDate, after today. A monthly payment's
+ * nextDate is worked out from its day. pending is what the bank says is built up and not paid
+ * yet: interest carries on from it, from today. Without it a new schedule counts from the last
+ * payment and a changed one keeps what's built up.
+ */
 export type AccountInterestInput = {
   day?: InputMaybe<Scalars['Int']['input']>;
   frequency?: InputMaybe<InterestFrequency>;
@@ -69,6 +117,7 @@ export type AccountInterestInput = {
 
 export type AccountKind = 'SAVINGS' | 'SPENDING';
 
+/** The account, and its budget for the bank balance it makes up */
 export type AccountResponse = {
   __typename: 'AccountResponse';
   account: Maybe<Account>;
@@ -76,6 +125,7 @@ export type AccountResponse = {
   success: Scalars['Boolean']['output'];
 };
 
+/** Payments due from payday to today that have already gone out */
 export type AlreadyPaidInput = {
   oneOffPaymentIds: Array<Scalars['ID']['input']>;
   recurringPaymentIds: Array<Scalars['ID']['input']>;
@@ -88,7 +138,9 @@ export type AssignPaymentAccountsInput = {
 
 export type AuthData = {
   __typename: 'AuthData';
+  /** The access token, sent as Authorization: Bearer <token> */
   token: Scalars['String']['output'];
+  /** Hours until the access token runs out */
   tokenExpiration: Scalars['Int']['output'];
   user: User;
 };
@@ -97,22 +149,30 @@ export type BankHolidayRegion = 'ENGLAND_AND_WALES' | 'NORTHERN_IRELAND' | 'SCOT
 
 export type Budget = {
   __typename: 'Budget';
+  /** Where pay lands first, then the other spending accounts, then savings, each oldest first */
   accounts: Array<Account>;
+  /** The bank balance on the dashboard: the accounts that count in free to spend, added up */
   bankBalance: Scalars['Float']['output'];
   calendarFeed: CalendarFeed;
+  /** The payday the current cycle was started on */
   cycleStartedOn: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   monthlyIncome: Scalars['Float']['output'];
+  /**
+   * When a payment that falls on a weekend or bank holiday goes out, unless it has its own
+   * choice. Uses the bank holidays of the payday's region.
+   */
   nonWorkingDay: NonWorkingDay;
-  notes: Maybe<Array<Maybe<Note>>>;
-  oneOffPayments: Maybe<Array<Maybe<OneOffPayment>>>;
+  notes: Array<Note>;
+  oneOffPayments: Array<OneOffPayment>;
   payday: Maybe<Payday>;
-  recurringPayments: Maybe<Array<Maybe<RecurringPayment>>>;
+  recurringPayments: Array<RecurringPayment>;
   reminderSettings: ReminderSettings;
   reminderStates: Array<ReminderState>;
   user: Maybe<User>;
 };
 
+/** An account made with the budget. Payments set up alongside it name it by its key. */
 export type BudgetAccountInput = {
   balance: Scalars['Float']['input'];
   counts?: InputMaybe<Scalars['Boolean']['input']>;
@@ -129,6 +189,7 @@ export type BudgetResponse = {
   success: Scalars['Boolean']['output'];
 };
 
+/** A private address a calendar app checks for the budget's dates: /cal/<token>.ics */
 export type CalendarFeed = {
   __typename: 'CalendarFeed';
   debtFree: Scalars['Boolean']['output'];
@@ -136,14 +197,22 @@ export type CalendarFeed = {
   paydays: Scalars['Boolean']['output'];
   payments: Scalars['Boolean']['output'];
   renewals: Scalars['Boolean']['output'];
+  /** Amounts in event titles */
   showAmounts: Scalars['Boolean']['output'];
+  /** The secret in the address; null while the feed is off */
   token: Maybe<Scalars['String']['output']>;
 };
 
+/**
+ * A new account, SAVINGS unless kind is given. A spending account counts in free to spend and
+ * savings are kept out, unless counts says otherwise. paidInto can only be true, on a spending
+ * account: pay lands in it from now on, instead of the account it did, and it always counts.
+ */
 export type CreateAccountInput = {
   balance: Scalars['Float']['input'];
   budgetId: Scalars['ID']['input'];
   counts?: InputMaybe<Scalars['Boolean']['input']>;
+  /** https:// only; blank or null shows the letter again */
   iconUrl?: InputMaybe<Scalars['String']['input']>;
   interest?: InputMaybe<AccountInterestInput>;
   kind?: InputMaybe<AccountKind>;
@@ -152,11 +221,19 @@ export type CreateAccountInput = {
   purpose?: InputMaybe<Scalars['String']['input']>;
 };
 
+/**
+ * A new budget for the signed-in user, with its accounts, payments and payday set up alongside
+ * it. In its payments, account and paysInto are account keys, "paid-into" being the account pay
+ * lands in.
+ */
 export type CreateBudgetInput = {
+  /** The budget's other accounts */
   accounts?: InputMaybe<Array<BudgetAccountInput>>;
+  /** The opening balance of the account pay lands in, which is made with the budget */
   bankBalance: Scalars['Float']['input'];
   monthlyIncome: Scalars['Float']['input'];
   oneOffPayments?: InputMaybe<Array<OneOffPaymentInput>>;
+  /** Its name; "Current account" when left out */
   paidIntoName?: InputMaybe<Scalars['String']['input']>;
   payday?: InputMaybe<PaydayInput>;
   recurringPayments?: InputMaybe<Array<RecurringPaymentInput>>;
@@ -166,6 +243,7 @@ export type CreateNoteInput = {
   body: Scalars['String']['input'];
   budgetId: Scalars['ID']['input'];
   color?: InputMaybe<NoteColor>;
+  /** YYYY-MM-DD */
   date?: InputMaybe<Scalars['String']['input']>;
   payment?: InputMaybe<Scalars['ID']['input']>;
   remind?: InputMaybe<Array<Scalars['Int']['input']>>;
@@ -173,18 +251,21 @@ export type CreateNoteInput = {
 };
 
 export type CreateOneOffPaymentInput = {
+  /** An account in the same budget: a spending one for an expense. Null: the one pay lands in. */
   account?: InputMaybe<Scalars['ID']['input']>;
   amount: Scalars['Float']['input'];
   budgetId: Scalars['ID']['input'];
   category: PaymentCategory;
   dueDate: Scalars['String']['input'];
   dueReminder?: InputMaybe<ReminderTimingInput>;
+  /** https:// only; blank or null shows the letter again */
   iconUrl?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
   type: PaymentType;
 };
 
 export type CreateRecurringPaymentInput = {
+  /** An account in the same budget: a spending one for an expense. Null: the one pay lands in. */
   account?: InputMaybe<Scalars['ID']['input']>;
   amount: Scalars['Float']['input'];
   budgetId: Scalars['ID']['input'];
@@ -193,35 +274,58 @@ export type CreateRecurringPaymentInput = {
   dueReminder?: InputMaybe<ReminderTimingInput>;
   firstPaymentDate: Scalars['String']['input'];
   frequency: PaymentFrequency;
+  /** https:// only; blank or null shows the letter again */
   iconUrl?: InputMaybe<Scalars['String']['input']>;
   lastPaymentDate?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
+  /** Null follows the budget's nonWorkingDay */
   nonWorkingDay?: InputMaybe<NonWorkingDay>;
+  /** Another account in the same budget; on an update, null stops it */
   paysInto?: InputMaybe<Scalars['ID']['input']>;
   renewalDate?: InputMaybe<Scalars['String']['input']>;
   renewalReminder?: InputMaybe<ReminderTimingInput>;
   type: PaymentType;
 };
 
+/**
+ * A loan or card a recurring payment pays off. Marking a payment paid takes the period's interest
+ * (estimated from the APR) onto the balance, then the payment off it.
+ */
 export type Debt = {
   __typename: 'Debt';
+  /**
+   * Interest built up since the last payment, unrounded, worked out on each day's closing balance
+   * up to the start of accruedTo. It's added when the next payment is marked paid.
+   */
   accrued: Scalars['Float']['output'];
   accruedTo: Maybe<Scalars['String']['output']>;
+  /** Yearly interest rate as a percentage, e.g. 24.9 */
   apr: Scalars['Float']['output'];
+  /** What's left to pay */
   balance: Scalars['Float']['output'];
+  /** When the balance was last set by hand, e.g. from a statement */
   balanceUpdatedAt: Maybe<Scalars['String']['output']>;
+  /** How much less it owes since payday, from payments marked paid and overpayments */
   paidOffThisCycle: Scalars['Float']['output'];
+  /** When a fixed or offer rate ends, e.g. a mortgage fix. Its reminder is renewalReminder. */
   rateEndsOn: Maybe<Scalars['String']['output']>;
+  /** What was borrowed, if known */
   startingBalance: Maybe<Scalars['Float']['output']>;
 };
 
+/** Tracks a payment as a debt. On an update, null stops tracking it. */
 export type DebtInput = {
   apr: Scalars['Float']['input'];
   balance: Scalars['Float']['input'];
+  /**
+   * When the rate ends, YYYY-MM-DD. On an update, left out keeps it and null clears it. Setting it
+   * lets renewalReminder be 3 months (90 days) before.
+   */
   rateEndsOn?: InputMaybe<Scalars['String']['input']>;
   startingBalance?: InputMaybe<Scalars['Float']['input']>;
 };
 
+/** Every delete answers the same way, whether it removed one record or several */
 export type DeleteResponse = {
   __typename: 'DeleteResponse';
   deletedCount: Scalars['Int']['output'];
@@ -240,71 +344,123 @@ export type InterestFrequency = 'MATURITY' | 'MONTHLY' | 'QUARTERLY' | 'YEARLY';
 
 export type LeftOverOutcome = 'DUE' | 'PAID' | 'SKIPPED';
 
+/** A recurring payment with dates left over from the last cycle, and what happened to them */
 export type LeftOverPaymentInput = {
   outcome: LeftOverOutcome;
   recurringPaymentId: Scalars['ID']['input'];
 };
 
 export type LogDebtOverpaymentInput = {
+  /** Paid on top of the usual payments; no more than is left to pay */
   amount: Scalars['Float']['input'];
   budgetId: Scalars['ID']['input'];
+  /** The recurring payment tracked as a debt */
   recurringPaymentId: Scalars['ID']['input'];
 };
 
 export type MarkPaymentsPaidInput = {
   budgetId: Scalars['ID']['input'];
+  /** Marked paid; they stay until the next payday, so paying can be undone */
   oneOffPaymentIds: Array<Scalars['ID']['input']>;
+  /** Each has its next date paid, and moves on to the date after */
   recurringPaymentIds: Array<Scalars['ID']['input']>;
 };
 
 export type MarkPaymentsUnpaidInput = {
   budgetId: Scalars['ID']['input'];
+  /** Paid this cycle, made unpaid again */
   oneOffPaymentIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  /** Each has its latest pay or skip this cycle undone */
   recurringPaymentIds: Array<Scalars['ID']['input']>;
 };
 
 export type Mutation = {
   __typename: 'Mutation';
+  /** Which account each of several recurring payments goes out of or into */
   assignPaymentAccounts: BudgetResponse;
   batchDeleteOneOffPayments: DeleteResponse;
   batchDeleteRecurringPayments: DeleteResponse;
+  /**
+   * Adds savings interest that's come since the app was last opened, each on its own date. Safe
+   * to call more than once: what's been added isn't added again.
+   */
   catchUpInterest: BudgetResponse;
+  /** Change the signed-in user's password; the current one has to be right */
   changePassword: UserResponse;
   createAccount: AccountResponse;
   createBudget: BudgetResponse;
   createNote: NoteResponse;
   createOneOffPayment: OneOffPaymentResponse;
   createRecurringPayment: RecurringPaymentResponse;
+  /** Never the account pay lands in. Payments that used it use that one instead. */
   deleteAccount: AccountResponse;
+  /** Delete the signed-in user and everything on their budget */
   deleteCurrentUser: UserResponse;
   deleteNote: DeleteResponse;
+  /** Pays extra off a debt: it comes off the debt's balance and off the bank balance */
   logDebtOverpayment: BudgetResponse;
+  /** Signs in and sets the httpOnly refresh cookie */
   login: AuthData;
+  /** Ends this device's session and clears its cookie */
   logout: SuccessResponse;
+  /** Ends every device's session, this one included, and clears this device's cookie */
   logoutEverywhere: SuccessResponse;
+  /**
+   * Takes the payments off (or adds income to) the bank balance: recurring ones have their next
+   * date paid and one-offs are marked paid
+   */
   markPaymentsPaid: BudgetResponse;
+  /**
+   * Undoes the latest pay or skip this cycle on each recurring payment, bringing its dates back,
+   * and makes paid one-offs unpaid. Whatever paying did to the bank balance and debts is put back.
+   */
   markPaymentsUnpaid: BudgetResponse;
+  /** Record that the signed-in user has been offered the first-time tour */
   markTourSeen: UserResponse;
+  /**
+   * Swaps the refresh cookie for a new access token and a new cookie; UNAUTHENTICATED when there
+   * is none
+   */
   refreshSession: AuthData;
+  /** Makes a new user and signs them in; their budget is made afterwards with createBudget */
   registerAndLogin: AuthData;
+  /**
+   * Emails a link to reset the password. Succeeds whether or not the address has an account, and
+   * only the latest link works.
+   */
   requestPasswordReset: SuccessResponse;
+  /** A new address for the feed; the old one stops working */
   resetCalendarFeed: BudgetResponse;
+  /**
+   * Sets a new password with the token from the reset link, and signs in here; every other device is
+   * signed out
+   */
   resetPassword: AuthData;
+  /** Moves one payday to another day, or puts it back */
   setPaydayOverride: PaydayResponse;
+  /**
+   * Leaves recurring payments' dates unpaid without touching the balance: the next one, or
+   * every one before until
+   */
   skipRecurringPayments: BudgetResponse;
   startPaydayCycle: BudgetResponse;
+  /** Takes back an overpayment from this cycle, putting it back on the debt and the bank balance */
   undoDebtOverpayment: BudgetResponse;
   updateAccount: AccountResponse;
+  /** Balances typed in together, e.g. the dashboard's bank balance across several accounts */
   updateAccountBalances: BudgetResponse;
   updateBudget: BudgetResponse;
   updateCalendarFeed: BudgetResponse;
+  /** Change the signed-in user's name and email */
   updateCurrentUser: UserResponse;
   updateNote: NoteResponse;
   updateOneOffPayment: OneOffPaymentResponse;
   updatePayday: PaydayResponse;
+  /** Save the signed-in user's theme and accent; whatever is left out stays as it is */
   updatePreferences: UserResponse;
   updateRecurringPayment: RecurringPaymentResponse;
   updateReminderSettings: BudgetResponse;
+  /** Marks reminders read, clears them, puts them away until a day, or brings them back */
   updateReminders: ReminderStatesResponse;
 };
 
@@ -472,10 +628,17 @@ export type Note = {
   budget: Scalars['ID']['output'];
   color: NoteColor;
   createdAt: Scalars['String']['output'];
+  /** A day the note is about, e.g. an MOT */
   date: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
+  /** The recurring payment it's about, on the same budget */
   payment: Maybe<Scalars['ID']['output']>;
+  /** Days before the date to remind, e.g. [30, 7]: 0, 1, 7, 14 or 30. Only used with a date. */
   remind: Array<Scalars['Int']['output']>;
+  /**
+   * How often the date comes round. WITH_PAYMENT follows the linked payment's dates instead of
+   * the note's own.
+   */
   repeat: NoteRepeat;
   updatedAt: Scalars['String']['output'];
 };
@@ -493,20 +656,29 @@ export type NoteResponse = {
 
 export type OneOffPayment = {
   __typename: 'OneOffPayment';
+  /** The account it goes out of, or comes into. Null: the one pay lands in. */
   account: Maybe<Scalars['ID']['output']>;
   amount: Scalars['Float']['output'];
   budget: Scalars['ID']['output'];
   category: PaymentCategory;
   dueDate: Scalars['String']['output'];
+  /** When the reminder before it's due goes off */
   dueReminder: ReminderTiming;
+  /** A logo shown in place of its letter: a link to an image. Null: the letter. */
   iconUrl: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   name: Scalars['String']['output'];
+  /**
+   * When it was marked paid. A paid one-off stays until the next payday, so it can be undone with
+   * markPaymentsUnpaid; payday clears it away.
+   */
   paidAt: Maybe<Scalars['String']['output']>;
   type: PaymentType;
 };
 
+/** A one-off payment created alongside its budget, so it has no budgetId yet */
 export type OneOffPaymentInput = {
+  /** An account in the same budget: a spending one for an expense. Null: the one pay lands in. */
   account?: InputMaybe<Scalars['ID']['input']>;
   amount: Scalars['Float']['input'];
   category: PaymentCategory;
@@ -524,6 +696,7 @@ export type OneOffPaymentResponse = {
 
 export type PasswordResetTokenCheck = {
   __typename: 'PasswordResetTokenCheck';
+  /** The address the link was sent to, for the reset page to show; null when the link is not valid */
   email: Maybe<Scalars['String']['output']>;
   valid: Scalars['Boolean']['output'];
 };
@@ -533,29 +706,48 @@ export type PayFrequency =
 
 export type Payday = {
   __typename: 'Payday';
+  /** Whose bank holidays a payday moves back off, along with weekends */
   bankHolidayRegion: Maybe<BankHolidayRegion>;
   budget: Scalars['ID']['output'];
+  /** For SET_DAY: the day of the month, 1 to 31 */
   dayOfMonth: Maybe<Scalars['Int']['output']>;
+  /**
+   * A payday, YYYY-MM-DD, that pay every few weeks counts from; quarterly and longer count from
+   * its month
+   */
   firstPayDate: Maybe<Scalars['String']['output']>;
   frequency: PayFrequency;
   id: Scalars['ID']['output'];
+  /** Paydays moved for one date only, soonest first */
   overrides: Array<PaydayOverride>;
   type: PaydayType;
+  /** For LAST_WEEKDAY and SET_WEEKDAY */
   weekday: Maybe<Weekday>;
 };
 
+/** How someone is paid. Set up with the budget, and replaced whole when it changes. */
 export type PaydayInput = {
+  /** Whose bank holidays a payday moves back off, along with weekends */
   bankHolidayRegion?: InputMaybe<BankHolidayRegion>;
+  /** For SET_DAY: the day of the month, 1 to 31 */
   dayOfMonth?: InputMaybe<Scalars['Int']['input']>;
+  /**
+   * A payday, YYYY-MM-DD, that pay every few weeks counts from; quarterly and longer count from
+   * its month
+   */
   firstPayDate?: InputMaybe<Scalars['String']['input']>;
   frequency: PayFrequency;
   type: PaydayType;
+  /** For LAST_WEEKDAY and SET_WEEKDAY */
   weekday?: InputMaybe<Weekday>;
 };
 
+/** One payday moved to another day, for that date only */
 export type PaydayOverride = {
   __typename: 'PaydayOverride';
+  /** When pay lands instead, YYYY-MM-DD */
   date: Scalars['String']['output'];
+  /** The payday as the schedule gives it, YYYY-MM-DD */
   for: Scalars['String']['output'];
 };
 
@@ -568,6 +760,7 @@ export type PaydayResponse = {
 export type PaydayType = 'LAST_DAY' | 'LAST_WEEKDAY' | 'SET_DAY' | 'SET_WEEKDAY';
 
 export type PaymentAccountInput = {
+  /** None goes back to the account pay lands in */
   accountId?: InputMaybe<Scalars['ID']['input']>;
   recurringPaymentId: Scalars['ID']['input'];
 };
@@ -595,23 +788,38 @@ export type PaymentCategory =
 export type PaymentFrequency =
   'ANNUALLY' | 'BIANNUALLY' | 'BIWEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'WEEKLY';
 
+/** Something that happened to a payment */
 export type PaymentRecord = {
   __typename: 'PaymentRecord';
+  /**
+   * The account balanceChange went on. None on records from before accounts, and on ones that
+   * moved no money.
+   */
   account: Maybe<Scalars['ID']['output']>;
+  /** What it did to the bank balance: negative for money out */
   balanceChange: Scalars['Float']['output'];
   createdAt: Scalars['String']['output'];
+  /** The due dates it covers; the day it happened for an overpayment or a balance change */
   dates: Array<Scalars['String']['output']>;
+  /** What it did to a debt, when the payment is one */
   debt: Maybe<PaymentRecordDebt>;
   id: Scalars['ID']['output'];
   kind: PaymentRecordKind;
+  /**
+   * Still in the current cycle, so it can be undone: the latest pay or skip with
+   * markPaymentsUnpaid, an overpayment with undoDebtOverpayment
+   */
   open: Scalars['Boolean']['output'];
+  /** What it added to the savings account the payment pays into */
   transfer: Maybe<PaymentRecordTransfer>;
 };
 
 export type PaymentRecordDebt = {
   __typename: 'PaymentRecordDebt';
   balanceAfter: Scalars['Float']['output'];
+  /** Interest added up to the payment's date, worked out each day from the APR */
   interest: Scalars['Float']['output'];
+  /** How much less is owed afterwards; negative when it went up */
   reduction: Scalars['Float']['output'];
 };
 
@@ -627,10 +835,15 @@ export type PaymentType = 'EXPENSE' | 'INCOME';
 
 export type Query = {
   __typename: 'Query';
+  /** One of the signed-in user's accounts, e.g. to read its history */
   account: Maybe<Account>;
+  /** One of the signed-in user's budgets; their default budget when no id is given */
   budget: Maybe<Budget>;
+  /** Whether the token from a reset link can still be used */
   passwordResetTokenValid: PasswordResetTokenCheck;
+  /** One of the signed-in user's recurring payments, e.g. to read a debt's history */
   recurringPayment: Maybe<RecurringPayment>;
+  /** The signed-in user */
   tokenFindUser: Maybe<User>;
 };
 
@@ -652,25 +865,56 @@ export type QueryRecurringPaymentArgs = {
 
 export type RecurringPayment = {
   __typename: 'RecurringPayment';
+  /** The account it goes out of, or an income goes into. Null: the one pay lands in. */
   account: Maybe<Scalars['ID']['output']>;
   amount: Scalars['Float']['output'];
   budget: Scalars['ID']['output'];
   category: PaymentCategory;
+  /** Set when it's paying off a loan or card; only ever on an expense */
   debt: Maybe<Debt>;
+  /** When the reminder before each due date goes off */
   dueReminder: ReminderTiming;
   firstPaymentDate: Scalars['String']['output'];
   frequency: PaymentFrequency;
+  /**
+   * Everything that's happened to it, newest first: pays, skips, overpayments and debt balances
+   * set by hand. Records from before the current cycle can't be undone.
+   */
   history: Array<PaymentRecord>;
+  /** The years it has records in, newest first, for paging through its history by year */
   historyYears: Array<Scalars['Int']['output']>;
+  /** A logo shown in place of its letter: a link to an image. Null: the letter. */
   iconUrl: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   lastPaymentDate: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
+  /**
+   * The next date still to pay or skip, worked out from the schedule. Null once it has ended.
+   * Dates are as the schedule gives them, before moving off weekends and bank holidays.
+   */
   nextDueDate: Maybe<Scalars['String']['output']>;
+  /** When a date on a weekend or bank holiday goes out. Null: the budget's nonWorkingDay. */
   nonWorkingDay: Maybe<NonWorkingDay>;
+  /**
+   * Another of the budget's accounts it moves money into, like a standing order: marking it paid
+   * adds the amount there. Only ever on an expense, and never on a debt.
+   */
   paysInto: Maybe<Scalars['ID']['output']>;
+  /**
+   * When a policy or contract renews; the payments carry on past it. Never set on yearly
+   * payments, which renew with each payment.
+   */
   renewalDate: Maybe<Scalars['String']['output']>;
+  /**
+   * When the reminder before it renews goes off. A yearly payment counts back from each payment.
+   * A debt has no renewal, so for it this is when the reminder before its rate ends goes off, and
+   * the usual timing is 3 months before.
+   */
   renewalReminder: ReminderTiming;
+  /**
+   * Its pays and skips since the cycle started, oldest first: what the dashboard shows as paid or
+   * skipped, and what markPaymentsUnpaid takes back (the latest first)
+   */
   thisCycle: Array<PaymentRecord>;
   type: PaymentType;
 };
@@ -680,7 +924,9 @@ export type RecurringPaymentHistoryArgs = {
   year?: InputMaybe<Scalars['Int']['input']>;
 };
 
+/** A recurring payment created alongside its budget, so it has no budgetId yet */
 export type RecurringPaymentInput = {
+  /** An account in the same budget: a spending one for an expense. Null: the one pay lands in. */
   account?: InputMaybe<Scalars['ID']['input']>;
   amount: Scalars['Float']['input'];
   category: PaymentCategory;
@@ -690,7 +936,9 @@ export type RecurringPaymentInput = {
   frequency: PaymentFrequency;
   lastPaymentDate?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
+  /** Null follows the budget's nonWorkingDay */
   nonWorkingDay?: InputMaybe<NonWorkingDay>;
+  /** Another account in the same budget; on an update, null stops it */
   paysInto?: InputMaybe<Scalars['ID']['input']>;
   renewalDate?: InputMaybe<Scalars['String']['input']>;
   renewalReminder?: InputMaybe<ReminderTimingInput>;
@@ -712,27 +960,44 @@ export type RegisterInput = {
 
 export type ReminderAction = 'CLEAR' | 'LATER' | 'READ' | 'RESTORE';
 
+/** When reminders go off for anything without its own timing */
 export type ReminderSettings = {
   __typename: 'ReminderSettings';
+  /** Whether payday has a reminder */
   payday: Scalars['Boolean']['output'];
+  /** Days before a payment is due: 0, 1, 3 or 7 */
   paymentDays: Scalars['Int']['output'];
+  /** Days before a renewal: 7, 14 or 30 */
   renewalDays: Scalars['Int']['output'];
 };
 
+/**
+ * What the user did with one reminder. The app works the reminders out from the payments, notes
+ * and payday; only this is kept, so it follows the user between devices.
+ */
 export type ReminderState = {
   __typename: 'ReminderState';
+  /** Put away for good */
   cleared: Scalars['Boolean']['output'];
+  /** What it's about and the date it's for, e.g. "due:<payment id>:2026-10-09" */
   key: Scalars['String']['output'];
+  /** Seen, so it no longer counts towards the bell's number */
   read: Scalars['Boolean']['output'];
+  /** Put away until this day, when it goes off again */
   snoozedUntil: Maybe<Scalars['String']['output']>;
 };
 
 export type ReminderStatesResponse = {
   __typename: 'ReminderStatesResponse';
+  /** The reminders' states after the change */
   states: Array<ReminderState>;
   success: Scalars['Boolean']['output'];
 };
 
+/**
+ * When one reminder goes off: never (off), or a number of days before. Days left out (null)
+ * follow the budget's usual timing.
+ */
 export type ReminderTiming = {
   __typename: 'ReminderTiming';
   days: Maybe<Scalars['Int']['output']>;
@@ -747,18 +1012,34 @@ export type ReminderTimingInput = {
 export type SkipRecurringPaymentsInput = {
   budgetId: Scalars['ID']['input'];
   recurringPaymentIds: Array<Scalars['ID']['input']>;
+  /**
+   * Skips every date before this day (YYYY-MM-DD), usually the next payday. Without it, only the
+   * next date is skipped.
+   */
   until?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type StartPaydayCycleInput = {
+  /** Savings balances the user checked at the same time */
   accountBalances?: InputMaybe<Array<AccountBalanceInput>>;
+  /**
+   * Recorded as paid in the new cycle without changing the confirmed balance, which allows for
+   * them
+   */
   alreadyPaid?: InputMaybe<AlreadyPaidInput>;
   budgetId: Scalars['ID']['input'];
+  /**
+   * PAID and SKIPPED are recorded and move the payment on; DUE leaves it overdue. One that isn't
+   * listed stays due too.
+   */
   leftOver: Array<LeftOverPaymentInput>;
+  /** The balance of the account pay lands in, as the user confirmed it */
   paidIntoBalance: Scalars['Float']['input'];
+  /** The payday being started, as YYYY-MM-DD */
   payday: Scalars['String']['input'];
 };
 
+/** For operations with nothing to give back but whether they worked */
 export type SuccessResponse = {
   __typename: 'SuccessResponse';
   success: Scalars['Boolean']['output'];
@@ -768,6 +1049,7 @@ export type ThemePreference = 'DARK' | 'LIGHT' | 'SYSTEM';
 
 export type UndoDebtOverpaymentInput = {
   budgetId: Scalars['ID']['input'];
+  /** An overpayment record from this cycle */
   recordId: Scalars['ID']['input'];
 };
 
@@ -776,10 +1058,16 @@ export type UpdateAccountBalancesInput = {
   budgetId: Scalars['ID']['input'];
 };
 
+/**
+ * Only what's given changes. A balance that's given is dated now. paidInto can only be true: it
+ * moves where pay lands to this account, which then always counts.
+ */
 export type UpdateAccountInput = {
   balance?: InputMaybe<Scalars['Float']['input']>;
   counts?: InputMaybe<Scalars['Boolean']['input']>;
+  /** https:// only; blank or null shows the letter again */
   iconUrl?: InputMaybe<Scalars['String']['input']>;
+  /** Null stops it */
   interest?: InputMaybe<AccountInterestInput>;
   kind?: InputMaybe<AccountKind>;
   name?: InputMaybe<Scalars['String']['input']>;
@@ -787,14 +1075,17 @@ export type UpdateAccountInput = {
   purpose?: InputMaybe<Scalars['String']['input']>;
 };
 
+/** Balances are set on the accounts, with updateAccount */
 export type UpdateBudgetInput = {
   monthlyIncome?: InputMaybe<Scalars['Float']['input']>;
   nonWorkingDay?: InputMaybe<NonWorkingDay>;
 };
 
+/** Whatever is left out stays as it is */
 export type UpdateCalendarFeedInput = {
   budgetId: Scalars['ID']['input'];
   debtFree?: InputMaybe<Scalars['Boolean']['input']>;
+  /** Turning it on gives it an address; turning it off stops the address working */
   enabled?: InputMaybe<Scalars['Boolean']['input']>;
   notes?: InputMaybe<Scalars['Boolean']['input']>;
   paydays?: InputMaybe<Scalars['Boolean']['input']>;
@@ -803,6 +1094,7 @@ export type UpdateCalendarFeedInput = {
   showAmounts?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
+/** Whatever is left out stays as it is; a null date or payment takes it off */
 export type UpdateNoteInput = {
   body?: InputMaybe<Scalars['String']['input']>;
   color?: InputMaybe<NoteColor>;
@@ -813,17 +1105,20 @@ export type UpdateNoteInput = {
 };
 
 export type UpdateOneOffPaymentInput = {
+  /** An account in the same budget: a spending one for an expense. Null: the one pay lands in. */
   account?: InputMaybe<Scalars['ID']['input']>;
   amount?: InputMaybe<Scalars['Float']['input']>;
   category?: InputMaybe<PaymentCategory>;
   dueDate?: InputMaybe<Scalars['String']['input']>;
   dueReminder?: InputMaybe<ReminderTimingInput>;
+  /** https:// only; blank or null shows the letter again */
   iconUrl?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   type?: InputMaybe<PaymentType>;
 };
 
 export type UpdateRecurringPaymentInput = {
+  /** An account in the same budget: a spending one for an expense. Null: the one pay lands in. */
   account?: InputMaybe<Scalars['ID']['input']>;
   amount?: InputMaybe<Scalars['Float']['input']>;
   category?: InputMaybe<PaymentCategory>;
@@ -831,16 +1126,20 @@ export type UpdateRecurringPaymentInput = {
   dueReminder?: InputMaybe<ReminderTimingInput>;
   firstPaymentDate?: InputMaybe<Scalars['String']['input']>;
   frequency?: InputMaybe<PaymentFrequency>;
+  /** https:// only; blank or null shows the letter again */
   iconUrl?: InputMaybe<Scalars['String']['input']>;
   lastPaymentDate?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  /** Null follows the budget's nonWorkingDay */
   nonWorkingDay?: InputMaybe<NonWorkingDay>;
+  /** Another account in the same budget; on an update, null stops it */
   paysInto?: InputMaybe<Scalars['ID']['input']>;
   renewalDate?: InputMaybe<Scalars['String']['input']>;
   renewalReminder?: InputMaybe<ReminderTimingInput>;
   type?: InputMaybe<PaymentType>;
 };
 
+/** Whatever is left out stays as it is */
 export type UpdateReminderSettingsInput = {
   budgetId: Scalars['ID']['input'];
   payday?: InputMaybe<Scalars['Boolean']['input']>;
@@ -851,19 +1150,25 @@ export type UpdateReminderSettingsInput = {
 export type UpdateRemindersInput = {
   action: ReminderAction;
   budgetId: Scalars['ID']['input'];
+  /** The reminders' ReminderState keys */
   keys: Array<Scalars['String']['input']>;
+  /** For LATER: the day it comes back, YYYY-MM-DD, after today and within a year */
   until?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type User = {
   __typename: 'User';
+  /** A hex colour, e.g. #3B82F6; null when not chosen yet */
   accent: Maybe<Scalars['String']['output']>;
+  /** Null until they've made a budget */
   budget: Maybe<Scalars['ID']['output']>;
   email: Scalars['String']['output'];
   firstName: Scalars['String']['output'];
   id: Scalars['ID']['output'];
   surname: Scalars['String']['output'];
+  /** Not chosen yet when null, so a device keeps what it already shows */
   theme: Maybe<ThemePreference>;
+  /** Whether the first-time tour has been offered, on any device */
   tourSeen: Scalars['Boolean']['output'];
 };
 

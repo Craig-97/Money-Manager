@@ -31,7 +31,7 @@ export const usePaymentNotesDialog = () => {
   const payment = payments.find(item => item.id === paymentId && item.kind === 'recurring');
   // Notes that follow the payment take its next date, so their reminder reads right
   const notes = payment
-    ? (notesByPayment(followPayments(toNotes(budget?.notes), payments)).get(payment.id) ?? [])
+    ? (notesByPayment(followPayments(toNotes(budget?.notes ?? []), payments)).get(payment.id) ?? [])
     : [];
   const backTo = payment ? { paymentId: payment.id, fromSheet } : undefined;
 

@@ -19,7 +19,7 @@ export const useMoreSubtitles = (): Partial<Record<PageName, string>> => {
 
   const debts = budget ? toPayments(budget, { today, holidays }).filter(isDebt) : [];
   const { months } = simulatePayoff(debts);
-  const notes = budget?.notes?.length ?? 0;
+  const notes = budget?.notes.length ?? 0;
   const accounts = toAccounts(budget?.accounts, today);
   const stale = accounts.find(account => isStale(account, today));
   const { unread } = useReminders();

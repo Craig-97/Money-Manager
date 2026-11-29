@@ -45,8 +45,7 @@ const toNote = (note: NoteFieldsFragment): Note => ({
   paymentId: note.payment
 });
 
-export const toNotes = (notes: readonly (NoteFieldsFragment | null)[] | null | undefined): Note[] =>
-  (notes ?? []).flatMap(note => (note ? [toNote(note)] : []));
+export const toNotes = (notes: readonly NoteFieldsFragment[]): Note[] => notes.map(toNote);
 
 // How often each repeat comes round, as the payment frequency with the same steps
 const REPEAT_FREQUENCIES: Partial<Record<NoteRepeat, PaymentFrequency>> = {

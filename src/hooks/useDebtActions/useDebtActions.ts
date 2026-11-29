@@ -41,8 +41,8 @@ export const useDebtActions = (budgetId: string) => {
       const { data } = await logOverpayment({
         variables: { input: { budgetId, recurringPaymentId: debt.id, amount } }
       });
-      const after = data?.logDebtOverpayment.budget?.recurringPayments?.find(
-        payment => payment?.id === debt.id
+      const after = data?.logDebtOverpayment.budget?.recurringPayments.find(
+        payment => payment.id === debt.id
       );
       if (after?.debt?.balance === 0) {
         showPaidOff(debt);

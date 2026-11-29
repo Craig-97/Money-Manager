@@ -1,7 +1,11 @@
+"""For operations with nothing to give back but whether they worked"""
 type SuccessResponse {
   success: Boolean!
 }
 
+"""
+Every delete answers the same way, whether it removed one record or several
+"""
 type DeleteResponse {
   success: Boolean!
   deletedCount: Int!
@@ -15,21 +19,42 @@ enum ThemePreference {
 }
 
 type Query {
+  """The signed-in user"""
   tokenFindUser: User
+
+  """Whether the token from a reset link can still be used"""
   passwordResetTokenValid(token: String!): PasswordResetTokenCheck!
+
+  """
+  One of the signed-in user's budgets; their default budget when no id is given
+  """
   budget(id: ID): Budget
+
+  """One of the signed-in user's accounts, e.g. to read its history"""
   account(id: ID!): Account
+
+  """
+  One of the signed-in user's recurring payments, e.g. to read a debt's history
+  """
   recurringPayment(id: ID!): RecurringPayment
 }
 
 type User {
   id: ID!
+
+  """Null until they've made a budget"""
   budget: ID
   email: String!
   firstName: String!
   surname: String!
+
+  """Not chosen yet when null, so a device keeps what it already shows"""
   theme: ThemePreference
+
+  """A hex colour, e.g. #3B82F6; null when not chosen yet"""
   accent: String
+
+  """Whether the first-time tour has been offered, on any device"""
   tourSeen: Boolean!
 }
 
@@ -54,41 +79,125 @@ type UserResponse {
 
 type AuthData {
   user: User!
+
+  """The access token, sent as Authorization: Bearer <token>"""
   token: String!
+
+  """Hours until the access token runs out"""
   tokenExpiration: Int!
 }
 
 type PasswordResetTokenCheck {
   valid: Boolean!
+
+  """
+  The address the link was sent to, for the reset page to show; null when the link is not valid
+  """
   email: String
 }
 
 type Mutation {
+  """Signs in and sets the httpOnly refresh cookie"""
   login(email: String!, password: String!): AuthData!
+
+  """
+  Swaps the refresh cookie for a new access token and a new cookie; UNAUTHENTICATED when there
+  is none
+  """
   refreshSession: AuthData!
+
+  """Ends this device's session and clears its cookie"""
   logout: SuccessResponse!
+
+  """
+  Ends every device's session, this one included, and clears this device's cookie
+  """
   logoutEverywhere: SuccessResponse!
+
+  """
+  Makes a new user and signs them in; their budget is made afterwards with createBudget
+  """
   registerAndLogin(input: RegisterInput!): AuthData!
+
+  """
+  Emails a link to reset the password. Succeeds whether or not the address has an account, and
+  only the latest link works.
+  """
   requestPasswordReset(email: String!): SuccessResponse!
+
+  """
+  Sets a new password with the token from the reset link, and signs in here; every other device is
+  signed out
+  """
   resetPassword(token: String!, password: String!): AuthData!
+
+  """Change the signed-in user's name and email"""
   updateCurrentUser(input: UserDetailsInput!): UserResponse!
+
+  """Change the signed-in user's password; the current one has to be right"""
   changePassword(currentPassword: String!, newPassword: String!): UserResponse!
+
+  """Delete the signed-in user and everything on their budget"""
   deleteCurrentUser: UserResponse!
+
+  """
+  Save the signed-in user's theme and accent; whatever is left out stays as it is
+  """
   updatePreferences(theme: ThemePreference, accent: String): UserResponse!
+
+  """Record that the signed-in user has been offered the first-time tour"""
   markTourSeen: UserResponse!
   createBudget(input: CreateBudgetInput!): BudgetResponse!
   updateBudget(id: ID!, input: UpdateBudgetInput!): BudgetResponse!
   startPaydayCycle(input: StartPaydayCycleInput!): BudgetResponse!
+
+  """
+  Takes the payments off (or adds income to) the bank balance: recurring ones have their next
+  date paid and one-offs are marked paid
+  """
   markPaymentsPaid(input: MarkPaymentsPaidInput!): BudgetResponse!
+
+  """
+  Undoes the latest pay or skip this cycle on each recurring payment, bringing its dates back,
+  and makes paid one-offs unpaid. Whatever paying did to the bank balance and debts is put back.
+  """
   markPaymentsUnpaid(input: MarkPaymentsUnpaidInput!): BudgetResponse!
+
+  """
+  Leaves recurring payments' dates unpaid without touching the balance: the next one, or
+  every one before until
+  """
   skipRecurringPayments(input: SkipRecurringPaymentsInput!): BudgetResponse!
+
+  """
+  Pays extra off a debt: it comes off the debt's balance and off the bank balance
+  """
   logDebtOverpayment(input: LogDebtOverpaymentInput!): BudgetResponse!
+
+  """
+  Takes back an overpayment from this cycle, putting it back on the debt and the bank balance
+  """
   undoDebtOverpayment(input: UndoDebtOverpaymentInput!): BudgetResponse!
   createAccount(input: CreateAccountInput!): AccountResponse!
   updateAccount(id: ID!, input: UpdateAccountInput!): AccountResponse!
+
+  """
+  Never the account pay lands in. Payments that used it use that one instead.
+  """
   deleteAccount(id: ID!): AccountResponse!
+
+  """
+  Balances typed in together, e.g. the dashboard's bank balance across several accounts
+  """
   updateAccountBalances(input: UpdateAccountBalancesInput!): BudgetResponse!
+
+  """
+  Adds savings interest that's come since the app was last opened, each on its own date. Safe
+  to call more than once: what's been added isn't added again.
+  """
   catchUpInterest(budgetId: ID!): BudgetResponse!
+
+  """Which account each of several recurring payments goes out of or into"""
   assignPaymentAccounts(input: AssignPaymentAccountsInput!): BudgetResponse!
   createOneOffPayment(input: CreateOneOffPaymentInput!): OneOffPaymentResponse!
   updateOneOffPayment(id: ID!, input: UpdateOneOffPaymentInput!): OneOffPaymentResponse!
@@ -100,10 +209,26 @@ type Mutation {
   updateNote(id: ID!, input: UpdateNoteInput!): NoteResponse!
   deleteNote(id: ID!): DeleteResponse!
   updatePayday(id: ID!, input: PaydayInput!): PaydayResponse!
-  setPaydayOverride(id: ID!, for: String!, date: String): PaydayResponse!
+
+  """Moves one payday to another day, or puts it back"""
+  setPaydayOverride(
+    id: ID!
+
+    """The payday as the schedule gives it, YYYY-MM-DD"""
+    for: String!
+
+    """When pay lands instead, YYYY-MM-DD; null or the usual day puts it back"""
+    date: String
+  ): PaydayResponse!
   updateReminderSettings(input: UpdateReminderSettingsInput!): BudgetResponse!
+
+  """
+  Marks reminders read, clears them, puts them away until a day, or brings them back
+  """
   updateReminders(input: UpdateRemindersInput!): ReminderStatesResponse!
   updateCalendarFeed(input: UpdateCalendarFeedInput!): BudgetResponse!
+
+  """A new address for the feed; the old one stops working"""
   resetCalendarFeed(budgetId: ID!): BudgetResponse!
 }
 
@@ -116,20 +241,38 @@ enum LeftOverOutcome {
 type Budget {
   id: ID!
   user: User
+
+  """
+  The bank balance on the dashboard: the accounts that count in free to spend, added up
+  """
   bankBalance: Float!
+
+  """
+  Where pay lands first, then the other spending accounts, then savings, each oldest first
+  """
   accounts: [Account!]!
   monthlyIncome: Float!
-  oneOffPayments: [OneOffPayment]
-  recurringPayments: [RecurringPayment]
-  notes: [Note]
+  oneOffPayments: [OneOffPayment!]!
+  recurringPayments: [RecurringPayment!]!
+  notes: [Note!]!
   payday: Payday
+
+  """The payday the current cycle was started on"""
   cycleStartedOn: String
+
+  """
+  When a payment that falls on a weekend or bank holiday goes out, unless it has its own
+  choice. Uses the bank holidays of the payday's region.
+  """
   nonWorkingDay: NonWorkingDay!
   reminderSettings: ReminderSettings!
   reminderStates: [ReminderState!]!
   calendarFeed: CalendarFeed!
 }
 
+"""
+An account made with the budget. Payments set up alongside it name it by its key.
+"""
 input BudgetAccountInput {
   key: String!
   name: String!
@@ -140,9 +283,21 @@ input BudgetAccountInput {
   purpose: String
 }
 
+"""
+A new budget for the signed-in user, with its accounts, payments and payday set up alongside
+it. In its payments, account and paysInto are account keys, "paid-into" being the account pay
+lands in.
+"""
 input CreateBudgetInput {
+  """
+  The opening balance of the account pay lands in, which is made with the budget
+  """
   bankBalance: Float!
+
+  """Its name; "Current account" when left out"""
   paidIntoName: String
+
+  """The budget's other accounts"""
   accounts: [BudgetAccountInput!]
   monthlyIncome: Float!
   oneOffPayments: [OneOffPaymentInput!]
@@ -150,6 +305,7 @@ input CreateBudgetInput {
   payday: PaydayInput
 }
 
+"""Balances are set on the accounts, with updateAccount"""
 input UpdateBudgetInput {
   monthlyIncome: Float
   nonWorkingDay: NonWorkingDay
@@ -157,38 +313,61 @@ input UpdateBudgetInput {
 
 input MarkPaymentsPaidInput {
   budgetId: ID!
+
+  """Each has its next date paid, and moves on to the date after"""
   recurringPaymentIds: [ID!]!
+
+  """Marked paid; they stay until the next payday, so paying can be undone"""
   oneOffPaymentIds: [ID!]!
 }
 
 input MarkPaymentsUnpaidInput {
   budgetId: ID!
+
+  """Each has its latest pay or skip this cycle undone"""
   recurringPaymentIds: [ID!]!
+
+  """Paid this cycle, made unpaid again"""
   oneOffPaymentIds: [ID!]
 }
 
 input UndoDebtOverpaymentInput {
   budgetId: ID!
+
+  """An overpayment record from this cycle"""
   recordId: ID!
 }
 
 input SkipRecurringPaymentsInput {
   budgetId: ID!
   recurringPaymentIds: [ID!]!
+
+  """
+  Skips every date before this day (YYYY-MM-DD), usually the next payday. Without it, only the
+  next date is skipped.
+  """
   until: String
 }
 
 input LogDebtOverpaymentInput {
   budgetId: ID!
+
+  """The recurring payment tracked as a debt"""
   recurringPaymentId: ID!
+
+  """Paid on top of the usual payments; no more than is left to pay"""
   amount: Float!
 }
 
+"""
+A recurring payment with dates left over from the last cycle, and what happened to them
+"""
 input LeftOverPaymentInput {
   recurringPaymentId: ID!
   outcome: LeftOverOutcome!
 }
 
+"""Payments due from payday to today that have already gone out"""
 input AlreadyPaidInput {
   recurringPaymentIds: [ID!]!
   oneOffPaymentIds: [ID!]!
@@ -196,10 +375,26 @@ input AlreadyPaidInput {
 
 input StartPaydayCycleInput {
   budgetId: ID!
+
+  """The payday being started, as YYYY-MM-DD"""
   payday: String!
+
+  """The balance of the account pay lands in, as the user confirmed it"""
   paidIntoBalance: Float!
+
+  """Savings balances the user checked at the same time"""
   accountBalances: [AccountBalanceInput!]
+
+  """
+  PAID and SKIPPED are recorded and move the payment on; DUE leaves it overdue. One that isn't
+  listed stays due too.
+  """
   leftOver: [LeftOverPaymentInput!]!
+
+  """
+  Recorded as paid in the new cycle without changing the confirmed balance, which allows for
+  them
+  """
   alreadyPaid: AlreadyPaidInput
 }
 
@@ -229,13 +424,32 @@ enum InterestFrequency {
   MATURITY
 }
 
+"""
+A savings account's interest. With a frequency it's worked out each day and each payment is
+checked before it's added; without one the rate is shown only.
+"""
 type AccountInterest {
+  """AER, as a percentage"""
   rate: Float!
   frequency: InterestFrequency
+
+  """The day of the month a monthly payment lands on"""
   day: Int
+
+  """When it's next paid. None once a fixed-term account has matured."""
   nextDate: String
+
+  """
+  Interest built up since it was last paid, unrounded, worked out on each day's closing
+  balance up to the start of accruedTo. The app adds the days since at the balance it has now.
+  """
   accrued: Float!
   accruedTo: String
+
+  """
+  Payments the app added since the balance was last typed in, oldest first, to check against
+  the bank
+  """
   added: [InterestAdded!]!
 }
 
@@ -245,6 +459,12 @@ type InterestAdded {
   balanceAfter: Float!
 }
 
+"""
+MONTHLY needs day (1 to 31); the others need nextDate, after today. A monthly payment's
+nextDate is worked out from its day. pending is what the bank says is built up and not paid
+yet: interest carries on from it, from today. Without it a new schedule counts from the last
+payment and a changed one keeps what's built up.
+"""
 input AccountInterestInput {
   rate: Float!
   frequency: InterestFrequency
@@ -253,30 +473,90 @@ input AccountInterestInput {
   pending: Float
 }
 
+"""
+A bank account in a budget: one to spend from, or savings. Balances are typed in, never linked
+to a bank.
+"""
 type Account {
   id: ID!
   name: String!
   kind: AccountKind!
   balance: Float!
+
+  """
+  Part of free to spend. Where pay lands always counts; other accounts can be switched in or out.
+  """
   counts: Boolean!
+
+  """
+  Where pay lands: one spending account per budget. Payments that don't name an account use it.
+  """
   paidInto: Boolean!
+
+  """Savings only. None for an account that isn't savings or has no rate."""
   interest: AccountInterest
+
+  """
+  What it's for, e.g. "Holiday fund"
+  """
   purpose: String
+
+  """
+  A logo shown in place of its letter: a link to an image. Null: the letter.
+  """
   iconUrl: String
+
+  """When the balance was last typed in"""
   balanceUpdatedAt: String!
-  history(limit: Int, year: Int): [AccountChange!]!
+
+  """What moved its balance since its history started, newest first"""
+  history(
+    """The latest this many (up to 200; 50 by default)"""
+    limit: Int
+
+    """Every change of one year instead"""
+    year: Int
+  ): [AccountChange!]!
+
+  """
+  The years it has changes in, newest first, for paging through its history by year
+  """
   historyYears: [Int!]!
 }
 
+"""
+Something that moved an account's balance: its opening balance, one typed in, interest added,
+a payment out of or into it, or money moved between accounts
+"""
 type AccountChange {
   id: ID!
   kind: AccountChangeKind!
+
+  """The day it happened"""
   date: String!
+
+  """
+  How far it moved the balance: negative for money out; the whole balance for OPENING
+  """
   change: Float!
+
+  """
+  The balance afterwards. Exact for OPENING and BALANCE_SET; the rest is worked back from
+  today's balance and the balances typed in.
+  """
   balanceAfter: Float!
+
+  """
+  The payment's name for PAYMENT; the other account for MOVE_IN and MOVE_OUT
+  """
   name: String
 }
 
+"""
+A new account, SAVINGS unless kind is given. A spending account counts in free to spend and
+savings are kept out, unless counts says otherwise. paidInto can only be true, on a spending
+account: pay lands in it from now on, instead of the account it did, and it always counts.
+"""
 input CreateAccountInput {
   budgetId: ID!
   name: String!
@@ -286,17 +566,27 @@ input CreateAccountInput {
   paidInto: Boolean
   interest: AccountInterestInput
   purpose: String
+
+  """https:// only; blank or null shows the letter again"""
   iconUrl: String
 }
 
+"""
+Only what's given changes. A balance that's given is dated now. paidInto can only be true: it
+moves where pay lands to this account, which then always counts.
+"""
 input UpdateAccountInput {
   name: String
   kind: AccountKind
   balance: Float
   counts: Boolean
   paidInto: Boolean
+
+  """Null stops it"""
   interest: AccountInterestInput
   purpose: String
+
+  """https:// only; blank or null shows the letter again"""
   iconUrl: String
 }
 
@@ -312,6 +602,8 @@ input UpdateAccountBalancesInput {
 
 input PaymentAccountInput {
   recurringPaymentId: ID!
+
+  """None goes back to the account pay lands in"""
   accountId: ID
 }
 
@@ -320,6 +612,7 @@ input AssignPaymentAccountsInput {
   payments: [PaymentAccountInput!]!
 }
 
+"""The account, and its budget for the bank balance it makes up"""
 type AccountResponse {
   account: Account
   budget: Budget
@@ -334,9 +627,22 @@ type OneOffPayment {
   dueDate: String!
   type: PaymentType!
   category: PaymentCategory!
+
+  """
+  When it was marked paid. A paid one-off stays until the next payday, so it can be undone with
+  markPaymentsUnpaid; payday clears it away.
+  """
   paidAt: String
+
+  """When the reminder before it's due goes off"""
   dueReminder: ReminderTiming!
+
+  """The account it goes out of, or comes into. Null: the one pay lands in."""
   account: ID
+
+  """
+  A logo shown in place of its letter: a link to an image. Null: the letter.
+  """
   iconUrl: String
 }
 
@@ -348,10 +654,19 @@ input CreateOneOffPaymentInput {
   type: PaymentType!
   category: PaymentCategory!
   dueReminder: ReminderTimingInput
+
+  """
+  An account in the same budget: a spending one for an expense. Null: the one pay lands in.
+  """
   account: ID
+
+  """https:// only; blank or null shows the letter again"""
   iconUrl: String
 }
 
+"""
+A one-off payment created alongside its budget, so it has no budgetId yet
+"""
 input OneOffPaymentInput {
   name: String!
   amount: Float!
@@ -359,6 +674,10 @@ input OneOffPaymentInput {
   type: PaymentType!
   category: PaymentCategory!
   dueReminder: ReminderTimingInput
+
+  """
+  An account in the same budget: a spending one for an expense. Null: the one pay lands in.
+  """
   account: ID
 }
 
@@ -369,7 +688,13 @@ input UpdateOneOffPaymentInput {
   type: PaymentType
   category: PaymentCategory
   dueReminder: ReminderTimingInput
+
+  """
+  An account in the same budget: a spending one for an expense. Null: the one pay lands in.
+  """
   account: ID
+
+  """https:// only; blank or null shows the letter again"""
   iconUrl: String
 }
 
@@ -436,46 +761,154 @@ type RecurringPayment {
   type: PaymentType!
   firstPaymentDate: String!
   lastPaymentDate: String
+
+  """
+  The next date still to pay or skip, worked out from the schedule. Null once it has ended.
+  Dates are as the schedule gives them, before moving off weekends and bank holidays.
+  """
   nextDueDate: String
+
+  """
+  Its pays and skips since the cycle started, oldest first: what the dashboard shows as paid or
+  skipped, and what markPaymentsUnpaid takes back (the latest first)
+  """
   thisCycle: [PaymentRecord!]!
-  history(limit: Int, year: Int): [PaymentRecord!]!
+
+  """
+  Everything that's happened to it, newest first: pays, skips, overpayments and debt balances
+  set by hand. Records from before the current cycle can't be undone.
+  """
+  history(
+    """The latest this many (up to 200; 50 by default)"""
+    limit: Int
+
+    """Every record of one year instead: those whose last date falls in it"""
+    year: Int
+  ): [PaymentRecord!]!
+
+  """
+  The years it has records in, newest first, for paging through its history by year
+  """
   historyYears: [Int!]!
+
+  """
+  When a policy or contract renews; the payments carry on past it. Never set on yearly
+  payments, which renew with each payment.
+  """
   renewalDate: String
+
+  """When the reminder before each due date goes off"""
   dueReminder: ReminderTiming!
+
+  """
+  When the reminder before it renews goes off. A yearly payment counts back from each payment.
+  A debt has no renewal, so for it this is when the reminder before its rate ends goes off, and
+  the usual timing is 3 months before.
+  """
   renewalReminder: ReminderTiming!
+
+  """Set when it's paying off a loan or card; only ever on an expense"""
   debt: Debt
+
+  """
+  The account it goes out of, or an income goes into. Null: the one pay lands in.
+  """
   account: ID
+
+  """
+  Another of the budget's accounts it moves money into, like a standing order: marking it paid
+  adds the amount there. Only ever on an expense, and never on a debt.
+  """
   paysInto: ID
+
+  """
+  When a date on a weekend or bank holiday goes out. Null: the budget's nonWorkingDay.
+  """
   nonWorkingDay: NonWorkingDay
+
+  """
+  A logo shown in place of its letter: a link to an image. Null: the letter.
+  """
   iconUrl: String
 }
 
+"""
+A loan or card a recurring payment pays off. Marking a payment paid takes the period's interest
+(estimated from the APR) onto the balance, then the payment off it.
+"""
 type Debt {
+  """What's left to pay"""
   balance: Float!
+
+  """What was borrowed, if known"""
   startingBalance: Float
+
+  """Yearly interest rate as a percentage, e.g. 24.9"""
   apr: Float!
+
+  """When the balance was last set by hand, e.g. from a statement"""
   balanceUpdatedAt: String
+
+  """
+  How much less it owes since payday, from payments marked paid and overpayments
+  """
   paidOffThisCycle: Float!
+
+  """
+  Interest built up since the last payment, unrounded, worked out on each day's closing balance
+  up to the start of accruedTo. It's added when the next payment is marked paid.
+  """
   accrued: Float!
   accruedTo: String
+
+  """
+  When a fixed or offer rate ends, e.g. a mortgage fix. Its reminder is renewalReminder.
+  """
   rateEndsOn: String
 }
 
+"""Tracks a payment as a debt. On an update, null stops tracking it."""
 input DebtInput {
   balance: Float!
   startingBalance: Float
   apr: Float!
+
+  """
+  When the rate ends, YYYY-MM-DD. On an update, left out keeps it and null clears it. Setting it
+  lets renewalReminder be 3 months (90 days) before.
+  """
   rateEndsOn: String
 }
 
+"""Something that happened to a payment"""
 type PaymentRecord {
   id: ID!
   kind: PaymentRecordKind!
+
+  """
+  The due dates it covers; the day it happened for an overpayment or a balance change
+  """
   dates: [String!]!
+
+  """What it did to the bank balance: negative for money out"""
   balanceChange: Float!
+
+  """
+  The account balanceChange went on. None on records from before accounts, and on ones that
+  moved no money.
+  """
   account: ID
+
+  """What it did to a debt, when the payment is one"""
   debt: PaymentRecordDebt
+
+  """What it added to the savings account the payment pays into"""
   transfer: PaymentRecordTransfer
+
+  """
+  Still in the current cycle, so it can be undone: the latest pay or skip with
+  markPaymentsUnpaid, an overpayment with undoDebtOverpayment
+  """
   open: Boolean!
   createdAt: String!
 }
@@ -486,7 +919,12 @@ type PaymentRecordTransfer {
 }
 
 type PaymentRecordDebt {
+  """
+  Interest added up to the payment's date, worked out each day from the APR
+  """
   interest: Float!
+
+  """How much less is owed afterwards; negative when it went up"""
   reduction: Float!
   balanceAfter: Float!
 }
@@ -504,12 +942,25 @@ input CreateRecurringPaymentInput {
   dueReminder: ReminderTimingInput
   renewalReminder: ReminderTimingInput
   debt: DebtInput
+
+  """
+  An account in the same budget: a spending one for an expense. Null: the one pay lands in.
+  """
   account: ID
+
+  """Another account in the same budget; on an update, null stops it"""
   paysInto: ID
+
+  """Null follows the budget's nonWorkingDay"""
   nonWorkingDay: NonWorkingDay
+
+  """https:// only; blank or null shows the letter again"""
   iconUrl: String
 }
 
+"""
+A recurring payment created alongside its budget, so it has no budgetId yet
+"""
 input RecurringPaymentInput {
   name: String!
   amount: Float!
@@ -522,8 +973,16 @@ input RecurringPaymentInput {
   dueReminder: ReminderTimingInput
   renewalReminder: ReminderTimingInput
   debt: DebtInput
+
+  """
+  An account in the same budget: a spending one for an expense. Null: the one pay lands in.
+  """
   account: ID
+
+  """Another account in the same budget; on an update, null stops it"""
   paysInto: ID
+
+  """Null follows the budget's nonWorkingDay"""
   nonWorkingDay: NonWorkingDay
 }
 
@@ -539,9 +998,19 @@ input UpdateRecurringPaymentInput {
   dueReminder: ReminderTimingInput
   renewalReminder: ReminderTimingInput
   debt: DebtInput
+
+  """
+  An account in the same budget: a spending one for an expense. Null: the one pay lands in.
+  """
   account: ID
+
+  """Another account in the same budget; on an update, null stops it"""
   paysInto: ID
+
+  """Null follows the budget's nonWorkingDay"""
   nonWorkingDay: NonWorkingDay
+
+  """https:// only; blank or null shows the letter again"""
   iconUrl: String
 }
 
@@ -572,9 +1041,22 @@ type Note {
   budget: ID!
   body: String!
   color: NoteColor!
+
+  """A day the note is about, e.g. an MOT"""
   date: String
+
+  """
+  Days before the date to remind, e.g. [30, 7]: 0, 1, 7, 14 or 30. Only used with a date.
+  """
   remind: [Int!]!
+
+  """
+  How often the date comes round. WITH_PAYMENT follows the linked payment's dates instead of
+  the note's own.
+  """
   repeat: NoteRepeat!
+
+  """The recurring payment it's about, on the same budget"""
   payment: ID
   createdAt: String!
   updatedAt: String!
@@ -584,12 +1066,17 @@ input CreateNoteInput {
   budgetId: ID!
   body: String!
   color: NoteColor
+
+  """YYYY-MM-DD"""
   date: String
   remind: [Int!]
   repeat: NoteRepeat
   payment: ID
 }
 
+"""
+Whatever is left out stays as it is; a null date or payment takes it off
+"""
 input UpdateNoteInput {
   body: String
   color: NoteColor
@@ -635,8 +1122,12 @@ enum BankHolidayRegion {
   NORTHERN_IRELAND
 }
 
+"""One payday moved to another day, for that date only"""
 type PaydayOverride {
+  """The payday as the schedule gives it, YYYY-MM-DD"""
   for: String!
+
+  """When pay lands instead, YYYY-MM-DD"""
   date: String!
 }
 
@@ -645,19 +1136,46 @@ type Payday {
   budget: ID!
   frequency: PayFrequency!
   type: PaydayType!
+
+  """For SET_DAY: the day of the month, 1 to 31"""
   dayOfMonth: Int
+
+  """For LAST_WEEKDAY and SET_WEEKDAY"""
   weekday: Weekday
+
+  """
+  A payday, YYYY-MM-DD, that pay every few weeks counts from; quarterly and longer count from
+  its month
+  """
   firstPayDate: String
+
+  """Whose bank holidays a payday moves back off, along with weekends"""
   bankHolidayRegion: BankHolidayRegion
+
+  """Paydays moved for one date only, soonest first"""
   overrides: [PaydayOverride!]!
 }
 
+"""
+How someone is paid. Set up with the budget, and replaced whole when it changes.
+"""
 input PaydayInput {
   frequency: PayFrequency!
   type: PaydayType!
+
+  """For SET_DAY: the day of the month, 1 to 31"""
   dayOfMonth: Int
+
+  """For LAST_WEEKDAY and SET_WEEKDAY"""
   weekday: Weekday
+
+  """
+  A payday, YYYY-MM-DD, that pay every few weeks counts from; quarterly and longer count from
+  its month
+  """
   firstPayDate: String
+
+  """Whose bank holidays a payday moves back off, along with weekends"""
   bankHolidayRegion: BankHolidayRegion
 }
 
@@ -673,6 +1191,10 @@ enum ReminderAction {
   RESTORE
 }
 
+"""
+When one reminder goes off: never (off), or a number of days before. Days left out (null)
+follow the budget's usual timing.
+"""
 type ReminderTiming {
   off: Boolean!
   days: Int
@@ -683,29 +1205,55 @@ input ReminderTimingInput {
   days: Int
 }
 
+"""When reminders go off for anything without its own timing"""
 type ReminderSettings {
+  """Days before a payment is due: 0, 1, 3 or 7"""
   paymentDays: Int!
+
+  """Days before a renewal: 7, 14 or 30"""
   renewalDays: Int!
+
+  """Whether payday has a reminder"""
   payday: Boolean!
 }
 
+"""
+What the user did with one reminder. The app works the reminders out from the payments, notes
+and payday; only this is kept, so it follows the user between devices.
+"""
 type ReminderState {
+  """
+  What it's about and the date it's for, e.g. "due:<payment id>:2026-10-09"
+  """
   key: String!
+
+  """Seen, so it no longer counts towards the bell's number"""
   read: Boolean!
+
+  """Put away for good"""
   cleared: Boolean!
+
+  """Put away until this day, when it goes off again"""
   snoozedUntil: String
 }
 
+"""
+A private address a calendar app checks for the budget's dates: /cal/<token>.ics
+"""
 type CalendarFeed {
+  """The secret in the address; null while the feed is off"""
   token: String
   payments: Boolean!
   paydays: Boolean!
   renewals: Boolean!
   notes: Boolean!
   debtFree: Boolean!
+
+  """Amounts in event titles"""
   showAmounts: Boolean!
 }
 
+"""Whatever is left out stays as it is"""
 input UpdateReminderSettingsInput {
   budgetId: ID!
   paymentDays: Int
@@ -715,13 +1263,24 @@ input UpdateReminderSettingsInput {
 
 input UpdateRemindersInput {
   budgetId: ID!
+
+  """The reminders' ReminderState keys"""
   keys: [String!]!
   action: ReminderAction!
+
+  """
+  For LATER: the day it comes back, YYYY-MM-DD, after today and within a year
+  """
   until: String
 }
 
+"""Whatever is left out stays as it is"""
 input UpdateCalendarFeedInput {
   budgetId: ID!
+
+  """
+  Turning it on gives it an address; turning it off stops the address working
+  """
   enabled: Boolean
   payments: Boolean
   paydays: Boolean
@@ -732,6 +1291,7 @@ input UpdateCalendarFeedInput {
 }
 
 type ReminderStatesResponse {
+  """The reminders' states after the change"""
   states: [ReminderState!]!
   success: Boolean!
 }

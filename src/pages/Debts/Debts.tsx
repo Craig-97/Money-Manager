@@ -11,7 +11,7 @@ export const Debts = () => {
   const { budget, loading, retry } = useBudget();
   const openAddDebt = usePaymentDialogStore(s => s.openAddDebt);
   const openOverpayment = useDebtDialogStore(s => s.openOverpayment);
-  const hasDebts = !!budget?.recurringPayments?.some(payment => payment?.debt);
+  const hasDebts = !!budget?.recurringPayments.some(payment => payment.debt);
 
   return (
     <>

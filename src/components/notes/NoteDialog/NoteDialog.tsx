@@ -38,7 +38,7 @@ export const NoteDialog = () => {
   const { budget } = useBudget();
   const { today, holidays } = usePayCycle(budget?.payday);
   const actions = useNoteActions(budget?.id ?? '');
-  const dialog = useNoteDialog({ notes: toNotes(budget?.notes), actions });
+  const dialog = useNoteDialog({ notes: toNotes(budget?.notes ?? []), actions });
   const { draft, editing } = dialog;
 
   if (!budget) return null;

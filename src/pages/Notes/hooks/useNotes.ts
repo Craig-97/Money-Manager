@@ -28,7 +28,7 @@ export const useNotes = (budget: Budget) => {
 
   /* "Broadband · £32 a month", for a note linked to a payment that's still there */
   const paymentLabel = (id: string) => {
-    const payment = budget.recurringPayments?.find(item => item?.id === id);
+    const payment = budget.recurringPayments.find(item => item.id === id);
     return payment
       ? `${payment.name} · ${formatMoney(payment.amount, { whole: true })} ${PER_PERIOD[payment.frequency]}`
       : null;
