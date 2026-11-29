@@ -1,12 +1,13 @@
 import { InterestFrequency } from '~/graphql/generated';
 import {
+  estimatedPending,
   FREQUENCY_NAMES,
   interestPerPayment,
   nextInterestPayment,
   nextMonthlyInterest
 } from '~/lib/accounts';
 import { addDays, formatShortDate, parseIsoDate, toIsoDate } from '~/lib/dates';
-import { formatMoney, parseMoney } from '~/lib/format';
+import { formatMoney, formatMoneyInput, parseMoney } from '~/lib/format';
 import {
   AmountInput,
   DatePicker,
@@ -44,13 +45,17 @@ interface InterestFieldsProps {
   // What the estimate is worked out on
   balance: number | null;
   today: Date;
+  // What the app has built up so far, for an account already counting it: a blank Pending
+  // interest keeps it. Without it a blank one is estimated from the last payment.
+  builtUp?: number | null;
 }
 
 // The one sentence wherever interest is set up
 const HOW_IT_WORKS =
   'Worked out on each day’s balance and added on the day it’s paid. If your bank pays a different amount, update the balance.';
 
-const PENDING_HINT = 'What your bank shows as earned but not paid yet.';
+const PENDING_HINT =
+  'What your bank shows as earned but not paid yet. Left blank, the app works it out.';
 
 /*
  * A savings account's interest: its rate (AER), how often it's paid, then the day of the month or
@@ -58,7 +63,14 @@ const PENDING_HINT = 'What your bank shows as earned but not paid yet.';
  * Once it's said when it's paid, what's pending so far, on its own row. With those, what the next
  * payment should be: what's pending, then each day's interest up to it, as the app will add it.
  */
-export const InterestFields = ({ draft, set, errors, balance, today }: InterestFieldsProps) => {
+export const InterestFields = ({
+  draft,
+  set,
+  errors,
+  balance,
+  today,
+  builtUp = null
+}: InterestFieldsProps) => {
   const frequency = draft.frequency || null;
   const rate = Number(draft.rate.replace(/[%\s]/g, ''));
   const day = Number(draft.day.trim());
@@ -68,7 +80,19 @@ export const InterestFields = ({ draft, set, errors, balance, today }: InterestF
         ? nextMonthlyInterest(day, today)
         : null
       : parseIsoDate(draft.nextDate);
-  const pending = draft.pending.trim() ? parseMoney(draft.pending) : 0;
+  // What a blank Pending interest stands for
+  const worked =
+    builtUp ??
+    (frequency && next && Number.isFinite(rate) && balance !== null
+      ? estimatedPending(
+          {
+            balance,
+            interest: { rate, frequency, nextDate: next, day: frequency === 'MONTHLY' ? day : null }
+          },
+          today
+        )
+      : null);
+  const pending = draft.pending.trim() ? parseMoney(draft.pending) : (worked ?? 0);
   const estimateText = () => {
     if (!frequency || !draft.rate.trim() || !Number.isFinite(rate)) return null;
     if (balance === null || !next || pending === null) return null;
@@ -160,7 +184,7 @@ export const InterestFields = ({ draft, set, errors, balance, today }: InterestF
             id="account-interest-pending"
             value={draft.pending}
             onChange={event => set({ pending: event.target.value })}
-            placeholder="0.00"
+            placeholder={worked === null ? '0.00' : formatMoneyInput(worked)}
             invalid={!!errors.pending}
             aria-describedby={
               errors.pending ? 'account-interest-pending-error' : 'account-interest-pending-help'

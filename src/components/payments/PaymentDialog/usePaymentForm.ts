@@ -498,13 +498,12 @@ export const usePaymentForm = ({
     };
   };
   // Editing, More options starts open when something in it isn't the default, so a value that's
-  // been set is never folded away
+  // been set is never folded away. A logo shows on the payment already, so it alone doesn't.
   const moreStartsOpen = (start: PaymentFormValues) => {
     if (!payment) return false;
     const { several, paidInto } = accountChoices(start, accounts);
     const ending = recurringEnding(start);
     return (
-      !!start.logo ||
       (several && !!start.account && start.account !== paidInto?.id) ||
       start.dueReminder !== 'usual' ||
       (kind === 'recurring' && start.nonWorkingDay !== 'usual') ||

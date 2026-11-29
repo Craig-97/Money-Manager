@@ -34,7 +34,9 @@ export const AlertStack = ({ alerts, index, onGo }: AlertStackProps) => {
       role="region"
       aria-label="Alerts"
       aria-roledescription="carousel"
-      className={cn('relative md:-mb-3', several && 'pb-2.5')}>
+      // The negative margin brings the gap below down to the cards' own; with several, the card
+      // peeking out behind takes 10px of it, so the margin gives those back
+      className={cn('relative', several ? 'pb-2.5 md:-mb-0.5' : 'md:-mb-3')}>
       {several ? (
         <div
           aria-hidden="true"

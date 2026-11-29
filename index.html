@@ -2,13 +2,15 @@
 <html lang="en-GB" data-theme="dark">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" href="/favicon.ico" />
+    <!-- The .ico is for browsers without SVG icons; sizes="32x32" stops Chrome picking it over the SVG -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0E1013" />
     <meta
       name="description"
       content="Track your balance, regular payments and payday in one place." />
-    <link rel="apple-touch-icon" href="/logo192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     <title>Money Manager</title>
     <!-- Applies the saved theme and accent before the app loads, so the page never flashes the wrong one -->

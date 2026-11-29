@@ -14,7 +14,8 @@ export const pageModules = {
   signIn: () => import('~/pages/SignIn'),
   register: () => import('~/pages/Register'),
   forgotPassword: () => import('~/pages/ForgotPassword'),
-  resetPassword: () => import('~/pages/ResetPassword')
+  resetPassword: () => import('~/pages/ResetPassword'),
+  privacy: () => import('~/pages/Privacy')
 } as const;
 
 export type PageName = keyof typeof pageModules;

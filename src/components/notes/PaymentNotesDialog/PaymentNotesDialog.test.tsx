@@ -25,7 +25,6 @@ const cleaner: FakeRecurringPayment = {
   type: 'EXPENSE',
   firstPaymentDate: apiDate('2026-01-07'),
   lastPaymentDate: null,
-  nextDueDate: null,
   thisCycle: [],
   renewalDate: null
 };

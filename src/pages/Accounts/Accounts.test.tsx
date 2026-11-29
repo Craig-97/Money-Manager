@@ -269,7 +269,6 @@ describe('several accounts to spend from', () => {
         type: 'EXPENSE',
         firstPaymentDate: apiDate('2026-01-09'),
         lastPaymentDate: null,
-        nextDueDate: null,
         thisCycle: [],
         renewalDate: null,
         account: 'joint'
@@ -829,8 +828,12 @@ describe('savings interest', () => {
     await user.click(within(dialog).getByRole('combobox', { name: 'Paid' }));
     await user.click(await screen.findByRole('option', { name: 'Monthly' }));
     await user.type(within(dialog).getByLabelText('Day of the month'), '3');
-    // Counting from today: a day's interest by the 3rd, then a whole month each time
-    expect(dialog).toHaveTextContent('About £1.05 on Sat 3 Oct, then about £31.79 each month.');
+    // Left blank, it's estimated from the last payment on 3 Sep, then a day more by the 3rd
+    expect(within(dialog).getByLabelText('Pending interest')).toHaveAttribute(
+      'placeholder',
+      '30.31'
+    );
+    expect(dialog).toHaveTextContent('About £31.36 on Sat 3 Oct, then about £31.79 each month.');
     // What the bank says is pending goes on top of the first one
     await user.type(within(dialog).getByLabelText('Pending interest'), '20');
     expect(dialog).toHaveTextContent('About £21.05 on Sat 3 Oct, then about £31.79 each month.');
@@ -869,12 +872,16 @@ describe('account logos', () => {
     expect(document.querySelector(`img[src="${LOGO}"]`)).not.toBeNull();
   });
 
-  it('starts with the website of a saved logo, and × goes back to the letter', async () => {
+  it('starts with the website of a saved logo, folded away, and × goes back to the letter', async () => {
     const data = budget();
     data.accounts![0].iconUrl = LOGO;
     const { user, api } = renderAccounts(data);
     const dialog = await editIsa(user);
 
+    // A logo alone doesn't open More options
+    const more = within(dialog).getByRole('button', { name: /More options/ });
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    await user.click(more);
     expect(within(dialog).getByLabelText('Logo')).toHaveValue('trading212.com');
     await user.click(within(dialog).getByRole('button', { name: 'Remove the logo' }));
     await user.click(within(dialog).getByRole('button', { name: 'Save' }));

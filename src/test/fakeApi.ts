@@ -60,7 +60,9 @@ export interface FakeRecurringPayment {
   type: 'INCOME' | 'EXPENSE';
   firstPaymentDate: string;
   lastPaymentDate: string | null;
-  nextDueDate: string | null;
+  // Null once it has ended. Left out, it's worked out from the schedule when the fake is made, as
+  // the API does when it saves a payment
+  nextDueDate?: string | null;
   // Its open pays and skips, oldest first, as the API's thisCycle field
   thisCycle: FakeRecord[];
   // Every record, newest first, as the API's history field
@@ -496,8 +498,6 @@ export const DEFAULT_BUDGET: FakeBudget = {
       type: 'EXPENSE',
       firstPaymentDate: apiDate('2026-01-28'),
       lastPaymentDate: null,
-      // Worked out by the client, as for payments saved before the API tracked due dates
-      nextDueDate: null,
       thisCycle: [],
       renewalDate: null
     }
@@ -633,6 +633,9 @@ export const createFakeApi = ({
   budget = clone(DEFAULT_BUDGET)
 }: Options = {}): FakeApi => {
   const db: FakeDb = { user: clone(user), password, budget: budget ? clone(budget) : null };
+  for (const payment of db.budget?.recurringPayments ?? []) {
+    if (payment.nextDueDate === undefined) payment.nextDueDate = dueDateFor(payment);
+  }
   const resetTokens = new Set([VALID_RESET_TOKEN]);
   const calls: Call[] = [];
   const failures = new Map<string, GraphQLError>();

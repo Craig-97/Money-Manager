@@ -44,7 +44,6 @@ const debt = ({
   type: 'EXPENSE',
   firstPaymentDate: apiDate(firstPaymentDate),
   lastPaymentDate: null,
-  nextDueDate: null,
   thisCycle: [],
   history: [],
   renewalDate: null,
