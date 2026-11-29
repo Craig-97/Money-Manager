@@ -82,8 +82,14 @@ Only after the user says yes:
 
 1. Rebase on master, never merge it in: `git fetch origin && git rebase origin/master`. Rerun
    the checks if master moved.
-2. If the API changed, push its branch and open its PR first, so the app PR can link to it.
-3. `git push -u origin <branch>`, then `gh pr create --base master` with this body:
+2. **Keep or delete the spec:** ask the user with AskUserQuestion. Recommend delete, which is the
+   user's usual choice: specs only serve the workflow. Take the SHA of the screenshots commit
+   *after* the rebase, then on delete commit `git rm -r docs/specs/<slug>`:
+   `docs: Remove the <feature> spec now it's built`. The PR links the spec and screenshots at that
+   SHA. GitHub keeps PR commits, so the links survive the squash merge and branch deletion, and
+   nothing lands on master.
+3. If the API changed, push its branch and open its PR first, so the app PR can link to it.
+4. `git push -u origin <branch>`, then `gh pr create --base master` with this body:
 
    ```
    ## What
@@ -92,7 +98,7 @@ Only after the user says yes:
    ## Why
    <1-2 lines>
 
-   Spec: docs/specs/<slug>.md · API: <API PR link, or "no API changes">
+   Spec: [<slug>.md](https://github.com/Craig-97/Money-Manager/blob/<screenshots commit sha>/docs/specs/<slug>.md) · API: <API PR link, or "no API changes">
 
    ## Screenshots
    <images: https://github.com/Craig-97/Money-Manager/blob/<commit sha>/docs/specs/<slug>/screenshots/<file>.png?raw=true>
@@ -109,7 +115,7 @@ Only after the user says yes:
 
    Link images by commit SHA, not by branch name, so they still work after the branch is
    deleted. End the body with the attribution line from the system prompt.
-4. Never merge the PR. Give the user the link. Mention that `/steward` can watch it for CI and
+5. Never merge the PR. Give the user the link. Mention that `/steward` can watch it for CI and
    review comments.
 
 ## 7. Wrap up
