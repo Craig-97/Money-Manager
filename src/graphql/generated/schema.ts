@@ -431,7 +431,10 @@ export type Mutation = {
   requestPasswordReset: SuccessResponse;
   /** A new address for the feed; the old one stops working */
   resetCalendarFeed: BudgetResponse;
-  /** Sets a new password with the token from the reset link, and signs in */
+  /**
+   * Sets a new password with the token from the reset link, and signs in here; every other device is
+   * signed out
+   */
   resetPassword: AuthData;
   /** Moves one payday to another day, or puts it back */
   setPaydayOverride: PaydayResponse;
@@ -724,6 +727,7 @@ export type Payday = {
 
 /** How someone is paid. Set up with the budget, and replaced whole when it changes. */
 export type PaydayInput = {
+  /** Whose bank holidays a payday moves back off, along with weekends */
   bankHolidayRegion?: InputMaybe<BankHolidayRegion>;
   /** For SET_DAY: the day of the month, 1 to 31 */
   dayOfMonth?: InputMaybe<Scalars['Int']['input']>;

@@ -125,7 +125,10 @@ type Mutation {
   """
   requestPasswordReset(email: String!): SuccessResponse!
 
-  """Sets a new password with the token from the reset link, and signs in"""
+  """
+  Sets a new password with the token from the reset link, and signs in here; every other device is
+  signed out
+  """
   resetPassword(token: String!, password: String!): AuthData!
 
   """Change the signed-in user's name and email"""
@@ -1171,6 +1174,8 @@ input PaydayInput {
   its month
   """
   firstPayDate: String
+
+  """Whose bank holidays a payday moves back off, along with weekends"""
   bankHolidayRegion: BankHolidayRegion
 }
 
