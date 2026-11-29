@@ -14,6 +14,20 @@ describe('landing', () => {
     expect(await findPageHeading('Create your account')).toBeInTheDocument();
   });
 
+  it('links to the creator’s GitHub from the footer', async () => {
+    renderApp({ route: '/', session: null });
+
+    const footer = await screen.findByRole('contentinfo');
+    expect(within(footer).getByRole('link', { name: 'Craig on GitHub' })).toHaveAttribute(
+      'href',
+      'https://github.com/Craig-97'
+    );
+    expect(within(footer).getByRole('link', { name: 'Get in touch' })).toHaveAttribute(
+      'href',
+      'https://github.com/Craig-97/Money-Manager/issues'
+    );
+  });
+
   it('updates the demo as payments are ticked off', async () => {
     const { user } = renderApp({ route: '/', session: null });
 

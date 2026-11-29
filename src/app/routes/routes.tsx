@@ -42,6 +42,11 @@ export const routes: RouteObject[] = [
         path: ROUTES.resetPassword,
         lazy: async () => ({ Component: (await pageModules.resetPassword()).ResetPassword })
       },
+      // Open to everyone, so it can be read before registering and after
+      {
+        path: ROUTES.privacy,
+        lazy: async () => ({ Component: (await pageModules.privacy()).Privacy })
+      },
       {
         Component: RequireAuth,
         children: [
