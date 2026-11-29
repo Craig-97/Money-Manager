@@ -30,8 +30,9 @@ Keep the user posted with one short line as each stage starts and ends.
 2. Relay its open questions with AskUserQuestion (up to 4 per call, batch the rest). Send the
    answers back to the same agent with SendMessage to update the spec (Decisions section), and
    repeat until no questions are left.
-3. **Checkpoint:** give the user the spec path, a short summary, the stages and the ACs, and ask
-   whether to build it as written. Make any changes they ask for. On yes, set `Status: Approved`
+3. **Checkpoint:** open the spec in the user's editor (`code -r "<full path to the spec>"` from
+   PowerShell; if `code` fails, give the full path instead). Then give the user the spec's full
+   path, a short summary, the stages and the ACs, and ask whether to build it as written. Make any changes they ask for. On yes, set `Status: Approved`
    and commit the spec: `docs: Add the <feature> spec`.
 
 ## 2. Implement
