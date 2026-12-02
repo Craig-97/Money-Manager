@@ -53,7 +53,7 @@ const cycleCounts = (payment: RecurringPayment, cycle: PayCycle) => {
   };
 };
 
-type CycleTone = 'unpaid' | 'paid' | 'skipped' | 'ended';
+export type CycleTone = 'unpaid' | 'paid' | 'skipped' | 'ended';
 
 /*
  * Where a recurring payment stands this cycle: "Unpaid", "1 of 4 paid", "Paid", "Skipped"... or

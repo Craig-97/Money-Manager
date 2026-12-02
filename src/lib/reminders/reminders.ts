@@ -144,8 +144,15 @@ export const renewalKey = (payment: Pick<Payment, 'id'>, renewal: Renewal) =>
 export const rateEndKey = (payment: Pick<Payment, 'id'>, rateEnd: RateEnd) =>
   keyOf(rateEnd.passed ? 'rateended' : 'rateends', payment.id, rateEnd.date);
 
-/* A payment's due date's key, shared by the dashboard's due today alert and the reminder */
+/* A payment's due date's reminder's key, which can go off days before */
 export const dueKey = (payment: Pick<Payment, 'id'>, due: Date) => keyOf('due', payment.id, due);
+
+/*
+ * The dashboard's due today alert's key: its own, not the reminder's, so clearing the reminder
+ * ahead of the day still leaves the alert to mark it paid on the day
+ */
+export const dueTodayKey = (payment: Pick<Payment, 'id'>, due: Date) =>
+  keyOf('duetoday', payment.id, due);
 
 /* An overdue payment's key, shared by the dashboard's alert and the reminder */
 export const overdueKey = (payment: Pick<Payment, 'id'>, due: Date) =>

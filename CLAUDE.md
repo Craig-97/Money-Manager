@@ -12,6 +12,13 @@
 - ESLint enforces the count with `@typescript-eslint/max-params` (max 2). Flags and optional
   arguments aren't linted, so keep them in the object by hand.
 
+## Ternaries
+
+- One ternary may sit inside another; a third level may not (`a ? x : b ? y : c ? z : w`).
+- Use a lookup object (`DOT_COLOURS[status.tone]`), a `switch`, a helper with early returns, or
+  pull the inner choice into its own variable first.
+- ESLint enforces it with a `no-restricted-syntax` selector in `eslint.config.mjs`.
+
 ## Checks
 
 - `npm run typecheck`, `npm run lint`, `npm run format:check`.

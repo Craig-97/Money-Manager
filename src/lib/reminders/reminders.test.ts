@@ -160,6 +160,51 @@ describe('new reminders', () => {
   });
 });
 
+describe('one payment as its date comes and goes', () => {
+  // Due Fri 9 Oct, reminding 3 days before
+  const energy = recurringPayment({ id: 'Energy', dueDate: day('2026-10-09'), dueReminderDays: 3 });
+  const energyOn = (today: string, states: ReminderSources['states'] = new Map()) =>
+    newReminders(sources({ payments: [energy], states, today: day(today) })).filter(
+      reminder => reminder.payment?.id === 'Energy'
+    );
+
+  it('is one reminder from days before until the day, its wording moving with it', () => {
+    const daysBefore = energyOn('2026-10-06');
+    const dayBefore = energyOn('2026-10-08');
+    const onTheDay = energyOn('2026-10-09');
+
+    expect(titles(daysBefore)).toEqual(['Energy is due in 3 days']);
+    expect(titles(dayBefore)).toEqual(['Energy is due tomorrow']);
+    expect(titles(onTheDay)).toEqual(['Energy is due today']);
+    // The same reminder throughout, so what's done with it carries over
+    const keys = [...daysBefore, ...dayBefore, ...onTheDay].map(reminder => reminder.key);
+    expect(new Set(keys)).toEqual(new Set(['due:Energy:2026-10-09']));
+  });
+
+  it('stays read on the day once read days before', () => {
+    const read = new Map([['due:Energy:2026-10-09', state({ read: true })]]);
+
+    expect(energyOn('2026-10-09', read)).toMatchObject([{ kind: 'due', read: true }]);
+  });
+
+  it('becomes overdue the day after in place of due, not alongside it', () => {
+    const dayAfter = energyOn('2026-10-10');
+
+    expect(dayAfter).toHaveLength(1);
+    expect(dayAfter[0]).toMatchObject({
+      kind: 'overdue',
+      key: overdueKey(energy, energy.dueDate!)
+    });
+  });
+
+  it('still goes overdue when its due reminder was cleared', () => {
+    const cleared = new Map([['due:Energy:2026-10-09', state({ cleared: true })]]);
+
+    expect(energyOn('2026-10-09', cleared)).toEqual([]);
+    expect(energyOn('2026-10-10', cleared)).toMatchObject([{ kind: 'overdue' }]);
+  });
+});
+
 describe('rate ends', () => {
   // A mortgage whose fixed rate ends on Thursday 31 December, 90 days from today
   const mortgage = (rateEndsOn: string, overrides: Partial<RecurringPayment> = {}) =>

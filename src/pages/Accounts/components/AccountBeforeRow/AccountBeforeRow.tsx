@@ -43,15 +43,17 @@ export const AccountBeforeRow = ({
   const listId = `before-${account.id}`;
   // With nothing going out, even on payday, there's nothing to open: the line under the name says it
   const empty = !row.movements.length && !row.onPayday.length;
-  const lowestText = overdrawn
-    ? lower && lowest
-      ? `Already below £0, down to ${formatBalance(lowest.amount)} on ${formatShortDate(lowest.date, today)}`
-      : `Already below £0 (${formatBalance(account.balance)})`
-    : !lowest
-      ? 'Nothing goes out before payday'
-      : below
-        ? `Goes below £0 on ${formatShortDate(lowest.date, today)} (${formatBalance(lowest.amount)})`
-        : `Lowest point ${formatBalance(lowest.amount)} on ${formatShortDate(lowest.date, today)}`;
+  const lowestTextOf = () => {
+    if (overdrawn)
+      return lower && lowest
+        ? `Already below £0, down to ${formatBalance(lowest.amount)} on ${formatShortDate(lowest.date, today)}`
+        : `Already below £0 (${formatBalance(account.balance)})`;
+    if (!lowest) return 'Nothing goes out before payday';
+    return below
+      ? `Goes below £0 on ${formatShortDate(lowest.date, today)} (${formatBalance(lowest.amount)})`
+      : `Lowest point ${formatBalance(lowest.amount)} on ${formatShortDate(lowest.date, today)}`;
+  };
+  const lowestText = lowestTextOf();
   const icon = <AccountIcon account={account} />;
   const name = (
     <span className="flex min-w-0 flex-wrap items-center gap-2">

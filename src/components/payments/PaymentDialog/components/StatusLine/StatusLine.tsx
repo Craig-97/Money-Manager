@@ -1,7 +1,15 @@
 import { cn } from '~/lib/cn';
 import { daysBetween, formatShortDate } from '~/lib/dates';
 import { PayCycle } from '~/lib/payday';
-import { cycleStatus, Payment } from '~/lib/payments';
+import { CycleTone, cycleStatus, Payment } from '~/lib/payments';
+
+// The dot before the status, in its tone's colour
+const DOT_COLOURS: Record<CycleTone, string> = {
+  skipped: 'bg-accent',
+  paid: 'bg-income',
+  ended: 'bg-faint',
+  unpaid: 'bg-expense'
+};
 
 interface StatusLineProps {
   payment: Payment;
@@ -33,16 +41,7 @@ export const StatusLine = ({ payment, today, cycle }: StatusLineProps) => {
     <span className="mt-1 flex items-center gap-2 text-[13px] font-bold text-muted">
       <span
         aria-hidden="true"
-        className={cn(
-          'size-2 shrink-0 rounded-full',
-          status.tone === 'skipped'
-            ? 'bg-accent'
-            : status.tone === 'paid'
-              ? 'bg-income'
-              : status.tone === 'ended'
-                ? 'bg-faint'
-                : 'bg-expense'
-        )}
+        className={cn('size-2 shrink-0 rounded-full', DOT_COLOURS[status.tone])}
       />
       {status.tone === 'ended' ? 'Ended · no upcoming date' : `${status.label} · ${dueText}`}
     </span>

@@ -844,18 +844,17 @@ export const usePaymentForm = ({
     fromTimingChoice(reminderChoice(values)),
     remindsRateEnd ? RATE_ENDS_USUAL_DAYS : settings.renewalDays
   );
+  // "no renewal reminder", or "3 days before it renews"
+  const renewalSummary =
+    renewalDays === null
+      ? `no ${remindsRateEnd ? 'rate end' : 'renewal'} reminder`
+      : `${daysBeforeText(renewalDays).toLowerCase()} ${remindsRateEnd ? 'the rate ends' : 'it renews'}`;
   const moreSummary = [
     choices.several && choices.from
       ? `${values.type === 'INCOME' ? 'Into' : 'From'} ${choices.from.name}`
       : null,
     reminderText(values.dueReminder, settings.paymentDays),
-    reminds
-      ? renewalDays === null
-        ? remindsRateEnd
-          ? 'no rate end reminder'
-          : 'no renewal reminder'
-        : `${daysBeforeText(renewalDays).toLowerCase()} ${remindsRateEnd ? 'the rate ends' : 'it renews'}`
-      : null,
+    reminds ? renewalSummary : null,
     move && values.nonWorkingDay !== 'usual' ? NON_WORKING_DAY_SUMMARY[values.nonWorkingDay] : null,
     logoSummary(logo)
   ]
