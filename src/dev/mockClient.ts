@@ -30,6 +30,8 @@ import {
  *              loan from family
  *   reminders - the design's reminders: Spotify overdue, renewals, dated notes
  *   interest - away for three months: three interest payments added at once, and the debts
+ *   duetoday - Spotify gone by unpaid, Netflix due today with its reminder cleared the day before,
+ *              and broadband due today as well
  */
 
 // The next Saturday after today
@@ -442,6 +444,36 @@ const demoBudget = (scenario: string | null): FakeBudget => {
           dueInDays: 0,
           paysInto: 'joint'
         })
+      ]
+    };
+  }
+  if (scenario === 'duetoday') {
+    // Each due today gets its own alert, clearing a reminder ahead of the day leaves the alert to
+    // mark it paid, and one gone by shows only as overdue, even with its due today cleared
+    const cleared = (key: string) => ({ key, read: true, cleared: true, snoozedUntil: null });
+    return {
+      ...budget,
+      recurringPayments: [
+        ...budget.recurringPayments,
+        mockPayment({
+          id: 'broadband',
+          name: 'Broadband',
+          amount: 41.74,
+          category: 'BILLS',
+          dueInDays: 0
+        }),
+        mockPayment({
+          id: 'spotify',
+          name: 'Spotify',
+          amount: 20,
+          category: 'SUBSCRIPTIONS',
+          dueInDays: -1
+        })
+      ],
+      reminderStates: [
+        cleared(`due:netflix:${toIsoDate(today)}`),
+        cleared(`due:spotify:${toIsoDate(addDays(today, -1))}`),
+        cleared(`duetoday:spotify:${toIsoDate(addDays(today, -1))}`)
       ]
     };
   }
