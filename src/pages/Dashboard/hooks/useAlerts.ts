@@ -12,7 +12,7 @@ import {
   renewalOf
 } from '~/lib/payments';
 import {
-  dueKey,
+  dueTodayKey,
   isAway,
   isStillDue,
   overdueKey,
@@ -47,22 +47,25 @@ interface AlertsInput {
   budgetId: string;
   payments: Payment[];
   today: Date;
-  dueToday: Payment | undefined;
+  // Every payment due today
+  dueToday: Payment[];
   // What's been done with reminders, which the renewal and rate end alerts share
   states: ReminderStates;
 }
 
 /*
- * The alerts at the top of the dashboard, one at a time: payments gone by unpaid, something due
+ * The alerts at the top of the dashboard, one at a time: payments gone by unpaid, each payment due
  * today, then renewals and debts' rate endings, among them by date, both coming up within their
- * reminder and gone by without the next one being set. "Later" hides due today for this visit. For
- * an overdue payment, a renewal or a rate end it's the same as its reminder's Later: put away on
- * the budget, so it stays away on other devices and under Reminders too. × clears due today, a
- * renewal or a rate end, as its reminder's × does; an overdue payment stays until it's paid or
- * skipped.
+ * reminder and gone by without the next one being set. "Later" hides a due today for this visit.
+ * For an overdue payment, a renewal or a rate end it's the same as its reminder's Later: put away
+ * on the budget, so it stays away on other devices and under Reminders too. × clears a renewal or a
+ * rate end, as its reminder's × does. A due today alert has its own key, so clearing the reminder
+ * that went off days before still leaves it to mark paid on the day, and its × clears only it. An
+ * overdue payment stays until it's paid or skipped.
  */
 export const useAlerts = ({ budgetId, payments, today, dueToday, states }: AlertsInput) => {
-  const [dueDismissed, setDueDismissed] = useState(false);
+  // The due today payments put away with Later for this visit, by id
+  const [dueDismissed, setDueDismissed] = useState<ReadonlySet<string>>(new Set());
   const actions = useReminderActions({ budgetId, states, today });
 
   // Put away with Later, or cleared under Reminders
@@ -101,9 +104,12 @@ export const useAlerts = ({ budgetId, payments, today, dueToday, states }: Alert
 
   const alerts: DashboardAlert[] = [
     ...overdue,
-    ...(dueToday && !dueDismissed && !away(dueKey(dueToday, dueToday.dueDate ?? today))
-      ? [{ kind: 'due' as const, payment: dueToday }]
-      : []),
+    ...dueToday
+      .filter(
+        payment =>
+          !dueDismissed.has(payment.id) && !away(dueTodayKey(payment, payment.dueDate ?? today))
+      )
+      .map(payment => ({ kind: 'due' as const, payment })),
     ...renewals
   ];
   const { index, go } = useAlertIndex(alerts.length);
@@ -114,7 +120,7 @@ export const useAlerts = ({ budgetId, payments, today, dueToday, states }: Alert
     alert: alerts[index] as DashboardAlert | undefined,
     go,
     later: (alert: DashboardAlert) => {
-      if (alert.kind === 'due') setDueDismissed(true);
+      if (alert.kind === 'due') setDueDismissed(ids => new Set(ids).add(alert.payment.id));
       else if (alert.kind === 'overdue') {
         void actions.later({ key: overdueKey(alert.payment, alert.due), kind: 'overdue' });
       } else {
@@ -124,7 +130,7 @@ export const useAlerts = ({ budgetId, payments, today, dueToday, states }: Alert
     clear: (alert: DashboardAlert) => {
       if (alert.kind === 'due')
         void actions.clear({
-          key: dueKey(alert.payment, alert.payment.dueDate ?? today),
+          key: dueTodayKey(alert.payment, alert.payment.dueDate ?? today),
           kind: 'due'
         });
       else if (alert.kind !== 'overdue') void actions.clear(reminderOf(alert));

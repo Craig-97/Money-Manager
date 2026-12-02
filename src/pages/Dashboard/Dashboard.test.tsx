@@ -838,9 +838,12 @@ describe('alerts', () => {
   });
   afterEach(() => vi.useRealTimers());
 
+  // Only Netflix due today, without the refund, so each test counts just the alerts it's about
+  const netflixOnly = () => budget({ oneOffPayments: [] });
+
   // Netflix is due today, and breakdown cover renewed on 28 September without a new date set
   const renewedBudget = () => {
-    const data = budget();
+    const data = netflixOnly();
     data.recurringPayments.push({
       ...data.recurringPayments[0],
       id: 'breakdown',
@@ -872,7 +875,7 @@ describe('alerts', () => {
     ).toBeInTheDocument();
   });
 
-  it('clears due today with ×, as its reminder’s × does', async () => {
+  it('clears due today with ×, on the budget', async () => {
     const { user, api } = renderDashboard(renewedBudget());
 
     const alerts = await screen.findByRole('region', { name: 'Alerts' });
@@ -880,13 +883,50 @@ describe('alerts', () => {
 
     expect(await screen.findByText('Reminder cleared')).toBeInTheDocument();
     expect(api.callsTo('UpdateReminders')).toEqual([
-      { input: { budgetId: 'budget-1', keys: ['due:netflix:2026-10-08'], action: 'CLEAR' } }
+      { input: { budgetId: 'budget-1', keys: ['duetoday:netflix:2026-10-08'], action: 'CLEAR' } }
     ]);
     expect(within(alerts).queryByRole('region', { name: 'Due today' })).not.toBeInTheDocument();
   });
 
+  it('still shows due today when its reminder was cleared days before', async () => {
+    renderDashboard({
+      ...netflixOnly(),
+      reminderStates: [
+        { key: 'due:netflix:2026-10-08', read: true, cleared: true, snoozedUntil: null }
+      ]
+    });
+
+    const banner = await screen.findByRole('region', { name: 'Due today' });
+    expect(banner).toHaveTextContent('Netflix · £20.00 is due today');
+    expect(within(banner).getByRole('button', { name: 'Mark as paid' })).toBeInTheDocument();
+  });
+
+  it('shows each payment due today', async () => {
+    const data = netflixOnly();
+    data.recurringPayments.push({
+      ...data.recurringPayments[0],
+      id: 'broadband',
+      name: 'Broadband',
+      amount: 41.74,
+      category: 'BILLS'
+    });
+    const { user } = renderDashboard(data);
+
+    const alerts = await screen.findByRole('region', { name: 'Alerts' });
+    expect(within(alerts).getByText('1 of 2')).toBeInTheDocument();
+    expect(within(alerts).getByRole('region', { name: 'Due today' })).toHaveTextContent(
+      'Netflix · £20.00 is due today'
+    );
+
+    // Later puts away only the one it's on
+    await user.click(within(alerts).getByRole('button', { name: 'Later' }));
+    expect(within(alerts).getByRole('region', { name: 'Due today' })).toHaveTextContent(
+      'Broadband · £41.74 is due today'
+    );
+  });
+
   it('can’t clear an overdue payment: it stays until it’s paid or skipped', async () => {
-    const data = budget();
+    const data = netflixOnly();
     data.recurringPayments[0] = {
       ...data.recurringPayments[0],
       nextDueDate: apiDate('2026-10-05')
@@ -896,6 +936,26 @@ describe('alerts', () => {
     const alerts = await screen.findByRole('region', { name: 'Alerts' });
     expect(within(alerts).getByRole('region', { name: 'Netflix is overdue' })).toBeInTheDocument();
     expect(within(alerts).queryByRole('button', { name: /^Clear/ })).not.toBeInTheDocument();
+  });
+
+  it('shows a payment gone by as overdue only, even with due today cleared the day before', async () => {
+    const data = netflixOnly();
+    data.recurringPayments[0] = {
+      ...data.recurringPayments[0],
+      nextDueDate: apiDate('2026-10-07')
+    };
+    renderDashboard({
+      ...data,
+      reminderStates: [
+        { key: 'due:netflix:2026-10-07', read: true, cleared: true, snoozedUntil: null },
+        { key: 'duetoday:netflix:2026-10-07', read: true, cleared: true, snoozedUntil: null }
+      ]
+    });
+
+    const alerts = await screen.findByRole('region', { name: 'Alerts' });
+    expect(within(alerts).getByRole('region', { name: 'Netflix is overdue' })).toBeInTheDocument();
+    expect(within(alerts).queryByRole('region', { name: 'Due today' })).not.toBeInTheDocument();
+    expect(within(alerts).queryByText(/of \d/)).not.toBeInTheDocument();
   });
 
   // Put away with Later until a day, as the API keeps it
@@ -976,7 +1036,7 @@ describe('alerts', () => {
   });
 
   it('leaves a renewal alone with its reminder off until it has gone by', async () => {
-    const data = budget();
+    const data = netflixOnly();
     data.recurringPayments.push({
       ...data.recurringPayments[0],
       id: 'car',

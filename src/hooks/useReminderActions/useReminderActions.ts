@@ -16,6 +16,20 @@ import { showErrorToast, showToast } from '~/state/toast';
 // A day as the API sends it back: midnight UTC in epoch milliseconds
 const apiDay = (date: Date) => String(Date.parse(`${toIsoDate(date)}T00:00:00Z`));
 
+/* What an action changes in a reminder's state, as it will be once saved */
+const changeOf = (action: ReminderAction, { until }: { until?: Date }) => {
+  switch (action) {
+    case 'READ':
+      return { read: true };
+    case 'CLEAR':
+      return { cleared: true };
+    case 'LATER':
+      return { read: false, snoozedUntil: apiDay(until!) };
+    case 'RESTORE':
+      return { cleared: false, snoozedUntil: null };
+  }
+};
+
 interface Options {
   budgetId: string | null;
   states: ReminderStates;
@@ -45,15 +59,12 @@ export const useReminderActions = ({ budgetId, states, today }: Options) => {
         cleared: state?.cleared ?? false,
         snoozedUntil: state?.snoozedUntil ? apiDay(state.snoozedUntil) : null
       };
-      const after =
-        action === 'READ'
-          ? { ...before, read: true }
-          : action === 'CLEAR'
-            ? { ...before, cleared: true }
-            : action === 'LATER'
-              ? { ...before, read: false, snoozedUntil: apiDay(until!) }
-              : { ...before, cleared: false, snoozedUntil: null };
-      return { __typename: 'ReminderState' as const, key, ...after };
+      return {
+        __typename: 'ReminderState' as const,
+        key,
+        ...before,
+        ...changeOf(action, { until })
+      };
     });
     try {
       await updateReminders({

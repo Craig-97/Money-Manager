@@ -52,6 +52,15 @@ export default [
       // Two arguments at most; more, or anything optional or a flag, go in one options object
       'max-params': 'off',
       '@typescript-eslint/max-params': ['error', { max: 2 }],
+      // One ternary inside another at most; deeper goes in a lookup, a switch or early returns
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'ConditionalExpression > ConditionalExpression > ConditionalExpression',
+          message:
+            'Ternaries nest one deep at most. Use a lookup object, a switch or a helper with early returns.'
+        }
+      ],
       // Import rules
       'import-x/order': [
         'error',

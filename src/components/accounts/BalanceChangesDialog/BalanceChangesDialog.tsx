@@ -22,6 +22,11 @@ export const BalanceChangesDialog = ({ accounts, today }: BalanceChangesDialogPr
   const isDesktop = useMediaQuery(MEDIA.desktop);
   if (!dialog) return null;
   const { account, history, summary } = dialog;
+  const changes = isDesktop ? (
+    <BalanceChangesTable dialog={dialog} />
+  ) : (
+    <BalanceChangesList dialog={dialog} />
+  );
 
   return (
     <Modal
@@ -52,10 +57,8 @@ export const BalanceChangesDialog = ({ accounts, today }: BalanceChangesDialogPr
         <p className="py-4 text-center text-sm font-semibold text-muted">
           No changes yet. Interest and money moved in or out show here as they happen.
         </p>
-      ) : isDesktop ? (
-        <BalanceChangesTable dialog={dialog} />
       ) : (
-        <BalanceChangesList dialog={dialog} />
+        changes
       )}
       <InfoNote>
         Balances between updates follow your payments and the interest worked out for you.{' '}

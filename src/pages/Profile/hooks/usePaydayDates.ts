@@ -10,6 +10,18 @@ export type QuickPick = 'before' | 'week' | 'pick';
 // How the quick picks move the date being changed
 const QUICK_DAYS: Record<Exclude<QuickPick, 'pick'>, number> = { before: -1, week: -7 };
 
+/* What's wrong with a payday's new date: it can't be before today or run into the one after it */
+const dateError = (
+  chosen: Date | undefined,
+  { today, next }: { today: Date; next: PaydayPreview | undefined }
+) => {
+  if (!chosen) return 'Choose a date';
+  if (chosen < today) return 'Choose today or a later date';
+  if (next && chosen >= next.date)
+    return `Choose a date before ${formatShortDate(next.date, today)}`;
+  return undefined;
+};
+
 /*
  * Changing a single upcoming payday: tap its date, choose the new one. `paydayId` is the saved
  * payday; `locked` stops edits while the form above has changes that aren't saved, because a
@@ -35,16 +47,7 @@ export const usePaydayDates = ({
   const chosen = parseIsoDate(draft);
   const today = startOfToday();
 
-  // A payday can't be before today or run into the one after it
-  const error = !item
-    ? undefined
-    : !chosen
-      ? 'Choose a date'
-      : chosen < today
-        ? 'Choose today or a later date'
-        : next && chosen >= next.date
-          ? `Choose a date before ${formatShortDate(next.date, today)}`
-          : undefined;
+  const error = item ? dateError(chosen, { today, next }) : undefined;
 
   const start = (index: number) => {
     if (locked || !paydayId || !preview[index]) return;

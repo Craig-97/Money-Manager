@@ -159,15 +159,12 @@ export const dueSinceDetail = (
   }: { today: Date; intoName?: string | null; fromName?: string | null }
 ) => {
   const from = fromName ? `From ${fromName}` : null;
-  const kind = intoName
-    ? from
-      ? `${from} into ${intoName}`
-      : `Into ${intoName}`
-    : payment.kind === 'oneOff'
-      ? from
-        ? `One-off · from ${fromName}`
-        : 'One-off'
-      : (from ?? FREQUENCY_LABELS[payment.frequency]);
+  const kindOf = () => {
+    if (intoName) return from ? `${from} into ${intoName}` : `Into ${intoName}`;
+    if (payment.kind === 'oneOff') return from ? `One-off · from ${fromName}` : 'One-off';
+    return from ?? FREQUENCY_LABELS[payment.frequency];
+  };
+  const kind = kindOf();
   const last = dates[dates.length - 1];
   const when =
     last.getTime() === today.getTime() ? 'due today' : `due ${formatShortDate(last, today)}`;

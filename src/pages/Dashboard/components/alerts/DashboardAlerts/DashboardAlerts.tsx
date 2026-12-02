@@ -18,67 +18,66 @@ export const DashboardAlerts = ({ dashboard }: { dashboard: Dashboard }) => {
   const pay = (payment: (typeof alerts)[number]['payment']) =>
     void dashboard.actions.pay([payment]);
 
-  return (
-    <AlertStack
-      index={index}
-      onGo={go}
-      alerts={alerts.map(item =>
-        item.kind === 'overdue'
-          ? {
-              key: `overdue:${item.payment.id}`,
-              label: `${item.payment.name} is overdue`,
-              content: (
-                <OverdueAlert
-                  payment={item.payment}
-                  due={item.due}
-                  today={today}
-                  onLater={() => later(item)}
-                  onPay={() => pay(item.payment)}
-                />
-              )
-            }
-          : item.kind === 'due'
-            ? {
-                key: `due:${item.payment.id}`,
-                label: 'Due today',
-                content: (
-                  <DueTodayAlert
-                    payment={item.payment}
-                    onLater={() => later(item)}
-                    onPay={() => pay(item.payment)}
-                    onClear={() => clear(item)}
-                  />
-                )
-              }
-            : item.kind === 'rateEnds'
-              ? {
-                  key: `rateEnds:${item.payment.id}`,
-                  label: rateEndHeading(item.payment, item.rateEnd),
-                  content: (
-                    <RateEndsAlert
-                      payment={item.payment}
-                      rateEnd={item.rateEnd}
-                      onLater={() => later(item)}
-                      onUpdate={() => openEdit('recurring', { paymentId: item.payment.id })}
-                      onClear={() => clear(item)}
-                    />
-                  )
-                }
-              : {
-                  key: `renewal:${item.payment.id}`,
-                  label: renewalHeading(item.payment, { renewal: item.renewal, today }),
-                  content: (
-                    <RenewalAlert
-                      payment={item.payment}
-                      renewal={item.renewal}
-                      today={today}
-                      onLater={() => later(item)}
-                      onUpdate={() => openEdit('recurring', { paymentId: item.payment.id })}
-                      onClear={() => clear(item)}
-                    />
-                  )
-                }
-      )}
-    />
-  );
+  const toAlert = (item: (typeof alerts)[number]) => {
+    switch (item.kind) {
+      case 'overdue':
+        return {
+          key: `overdue:${item.payment.id}`,
+          label: `${item.payment.name} is overdue`,
+          content: (
+            <OverdueAlert
+              payment={item.payment}
+              due={item.due}
+              today={today}
+              onLater={() => later(item)}
+              onPay={() => pay(item.payment)}
+            />
+          )
+        };
+      case 'due':
+        return {
+          key: `due:${item.payment.id}`,
+          label: 'Due today',
+          content: (
+            <DueTodayAlert
+              payment={item.payment}
+              onLater={() => later(item)}
+              onPay={() => pay(item.payment)}
+              onClear={() => clear(item)}
+            />
+          )
+        };
+      case 'rateEnds':
+        return {
+          key: `rateEnds:${item.payment.id}`,
+          label: rateEndHeading(item.payment, item.rateEnd),
+          content: (
+            <RateEndsAlert
+              payment={item.payment}
+              rateEnd={item.rateEnd}
+              onLater={() => later(item)}
+              onUpdate={() => openEdit('recurring', { paymentId: item.payment.id })}
+              onClear={() => clear(item)}
+            />
+          )
+        };
+      case 'renewal':
+        return {
+          key: `renewal:${item.payment.id}`,
+          label: renewalHeading(item.payment, { renewal: item.renewal, today }),
+          content: (
+            <RenewalAlert
+              payment={item.payment}
+              renewal={item.renewal}
+              today={today}
+              onLater={() => later(item)}
+              onUpdate={() => openEdit('recurring', { paymentId: item.payment.id })}
+              onClear={() => clear(item)}
+            />
+          )
+        };
+    }
+  };
+
+  return <AlertStack index={index} onGo={go} alerts={alerts.map(toAlert)} />;
 };

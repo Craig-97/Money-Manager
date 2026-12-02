@@ -17,6 +17,7 @@ export const PaymentsDialog = () => {
   const isDesktop = useMediaQuery(MEDIA.desktop);
   if (!dialog) return null;
   const { payment, debt, history, summary } = dialog;
+  const payments = isDesktop ? <PaymentsTable dialog={dialog} /> : <PaymentsList dialog={dialog} />;
 
   return (
     <Modal
@@ -58,10 +59,8 @@ export const PaymentsDialog = () => {
         <p className="py-4 text-center text-sm font-semibold text-muted">
           Nothing paid yet. Payments show here once you mark one as paid.
         </p>
-      ) : isDesktop ? (
-        <PaymentsTable dialog={dialog} />
       ) : (
-        <PaymentsList dialog={dialog} />
+        payments
       )}
       {debt ? (
         <InfoNote>

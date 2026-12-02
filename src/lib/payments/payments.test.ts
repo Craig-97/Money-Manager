@@ -244,7 +244,7 @@ describe('summarise', () => {
   });
 
   it('finds what is due today', () => {
-    expect(summary.dueToday?.name).toBe('Netflix');
+    expect(summary.dueToday.map(payment => payment.name)).toEqual(['Netflix']);
   });
 
   it('counts each date still to pay before payday, and keeps overdue ones', () => {
