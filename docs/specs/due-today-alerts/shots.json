@@ -1,0 +1,16 @@
+{
+  "out": "docs/specs/due-today-alerts/screenshots",
+  "mode": "mock",
+  "shots": [
+    { "name": "1-overdue-first", "path": "/dashboard", "mock": "duetoday", "viewport": "desktop",
+      "steps": [{ "wait": "role=region[name='Alerts']" }] },
+    { "name": "2-netflix-due-today-reminder-cleared", "path": "/dashboard", "mock": "duetoday", "viewport": "desktop",
+      "steps": [{ "wait": "role=region[name='Alerts']" }, { "click": "role=button[name='Next alert']" }, { "wait": 300 }] },
+    { "name": "3-broadband-due-today", "path": "/dashboard", "mock": "duetoday", "viewport": "desktop",
+      "steps": [{ "wait": "role=region[name='Alerts']" }, { "click": "role=button[name='Next alert']" }, { "wait": 300 }, { "click": "role=button[name='Next alert']" }, { "wait": 300 }] },
+    { "name": "4-reminders-netflix-cleared", "path": "/reminders", "mock": "duetoday", "viewport": "desktop",
+      "steps": [{ "wait": 800 }] },
+    { "name": "5-mobile-netflix-due-today", "path": "/dashboard", "mock": "duetoday", "viewport": "mobile",
+      "steps": [{ "wait": "role=region[name='Alerts']" }, { "click": "[aria-label='Alert 2 of 3']" }, { "wait": 400 }] }
+  ]
+}
