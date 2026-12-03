@@ -17,13 +17,15 @@ interface AlertStackProps {
   alerts: readonly StackedAlert[];
   index: number;
   onGo: (index: number) => void;
+  // For the page to set the gap below, when the stack sits in a wider gap than its cards'
+  className?: string;
 }
 
 /*
  * Alerts one at a time, as the dashboard and Accounts show them. With more than one, a card peeks
  * out behind, and they page with the arrows, the dots or a swipe.
  */
-export const AlertStack = ({ alerts, index, onGo }: AlertStackProps) => {
+export const AlertStack = ({ alerts, index, onGo, className }: AlertStackProps) => {
   const swipeFrom = useRef<number | null>(null);
   const alert = alerts[index];
   if (!alert) return null;
@@ -34,9 +36,9 @@ export const AlertStack = ({ alerts, index, onGo }: AlertStackProps) => {
       role="region"
       aria-label="Alerts"
       aria-roledescription="carousel"
-      // The negative margin brings the gap below down to the cards' own; with several, the card
-      // peeking out behind takes 10px of it, so the margin gives those back
-      className={cn('relative', several ? 'pb-2.5 md:-mb-0.5' : 'md:-mb-3')}>
+      // With several, the card peeking out behind sits in its own 10px, so the gap below it is
+      // still the parent's
+      className={cn('relative', several && 'pb-2.5', className)}>
       {several ? (
         <div
           aria-hidden="true"

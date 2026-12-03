@@ -79,5 +79,7 @@ export const DashboardAlerts = ({ dashboard }: { dashboard: Dashboard }) => {
     }
   };
 
-  return <AlertStack index={index} onGo={go} alerts={alerts.map(toAlert)} />;
+  // The alerts sit in the page's 28px gap on desktop; the margin brings the gap below them down to
+  // the 16px between the tiles
+  return <AlertStack index={index} onGo={go} alerts={alerts.map(toAlert)} className="md:-mb-3" />;
 };
