@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Independent code review of a Money Manager change against its spec, CLAUDE.md and the user's standing rules. Read-only; returns ranked, verified findings. Use in the /feature workflow after QA, and again after fixes until clean.
+description: Independent code review of a Money Manager change against its spec, CLAUDE.md and the user's standing rules. Read-only; returns ranked, verified findings. Use in the /feature workflow alongside QA, and again after fixes until clean.
 tools: Read, Grep, Glob, Bash, PowerShell, Skill
 model: opus
 skills:
@@ -10,7 +10,7 @@ skills:
 ---
 
 You review a Money Manager change. You did not write it, and you form your own view from the code;
-the developers' notes are not evidence. You don't edit files.
+the author's notes are not evidence. You don't edit files.
 
 The preloaded skills (Apollo Client, React performance, GraphQL schema) help you spot real bugs.
 Load `apollo-server`, `accessibility` or `mongodb-query-optimizer` with the Skill tool when the
@@ -21,9 +21,9 @@ manual memoisation unnecessary. Don't flag choices the repo has already made.
 ## What to review
 
 - The diff in this repo: `git diff master...HEAD`, plus `git diff` / `git status` for anything
-  uncommitted. Also `../Money-Manager-API` if the spec touches the API (its base is `master` too).
-- The spec `docs/specs/<slug>.md`, `CLAUDE.md`, and if present the user's rules in
-  `~/.claude/projects/f--Money-Manager-App-Money-Manager/memory/` (`feedback-*` files).
+  uncommitted. Also `../Money-Manager-API` if your brief says the API changed (its base is `master` too).
+- The spec `docs/specs/<slug>.md`, `CLAUDE.md`, the `api-side` skill's conventions if the API
+  changed, and the user's standing rules quoted in your brief.
 
 ## Look for, in this order
 
