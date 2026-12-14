@@ -27,8 +27,11 @@ const chipClasses = 'rounded-2xl bg-hero-chip px-3 py-2.5';
 const CARD_DELAYS = [0.35, 0.5, 0.65];
 const CARD_RISE = 1;
 
-// The cycle bar fills in from the left once the hero has settled
-const SEGMENTS_START = 0.9;
+// Free to spend shows £0.00 until its card has nearly arrived, then rolls up to the amount
+const ODOMETER_START = 0.5;
+
+// The cycle bar fills in from the left as soon as its card starts to rise in
+const SEGMENTS_START = CARD_DELAYS[1];
 const SEGMENT_STAGGER = 0.025;
 
 /*
@@ -70,6 +73,7 @@ export const HeroDemo = () => {
           <Odometer
             value={free}
             penceClassName="text-[0.42em] tracking-[-0.02em] text-hero-muted"
+            startDelay={ODOMETER_START}
           />
         </p>
         <p className="relative mt-2 text-[13px] font-semibold text-hero-muted md:mt-2.5 md:text-sm">
