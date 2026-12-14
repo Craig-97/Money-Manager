@@ -79,7 +79,9 @@ export const usePaydayPrompt = ({
   // The optional last step starts folded away
   const [savingsOpen, setSavingsOpen] = useState(false);
   const [savingsTyped, setSavingsTyped] = useState<Record<string, string>>({});
-  const [overduePaid, setOverduePaid] = useState(false);
+  // The overdue one-offs once they've been marked paid. Paid, they're no longer overdue, so
+  // they're kept here for the step to stay on screen saying so, rather than vanish.
+  const [paidOverdue, setPaidOverdue] = useState<Payment[] | null>(null);
   const [payingOverdue, setPayingOverdue] = useState(false);
   const [result, setResult] = useState({ balance: 0, text: '' });
 
@@ -287,15 +289,15 @@ export const usePaydayPrompt = ({
         ? `${staleSavings[0].name} ${updatedText(staleSavings[0], today).toLowerCase()}`
         : null
     },
-    overdue,
-    overduePaid,
+    overdue: paidOverdue ?? overdue,
+    overduePaid: paidOverdue !== null,
     payingOverdue,
     // Shown as paid only once it's saved: if it fails, the error toast says so and it can be tried again
     payOverdue: async () => {
       setPayingOverdue(true);
       const paid = await markPaid(overdue);
       setPayingOverdue(false);
-      if (paid) setOverduePaid(true);
+      if (paid) setPaidOverdue(overdue);
     },
     starting,
     start: () => void start(),

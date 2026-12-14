@@ -748,7 +748,7 @@ describe('payday prompt', () => {
     expect(within(dialog).getByLabelText(/Confirm your current account/)).toHaveValue('3,500.00');
   });
 
-  it('shows an overdue one-off as paid only once it’s saved, so a failed one can be tried again', async () => {
+  it('keeps an overdue one-off on screen as paid once it’s saved, and lets a failed one be tried again', async () => {
     const { user, api } = renderDashboard({
       ...paydayBudget(),
       oneOffPayments: [
@@ -779,10 +779,14 @@ describe('payday prompt', () => {
 
     await user.click(pay);
 
-    // Paid, it's no longer overdue
-    await waitFor(() =>
-      expect(within(dialog).queryByText('1 one-off payment is overdue')).not.toBeInTheDocument()
-    );
+    // Paid, it stays on screen saying so, rather than vanishing, so it's clear why the balance
+    // above went down
+    expect(
+      await within(dialog).findByText(/^(Marked as paid|Paid)$/, { selector: 'span' })
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText('1 one-off payment was overdue')).toBeInTheDocument();
+    expect(within(dialog).getByText(/^Vet ·/)).toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Mark as paid' })).not.toBeInTheDocument();
     expect(api.callsTo('MarkPaymentsPaid')).toHaveLength(2);
   });
 

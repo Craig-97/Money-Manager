@@ -35,6 +35,9 @@ export const PaydayPrompt = ({
   const { ref: bodyRef, top: shadeTop, bottom: shadeBottom } = useScrollShade();
   const { overdue } = prompt;
   const firstOverdue = overdue[0];
+  // Once marked paid they stay on screen, as "1 one-off payment was overdue"
+  const one = overdue.length === 1;
+  const overdueVerb = prompt.overduePaid ? (one ? 'was' : 'were') : one ? 'is' : 'are';
   const hasCheck = prompt.leftOver.length > 0 || prompt.dueSince.length > 0;
 
   return (
@@ -208,8 +211,8 @@ export const PaydayPrompt = ({
                     <div className="flex min-w-0 grow items-center justify-between gap-3 md:flex-wrap">
                       <div className="min-w-0">
                         <p className="text-[13px] font-bold md:text-sm">
-                          {overdue.length} one-off{' '}
-                          {overdue.length === 1 ? 'payment is' : 'payments are'} overdue
+                          {overdue.length} one-off {one ? 'payment' : 'payments'} {overdueVerb}{' '}
+                          overdue
                         </p>
                         <p className="mt-0.5 text-xs font-medium text-muted md:mt-[3px] md:text-[13px]">
                           {firstOverdue.name} ·{' '}
