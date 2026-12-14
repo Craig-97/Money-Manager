@@ -245,6 +245,8 @@
     *::after {
       transition-duration: 0s !important;
       animation-duration: 0s !important;
+      /* Entrances wait for their delay before showing, so drop it too */
+      animation-delay: 0s !important;
     }
   }
 }

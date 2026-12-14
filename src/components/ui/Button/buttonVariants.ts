@@ -20,9 +20,10 @@ const SIZES = {
   xl: 'h-[54px] px-[22px] text-[15px] font-bold'
 } as const;
 
-// Lifts and brightens a button on hover while a soft light sweeps slowly across it. No glow.
+// Lifts and brightens a button on hover while a soft light sweeps slowly across it. No glow, and
+// nothing while it's disabled or loading.
 export const sheenClasses =
-  'group relative isolate overflow-hidden transition-[background-color,border-color,color,filter,translate,scale] duration-300 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.97] after:pointer-events-none after:absolute after:inset-0 after:-z-10 after:-translate-x-[120%] after:bg-[linear-gradient(105deg,transparent_35%,rgb(255_255_255/0.22)_50%,transparent_65%)] hover:after:translate-x-[120%] hover:after:transition-[translate] hover:after:duration-[1.4s] hover:after:ease-[cubic-bezier(0.45,0,0.25,1)]';
+  'group relative isolate overflow-hidden transition-[background-color,border-color,color,filter,translate,scale] duration-300 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.97] after:pointer-events-none after:absolute after:inset-0 after:-z-10 after:-translate-x-[120%] after:bg-[linear-gradient(105deg,transparent_35%,rgb(255_255_255/0.22)_50%,transparent_65%)] hover:after:translate-x-[120%] hover:after:transition-[translate] hover:after:duration-[1.4s] hover:after:ease-[cubic-bezier(0.45,0,0.25,1)] disabled:hover:translate-y-0 disabled:hover:after:-translate-x-[120%]';
 
 export type ButtonVariant = keyof typeof VARIANTS;
 export type ButtonSize = keyof typeof SIZES;
