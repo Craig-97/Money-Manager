@@ -1,5 +1,5 @@
 import { ComponentType } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import { buttonVariants, PageLink } from '~/components/ui';
 import { ROUTES } from '~/constants';
 import { cn } from '~/lib/cn';
@@ -50,16 +50,18 @@ const STEPS: { title: string; text: string; Preview: ComponentType<{ shown: bool
  * steps follow one at a time, the line drawing down from each number to the next.
  */
 export const HowItWorks = () => {
-  const reduced = useReducedMotion();
-  const { ref: headingRef, shown: headingShown } = useReveal<HTMLDivElement>();
+  const {
+    ref: headingRef,
+    shown: headingShown,
+    motionProps: headingMotion
+  } = useReveal<HTMLDivElement>();
   const { revealed, markSeen } = useStepSequence({ count: STEPS.length, started: headingShown });
 
   return (
     <section id="how" className={cn(wrapClasses, 'pb-14 md:pt-6 md:pb-24')}>
       <motion.div
         ref={headingRef}
-        initial={reduced ? false : 'hidden'}
-        animate={headingShown ? 'shown' : 'hidden'}
+        {...headingMotion}
         className="flex flex-wrap items-end justify-between gap-6">
         <SectionHeading
           eyebrow="How it works"

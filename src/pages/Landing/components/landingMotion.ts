@@ -3,7 +3,7 @@ import { Transition, Variants } from 'motion/react';
 // Shared motion for the landing page's sections
 
 /* Content rising into view as it scrolls in */
-export const REVEAL_SPRING = {
+const REVEAL_SPRING = {
   type: 'spring',
   bounce: 0,
   visualDuration: 0.6
@@ -20,7 +20,7 @@ export const POP_SPRING = {
 export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 /* How far a block rises as it reveals, in pixels */
-export const REVEAL_DISTANCE = 28;
+const REVEAL_DISTANCE = 28;
 
 /*
  * Variants a revealed block hands down to its pieces: give the block

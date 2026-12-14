@@ -46,4 +46,20 @@ describe('useStepSequence', () => {
     act(() => vi.advanceTimersByTime(320));
     expect(result.current.revealed).toBe(3);
   });
+
+  it('keeps each step to its time when later steps come into view while it waits', () => {
+    const { result } = renderHook(() => useStepSequence({ count: 3, started: true }));
+
+    act(() => result.current.markSeen(0));
+    act(() => vi.advanceTimersByTime(600));
+    act(() => result.current.markSeen(1));
+    act(() => vi.advanceTimersByTime(300));
+    act(() => result.current.markSeen(2));
+    act(() => vi.advanceTimersByTime(200));
+
+    // 1100ms after the heading started, whatever scrolled in meanwhile
+    expect(result.current.revealed).toBe(1);
+    act(() => vi.advanceTimersByTime(320));
+    expect(result.current.revealed).toBe(2);
+  });
 });

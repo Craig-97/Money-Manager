@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import { buttonVariants, PageLink } from '~/components/ui';
 import { ROUTES } from '~/constants';
 import { cn } from '~/lib/cn';
@@ -10,15 +10,13 @@ const ctaClasses = cn(sheenClasses, 'w-full font-bold md:w-auto md:px-[26px]');
 
 /* The closing call to action, rising in as it scrolls into view */
 export const StartBand = () => {
-  const reduced = useReducedMotion();
-  const { ref, shown } = useReveal<HTMLDivElement>();
+  const { ref, motionProps } = useReveal<HTMLDivElement>();
 
   return (
     <section className={cn(wrapClasses, 'pb-14 md:pb-16')}>
       <motion.div
         ref={ref}
-        initial={reduced ? false : 'hidden'}
-        animate={shown ? 'shown' : 'hidden'}
+        {...motionProps}
         variants={RISE_IN}
         className="relative flex flex-col gap-3.5 overflow-hidden rounded-[28px] bg-hero-bg px-[22px] py-7 text-hero-text md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-8 md:rounded-[32px] md:p-14">
         <div

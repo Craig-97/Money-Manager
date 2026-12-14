@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import { cn } from '~/lib/cn';
 import { useReveal } from '../../../hooks';
 import { RISE_IN } from '../../landingMotion';
@@ -16,14 +16,12 @@ interface FeatureCardProps {
  * example's pieces reveal with it (they use the shared variants).
  */
 export const FeatureCard = ({ delay, className, children }: FeatureCardProps) => {
-  const reduced = useReducedMotion();
-  const { ref, shown } = useReveal<HTMLElement>();
+  const { ref, motionProps } = useReveal<HTMLElement>();
 
   return (
     <motion.article
       ref={ref}
-      initial={reduced ? false : 'hidden'}
-      animate={shown ? 'shown' : 'hidden'}
+      {...motionProps}
       variants={RISE_IN}
       custom={delay}
       className={cn(

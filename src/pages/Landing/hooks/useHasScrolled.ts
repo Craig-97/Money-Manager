@@ -3,7 +3,8 @@ import { useSyncExternalStore } from 'react';
 // Whether the visitor has scrolled the page yet. Shared by every section and kept for the visit.
 
 const SCROLL_EVENTS = ['wheel', 'touchmove', 'scroll'] as const;
-const SCROLL_KEYS = new Set(['ArrowDown', 'PageDown', 'End', ' ']);
+// Keys that move down the page. Tab counts too, so keyboard users never focus a hidden button.
+const SCROLL_KEYS = new Set(['ArrowDown', 'PageDown', 'End', ' ', 'Tab']);
 
 let scrolled = false;
 const listeners = new Set<() => void>();
@@ -42,7 +43,7 @@ const subscribe = (listener: () => void) => {
 };
 
 /*
- * True once the visitor scrolls (wheel, touch, scrollbar or a scroll key). Sections below the
+ * True once the visitor scrolls (wheel, touch, scrollbar, a scroll key or Tab). Sections below the
  * hero wait for it, so nothing there animates in on load, even on a tall screen.
  */
 export const useHasScrolled = () =>

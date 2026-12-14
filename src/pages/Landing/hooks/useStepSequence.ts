@@ -16,14 +16,18 @@ export const useStepSequence = ({ count, started }: { count: number; started: bo
   const [seen, setSeen] = useState<ReadonlySet<number>>(() => new Set());
   const [revealed, setRevealed] = useState(0);
 
+  // Whether the next step is in view. A boolean, so later steps coming into view don't restart
+  // the wait for this one.
+  const nextSeen = seen.has(revealed);
+
   useEffect(() => {
-    if (!started || revealed >= count || !seen.has(revealed)) return;
+    if (!started || revealed >= count || !nextSeen) return;
     const timer = setTimeout(
       () => setRevealed(current => current + 1),
       revealed === 0 ? HEADING_MS : STEP_GAP_MS
     );
     return () => clearTimeout(timer);
-  }, [started, revealed, count, seen]);
+  }, [started, revealed, count, nextSeen]);
 
   const markSeen = (index: number) =>
     setSeen(current => (current.has(index) ? current : new Set(current).add(index)));

@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import { cn } from '~/lib/cn';
 import { useReveal } from '../../../hooks';
 import {
@@ -17,15 +17,11 @@ import { SectionHeading } from '../SectionHeading';
  * into view (cards beside each other a moment apart) and plays its little example.
  */
 export const Features = () => {
-  const reduced = useReducedMotion();
-  const { ref, shown } = useReveal<HTMLDivElement>();
+  const { ref, motionProps } = useReveal<HTMLDivElement>();
 
   return (
     <section id="features" className={cn(wrapClasses, 'flex flex-col pb-14 md:pb-24')}>
-      <motion.div
-        ref={ref}
-        initial={reduced ? false : 'hidden'}
-        animate={shown ? 'shown' : 'hidden'}>
+      <motion.div ref={ref} {...motionProps}>
         <SectionHeading
           eyebrow="Features"
           title="Everything between one payday and the next."

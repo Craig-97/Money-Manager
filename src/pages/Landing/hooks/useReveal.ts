@@ -5,6 +5,7 @@ import { useHasScrolled } from './useHasScrolled';
 /*
  * Whether a block below the hero should show: once the visitor has scrolled and the block has come
  * a little way up into the screen. It stays shown after that. Reduced motion shows it at once.
+ * `motionProps` drive the block and the shared variants of its pieces (see landingMotion).
  */
 export const useReveal = <T extends Element>() => {
   const ref = useRef<T>(null);
@@ -12,5 +13,14 @@ export const useReveal = <T extends Element>() => {
   const scrolled = useHasScrolled();
   const reduced = useReducedMotion();
 
-  return { ref, shown: Boolean(reduced) || (inView && scrolled) };
+  const shown = Boolean(reduced) || (inView && scrolled);
+
+  return {
+    ref,
+    shown,
+    motionProps: {
+      initial: reduced ? false : 'hidden',
+      animate: shown ? 'shown' : 'hidden'
+    } as const
+  };
 };
