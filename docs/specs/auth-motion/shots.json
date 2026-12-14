@@ -1,0 +1,16 @@
+{
+  "out": "docs/specs/auth-motion/screenshots",
+  "mode": "mock",
+  "shots": [
+    {"name":"sign-in-desktop","path":"/sign-in","mock":"signedout","viewport":"desktop","theme":"dark","reducedMotion":false,"steps":[{"wait":1500}]},
+    {"name":"sign-in-desktop-light","path":"/sign-in","mock":"signedout","viewport":"desktop","theme":"light","reducedMotion":false,"steps":[{"wait":1500}]},
+    {"name":"sign-in-mobile","path":"/sign-in","mock":"signedout","viewport":"mobile","theme":"dark","reducedMotion":false,"steps":[{"wait":1500}]},
+    {"name":"register-desktop","path":"/register","mock":"signedout","viewport":"desktop","theme":"dark","reducedMotion":false,"steps":[{"wait":1500}]},
+    {"name":"register-desktop-light","path":"/register","mock":"signedout","viewport":"desktop","theme":"light","reducedMotion":false,"steps":[{"wait":1500}]},
+    {"name":"register-mobile","path":"/register","mock":"signedout","viewport":"mobile","theme":"dark","reducedMotion":false,"steps":[{"wait":1500}]},
+    {"name":"forgot-password-desktop","path":"/forgot-password","mock":"signedout","viewport":"desktop","theme":"dark","reducedMotion":false,"steps":[{"wait":1500}]},
+    {"name":"forgot-password-mobile","path":"/forgot-password","mock":"signedout","viewport":"mobile","theme":"dark","reducedMotion":false,"steps":[{"wait":1500}]},
+    {"name":"sign-in-desktop-reduced","path":"/sign-in","mock":"signedout","viewport":"desktop","theme":"dark"},
+    {"name":"landing-tall-desktop","path":"/","mock":"signedout","viewport":{"width":1440,"height":1600},"theme":"dark","reducedMotion":false,"steps":[{"wait":4000}]}
+  ]
+}

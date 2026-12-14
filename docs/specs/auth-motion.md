@@ -1,6 +1,6 @@
 # Landing first-screen reveal, and motion on sign in and register
 
-Status: Approved
+Status: Built
 Branch: `feature/auth-motion` (app)
 
 ## Why
