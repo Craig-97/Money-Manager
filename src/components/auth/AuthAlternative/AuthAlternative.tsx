@@ -59,7 +59,7 @@ export const AuthAlternative = ({
       <PageLink
         page={page}
         to={to}
-        className={buttonVariants({ className: cn(sheenClasses, 'font-bold') })}>
+        className={buttonVariants({ className: cn(sheenClasses, 'shrink-0 font-bold') })}>
         {label}
       </PageLink>
     </div>
