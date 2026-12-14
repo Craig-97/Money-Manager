@@ -45,7 +45,7 @@ interface Options {
   holidays: BankHolidays;
   today: Date;
   payments: Payment[];
-  markPaid: (payments: Payment[]) => Promise<void>;
+  markPaid: (payments: Payment[]) => Promise<boolean>;
 }
 
 // What a left-over payment starts as: most are direct debits that went out on their own
@@ -80,6 +80,7 @@ export const usePaydayPrompt = ({
   const [savingsOpen, setSavingsOpen] = useState(false);
   const [savingsTyped, setSavingsTyped] = useState<Record<string, string>>({});
   const [overduePaid, setOverduePaid] = useState(false);
+  const [payingOverdue, setPayingOverdue] = useState(false);
   const [result, setResult] = useState({ balance: 0, text: '' });
 
   const accounts = toAccounts(budget.accounts, today);
@@ -288,9 +289,13 @@ export const usePaydayPrompt = ({
     },
     overdue,
     overduePaid,
+    payingOverdue,
+    // Shown as paid only once it's saved: if it fails, the error toast says so and it can be tried again
     payOverdue: async () => {
-      await markPaid(overdue);
-      setOverduePaid(true);
+      setPayingOverdue(true);
+      const paid = await markPaid(overdue);
+      setPayingOverdue(false);
+      if (paid) setOverduePaid(true);
     },
     starting,
     start: () => void start(),

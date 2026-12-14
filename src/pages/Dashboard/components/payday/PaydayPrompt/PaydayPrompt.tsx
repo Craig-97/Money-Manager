@@ -226,10 +226,11 @@ export const PaydayPrompt = ({
                           {isDesktop ? 'Marked as paid' : 'Paid'}
                         </span>
                       ) : (
-                        <button
-                          type="button"
+                        <Button
                           onClick={() => void prompt.payOverdue()}
-                          className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-accent-soft px-3.5 text-[13px] font-bold whitespace-nowrap text-accent-text">
+                          loading={prompt.payingOverdue}
+                          loadingText="Marking as paid…"
+                          className="gap-1.5 border-transparent bg-accent-soft px-3.5 text-[13px] font-bold text-accent-text hover:border-transparent hover:bg-accent-soft">
                           <Check
                             size={15}
                             strokeWidth={2.5}
@@ -237,7 +238,7 @@ export const PaydayPrompt = ({
                             aria-hidden="true"
                           />
                           Mark as paid
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </div>

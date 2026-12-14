@@ -38,7 +38,11 @@ export const ReminderCard = ({
   const actions = (
     <div className="mt-2.5 -ml-1 flex flex-wrap items-center gap-1.5">
       {open ? (
-        <Button onClick={open.run} className={cn(smallButton, 'font-bold')}>
+        <Button
+          onClick={open.run}
+          loading={open.loading}
+          loadingText={open.loadingText}
+          className={cn(smallButton, 'font-bold')}>
           {open.label}
         </Button>
       ) : null}

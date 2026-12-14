@@ -19,7 +19,7 @@ export const MobileBulkBar = ({
           disabled={none}
           onClick={onPay}
           className="inline-flex h-11 cursor-pointer items-center rounded-full bg-nav-active-bg px-4 text-[13px] font-bold text-nav-active-text disabled:cursor-default disabled:opacity-45">
-          Mark paid
+          Mark as paid
         </button>
         <button
           type="button"

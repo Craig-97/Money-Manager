@@ -748,6 +748,44 @@ describe('payday prompt', () => {
     expect(within(dialog).getByLabelText(/Confirm your current account/)).toHaveValue('3,500.00');
   });
 
+  it('shows an overdue one-off as paid only once it’s saved, so a failed one can be tried again', async () => {
+    const { user, api } = renderDashboard({
+      ...paydayBudget(),
+      oneOffPayments: [
+        {
+          id: 'vet',
+          name: 'Vet',
+          amount: 80,
+          dueDate: apiDateFromToday(-40),
+          type: 'EXPENSE',
+          category: 'GENERAL'
+        }
+      ]
+    });
+    const dialog = await screen.findByRole('dialog', { name: 'It’s payday' });
+    expect(within(dialog).getByText('1 one-off payment is overdue')).toBeInTheDocument();
+    api.failNext('MarkPaymentsPaid', { code: 'INTERNAL_SERVER_ERROR' });
+
+    const pay = within(dialog).getByRole('button', { name: 'Mark as paid' });
+    await user.click(pay);
+
+    // It failed: the error toast says so, and it can be tried again
+    await waitFor(() => expect(api.callsTo('MarkPaymentsPaid')).toHaveLength(1));
+    await waitFor(() => expect(pay).toBeEnabled());
+    expect(pay).toHaveAccessibleName('Mark as paid');
+    expect(
+      within(dialog).queryByText(/^(Marked as paid|Paid)$/, { selector: 'span' })
+    ).not.toBeInTheDocument();
+
+    await user.click(pay);
+
+    // Paid, it's no longer overdue
+    await waitFor(() =>
+      expect(within(dialog).queryByText('1 one-off payment is overdue')).not.toBeInTheDocument()
+    );
+    expect(api.callsTo('MarkPaymentsPaid')).toHaveLength(2);
+  });
+
   it("doesn't show once this cycle has started", async () => {
     renderDashboard();
 
