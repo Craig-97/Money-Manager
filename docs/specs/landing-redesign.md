@@ -1,6 +1,6 @@
 # Landing page redesign
 
-Status: Approved
+Status: Built
 Branch: `feature/landing-redesign` (app) · no API branch
 
 ## Why
