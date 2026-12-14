@@ -2,8 +2,9 @@ import { useSyncExternalStore } from 'react';
 
 // Whether sections below the hero may reveal yet. Shared by every section and kept for the visit.
 
-// The hero's entrance has settled by now, so whatever is already on screen can follow it
-const HERO_SETTLE_MS = 1400;
+// The hero's text and cards have mostly arrived by now, so whatever is already on screen can
+// follow them in. It doesn't wait for the underline under "payday." to finish drawing.
+const HERO_SETTLE_MS = 800;
 const SCROLL_EVENTS = ['wheel', 'touchmove', 'scroll'] as const;
 // Keys that move down the page. Tab counts too, so keyboard users never focus a hidden button.
 const SCROLL_KEYS = new Set(['ArrowDown', 'PageDown', 'End', ' ', 'Tab']);

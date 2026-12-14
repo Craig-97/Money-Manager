@@ -21,7 +21,7 @@ describe('useCanReveal', () => {
     expect(result.current).toBe(false);
 
     act(() => {
-      vi.advanceTimersByTime(1399);
+      vi.advanceTimersByTime(799);
     });
     expect(result.current).toBe(false);
 

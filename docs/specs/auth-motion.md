@@ -30,10 +30,10 @@ Out (not this time):
 Matches the canvas boards "Landing page · first screen reveals on load", "Sign in" and "Register"
 (desktop and phone).
 
-**Landing.** About 1.4s after the page shows (once the hero's entrance has settled), any section
+**Landing.** About 0.8s after the page shows (once the hero text and cards are in, without waiting for the underline), any section
 part already in view reveals as it does today on scroll: the How it works heading, then each step
 that is on screen, one after another, then any feature cards on screen. Anything below the fold
-still waits until it scrolls into view. Scrolling before 1.4s reveals at once, as now.
+still waits until it scrolls into view. Scrolling before then reveals at once, as now.
 
 **Auth backdrop.** Behind the page, the landing's soft light from the top centre and its film
 grain. No accent haze. Built from the theme's text colour, so it suits dark and light.
@@ -71,7 +71,7 @@ None.
 ## Acceptance criteria
 
 - **AC1** Landing at 1440×1600: without scrolling, the How it works heading and the steps on
-  screen reveal in order after about 1.4s; steps below the fold don't until scrolled to.
+  screen reveal in order after about 0.8s; steps below the fold don't until scrolled to.
 - **AC2** Landing at 1440×900: nothing below the hero reveals before a scroll (the heading is
   below the fold), and scrolling reveals as before.
 - **AC3** Sign in, register and forgot password show the landing's top glow and grain, with no
