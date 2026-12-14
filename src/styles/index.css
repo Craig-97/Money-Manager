@@ -34,6 +34,13 @@
   --animate-landing-sweep: landing-sweep 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
   --animate-landing-flip: landing-flip 4.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 
+  /* The sign in, register and password reset screens: the brand panel's content rising in, the
+     journey's line drawing down, and the panel's two circles drifting out of step */
+  --animate-auth-rise: auth-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-auth-line: auth-line 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-auth-drift: auth-drift 14s ease-in-out infinite;
+  --animate-auth-drift-alt: auth-drift-alt 11s ease-in-out infinite;
+
   @keyframes fade-in {
     from {
       opacity: 0;
@@ -129,6 +136,27 @@
     50%,
     88% {
       transform: translateY(-50%);
+    }
+  }
+  @keyframes auth-rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+  @keyframes auth-line {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes auth-drift {
+    50% {
+      transform: translate(-26px, 22px) scale(1.05);
+    }
+  }
+  @keyframes auth-drift-alt {
+    50% {
+      transform: translate(18px, -14px) scale(0.94);
     }
   }
 }

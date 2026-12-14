@@ -11,8 +11,9 @@ import {
 } from '~/components/auth';
 import { describedBy, FieldError, PasswordInput, TextInput } from '~/components/form';
 import { ArrowRightIcon } from '~/components/icons';
-import { Button, PageLink } from '~/components/ui';
+import { Button, PageLink, sheenClasses } from '~/components/ui';
 import { ROUTES } from '~/constants';
+import { cn } from '~/lib/cn';
 import { AccountCreated, RegisterPanel, RegisterProgress } from './components';
 import { useRegisterForm } from './hooks';
 
@@ -124,7 +125,7 @@ export const Register = () => {
                 size="xl"
                 loading={isSubmitting}
                 loadingText="Creating your account…"
-                className="w-full">
+                className={cn(sheenClasses, 'w-full')}>
                 Create account
                 <ArrowRightIcon size={18} className="hidden md:block" />
               </Button>
