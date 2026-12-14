@@ -68,8 +68,9 @@ are hidden below `md`.
 
 **Reveal rule (below the hero).** Nothing below the hero animates in until the visitor has
 scrolled once (wheel, touch, scroll, or a scroll key). After that, each block reveals when it is in
-view: 140px of it showing, or half of it if it is shorter. Motion `useInView` with `once`, plus a
-shared "has scrolled" flag.
+view: once it has come above the bottom 12% of the screen, so it never finishes before the visitor
+gets to it. Motion `useInView` with `once` (as the Defiance site's `Reveal` does), plus a shared
+"has scrolled" flag. Reduced motion shows everything at once.
 
 **How it works** (`HowItWorks`). The carousel, its buttons and `useCarousel` are removed.
 
