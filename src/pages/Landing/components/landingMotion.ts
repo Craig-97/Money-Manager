@@ -59,10 +59,23 @@ export const BLUR_IN = {
   })
 } satisfies Variants;
 
-// Lines drawing along their length
+/*
+ * Lines drawing along their length: spread DRAW_LINE on the path. The dash is the whole line with a
+ * longer gap after it, so the pattern never starts again at the far end, where a round cap would
+ * show as a dot. Hidden until it starts, as a line of no length still shows its caps.
+ */
+export const DRAW_LINE = { pathLength: 1, strokeDasharray: '1 2' } as const;
+
 export const DRAW = {
-  hidden: { pathLength: 0 },
-  shown: (delay = 0) => ({ pathLength: 1, transition: { duration: 1.6, ease: EASE_OUT, delay } })
+  hidden: { strokeDashoffset: 1, opacity: 0 },
+  shown: (delay = 0) => ({
+    strokeDashoffset: 0,
+    opacity: 1,
+    transition: {
+      strokeDashoffset: { duration: 1.6, ease: EASE_OUT, delay },
+      opacity: { duration: 0.01, delay }
+    }
+  })
 } satisfies Variants;
 
 export const FADE_IN = {

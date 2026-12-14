@@ -5,7 +5,7 @@ import { buttonVariants, PageLink } from '~/components/ui';
 import { ROUTES } from '~/constants';
 import { cn } from '~/lib/cn';
 import { eyebrowClasses, sheenClasses, wrapClasses } from '../../landingClasses';
-import { EASE_OUT } from '../../landingMotion';
+import { DRAW_LINE, EASE_OUT } from '../../landingMotion';
 import { HeroDemo } from '../HeroDemo';
 
 const POINTS = ['Sign up with just your email', 'Set up in a few minutes', 'Phone and desktop'];
@@ -72,9 +72,13 @@ export const LandingHero = () => {
                 stroke="currentColor"
                 strokeWidth={6}
                 strokeLinecap="round"
-                initial={reduced ? false : { pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 1, ease: [0.65, 0, 0.35, 1], delay: PEN_START }}
+                {...DRAW_LINE}
+                initial={reduced ? false : { strokeDashoffset: 1, opacity: 0 }}
+                animate={{ strokeDashoffset: 0, opacity: 1 }}
+                transition={{
+                  strokeDashoffset: { duration: 1, ease: [0.65, 0, 0.35, 1], delay: PEN_START },
+                  opacity: { duration: 0.01, delay: PEN_START }
+                }}
               />
             </svg>
           </span>

@@ -7,7 +7,7 @@ import {
   featureIconClasses,
   featureTitleClasses
 } from '../../landingClasses';
-import { DRAW, FADE_IN, POP_IN } from '../../landingMotion';
+import { DRAW, DRAW_LINE, FADE_IN, POP_IN } from '../../landingMotion';
 import { FeatureCard } from '../FeatureCard';
 
 const MONTHS = ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr'];
@@ -55,6 +55,7 @@ export const ForecastCard = ({ delay }: { delay: number }) => (
           <motion.path
             variants={DRAW}
             custom={0.3}
+            {...DRAW_LINE}
             d={LINE}
             fill="none"
             stroke="currentColor"
