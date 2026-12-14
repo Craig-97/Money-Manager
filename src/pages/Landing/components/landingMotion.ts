@@ -82,3 +82,22 @@ export const FADE_IN = {
   hidden: { opacity: 0 },
   shown: (delay = 0) => ({ opacity: 1, transition: { duration: 0.8, ease: EASE_OUT, delay } })
 } satisfies Variants;
+
+/*
+ * Props for a hero piece rising in on load, `delay` seconds after the page shows. The hero is on
+ * screen at once, so it doesn't wait for a scroll. Reduced motion shows it in place.
+ */
+export const riseOnLoad = ({
+  delay,
+  reduced,
+  duration = 0.9
+}: {
+  delay: number;
+  reduced: boolean | null;
+  duration?: number;
+}) =>
+  ({
+    initial: reduced ? false : { opacity: 0, y: 26 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration, ease: EASE_OUT, delay }
+  }) as const;

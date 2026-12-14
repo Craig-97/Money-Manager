@@ -2,7 +2,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { Checkbox, CheckboxHitArea } from '~/components/form';
 import { cn } from '~/lib/cn';
 import { SegmentKind, useDueDemo } from '../../../hooks';
-import { POP_SPRING } from '../../landingMotion';
+import { POP_SPRING, riseOnLoad } from '../../landingMotion';
 import { Odometer } from '../Odometer';
 
 const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
@@ -22,6 +22,10 @@ const SEGMENT_CLASSES: Record<SegmentKind, string> = {
 };
 
 const chipClasses = 'rounded-2xl bg-hero-chip px-3 py-2.5';
+
+// The three cards rise in one after another, as the headline arrives
+const CARD_DELAYS = [0.35, 0.5, 0.65];
+const CARD_RISE = 1;
 
 // The cycle bar fills in from the left once the hero has settled
 const SEGMENTS_START = 0.9;
@@ -49,7 +53,9 @@ export const HeroDemo = () => {
 
   return (
     <div className="grid grid-cols-1 gap-3 md:gap-3.5">
-      <div className="relative overflow-hidden rounded-[26px] bg-hero-bg p-[22px] text-hero-text md:rounded-[28px] md:px-7 md:py-[26px]">
+      <motion.div
+        {...riseOnLoad({ delay: CARD_DELAYS[0], reduced, duration: CARD_RISE })}
+        className="relative overflow-hidden rounded-[26px] bg-hero-bg p-[22px] text-hero-text md:rounded-[28px] md:px-7 md:py-[26px]">
         <div
           aria-hidden="true"
           className="absolute -top-20 -right-[70px] size-[210px] animate-landing-drift rounded-full bg-hero-chip md:-top-[90px] md:-right-20 md:size-[260px]"
@@ -91,9 +97,10 @@ export const HeroDemo = () => {
             <p className="mt-[3px] num text-sm font-extrabold">{free}</p>
           </div>
         </div>
-      </div>
+      </motion.div>
 
-      <div
+      <motion.div
+        {...riseOnLoad({ delay: CARD_DELAYS[1], reduced, duration: CARD_RISE })}
         aria-hidden="true"
         className="rounded-3xl border border-border bg-surface px-[18px] py-4 md:rounded-[28px] md:px-[22px] md:py-5">
         <div className="flex items-baseline justify-between gap-2 md:gap-3">
@@ -121,9 +128,11 @@ export const HeroDemo = () => {
             />
           ))}
         </div>
-      </div>
+      </motion.div>
 
-      <div className="overflow-hidden rounded-3xl border border-border bg-surface md:rounded-[28px]">
+      <motion.div
+        {...riseOnLoad({ delay: CARD_DELAYS[2], reduced, duration: CARD_RISE })}
+        className="overflow-hidden rounded-3xl border border-border bg-surface md:rounded-[28px]">
         <div className="flex items-center justify-between gap-2 px-4 pt-4 pb-3 md:px-5 md:pt-[18px] md:pb-3.5">
           <div>
             <p className="text-[15px] font-extrabold">Due before payday</p>
@@ -179,7 +188,7 @@ export const HeroDemo = () => {
             );
           })}
         </ul>
-      </div>
+      </motion.div>
     </div>
   );
 };

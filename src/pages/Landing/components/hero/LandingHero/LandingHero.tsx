@@ -5,7 +5,7 @@ import { buttonVariants, PageLink } from '~/components/ui';
 import { ROUTES } from '~/constants';
 import { cn } from '~/lib/cn';
 import { eyebrowClasses, sheenClasses, wrapClasses } from '../../landingClasses';
-import { DRAW_LINE, EASE_OUT } from '../../landingMotion';
+import { DRAW_LINE, EASE_OUT, riseOnLoad } from '../../landingMotion';
 import { HeroDemo } from '../HeroDemo';
 
 const POINTS = ['Sign up with just your email', 'Set up in a few minutes', 'Phone and desktop'];
@@ -31,12 +31,7 @@ export const LandingHero = () => {
     }) as const;
 
   // The rest of the hero text rises in after the headline
-  const rise = (delay: number) =>
-    ({
-      initial: reduced ? false : { opacity: 0, y: 26 },
-      animate: { opacity: 1, y: 0 },
-      transition: { duration: 0.9, ease: EASE_OUT, delay }
-    }) as const;
+  const rise = (delay: number) => riseOnLoad({ delay, reduced });
 
   return (
     <section
