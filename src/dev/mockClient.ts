@@ -32,6 +32,7 @@ import {
  *   interest - away for three months: three interest payments added at once, and the debts
  *   duetoday - Spotify gone by unpaid, Netflix due today with its reminder cleared the day before,
  *              and broadband due today as well
+ *   signedout - nobody signed in, so / shows the landing page
  */
 
 // The next Saturday after today
@@ -643,10 +644,12 @@ export const createMockClient = () => {
   const scenario = new URLSearchParams(window.location.search).get('mock');
   const api = createFakeApi({ budget: scenario === 'setup' ? null : demoBudget(scenario) });
 
-  useAuthStore.setState({
-    session: { token: 'test-token', userId: DEFAULT_USER.id, expiresAt: Date.now() + 86_400_000 },
-    endReason: null
-  });
+  if (scenario !== 'signedout') {
+    useAuthStore.setState({
+      session: { token: 'test-token', userId: DEFAULT_USER.id, expiresAt: Date.now() + 86_400_000 },
+      endReason: null
+    });
+  }
 
   return createApolloClient({ terminatingLink: api.link });
 };

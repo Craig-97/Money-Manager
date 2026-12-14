@@ -40,6 +40,8 @@ interface Shot {
   viewport?: 'desktop' | 'mobile' | { width: number; height: number };
   theme?: 'dark' | 'light';
   fullPage?: boolean;
+  // Shots use reduced motion so pages are in their finished state; false plays animations
+  reducedMotion?: boolean;
   steps?: Step[];
 }
 
@@ -86,7 +88,7 @@ const contextOptions = (shot: Shot): BrowserContextOptions => {
   const size = shot.viewport ?? 'desktop';
   return {
     ...(typeof size === 'string' ? VIEWPORTS[size] : { viewport: size }),
-    reducedMotion: 'reduce'
+    reducedMotion: shot.reducedMotion === false ? 'no-preference' : 'reduce'
   };
 };
 
@@ -118,8 +120,9 @@ const runStep = async (page: Page, step: Step) => {
 };
 
 /*
- * Pages scroll inside the app shell, not the document, so Playwright's fullPage sees one screen.
- * Grow the window by however much the deepest scroller hides instead.
+ * App pages scroll inside the app shell, not the document, so Playwright's fullPage sees one
+ * screen. Grow the window by however much the deepest scroller hides instead. Pages that scroll the
+ * document, like the landing page, are caught by fullPage itself.
  */
 const growToContent = async (page: Page) => {
   const hidden = await page.evaluate(() =>
@@ -168,7 +171,7 @@ const shoot = async (
     );
     if (shot.fullPage) await growToContent(page);
     result.file = path.join(outDir, `${shot.name}.png`);
-    await page.screenshot({ path: result.file });
+    await page.screenshot({ path: result.file, fullPage: Boolean(shot.fullPage) });
   } catch (error) {
     result.error = error instanceof Error ? error.message : String(error);
   } finally {

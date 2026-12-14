@@ -25,6 +25,14 @@
   --animate-sheet-in: sheet-in 0.24s cubic-bezier(0.32, 0.72, 0, 1);
   --animate-sheet-out: sheet-out 0.18s ease-in forwards;
   --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+  /* The landing page's slow loops: its backdrop haze and circles, the demo's today, the bell, the
+     payday ring and the price rise */
+  --animate-landing-haze: landing-haze 16s ease-in-out infinite;
+  --animate-landing-drift: landing-drift 9s ease-in-out infinite;
+  --animate-landing-pulse: landing-pulse 1.4s ease-in-out infinite;
+  --animate-landing-bell: landing-bell 3.2s ease-in-out infinite;
+  --animate-landing-sweep: landing-sweep 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  --animate-landing-flip: landing-flip 4.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 
   @keyframes fade-in {
     from {
@@ -65,6 +73,62 @@
     }
     to {
       transform: translateX(100%);
+    }
+  }
+  @keyframes landing-haze {
+    50% {
+      transform: translate(-60px, 40px) scale(1.1);
+    }
+  }
+  @keyframes landing-drift {
+    50% {
+      transform: translate(-16px, 12px) scale(1.06);
+    }
+  }
+  @keyframes landing-pulse {
+    50% {
+      opacity: 0.3;
+    }
+  }
+  @keyframes landing-bell {
+    0%,
+    68%,
+    100% {
+      transform: none;
+    }
+    74% {
+      transform: rotate(16deg);
+    }
+    80% {
+      transform: rotate(-13deg);
+    }
+    86% {
+      transform: rotate(8deg);
+    }
+    92% {
+      transform: rotate(-4deg);
+    }
+  }
+  /* Draws a pathLength="1" circle round, holds it, then starts again */
+  @keyframes landing-sweep {
+    from {
+      stroke-dashoffset: 1;
+    }
+    70%,
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  /* Shows the top half of a two-line strip, then the bottom half, then the top again */
+  @keyframes landing-flip {
+    0%,
+    38%,
+    100% {
+      transform: none;
+    }
+    50%,
+    88% {
+      transform: translateY(-50%);
     }
   }
 }
