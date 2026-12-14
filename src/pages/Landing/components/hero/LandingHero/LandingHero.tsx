@@ -1,10 +1,10 @@
 import { Fragment } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRightIcon, CalendarIcon, CheckIcon } from '~/components/icons';
-import { buttonVariants, PageLink } from '~/components/ui';
+import { buttonVariants, PageLink, sheenClasses } from '~/components/ui';
 import { ROUTES } from '~/constants';
 import { cn } from '~/lib/cn';
-import { eyebrowClasses, sheenClasses, wrapClasses } from '../../landingClasses';
+import { eyebrowClasses, wrapClasses } from '../../landingClasses';
 import { DRAW_LINE, EASE_OUT, riseOnLoad } from '../../landingMotion';
 import { HeroDemo } from '../HeroDemo';
 

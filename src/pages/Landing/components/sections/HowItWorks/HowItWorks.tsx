@@ -1,10 +1,10 @@
 import { ComponentType } from 'react';
 import { motion } from 'motion/react';
-import { buttonVariants, PageLink } from '~/components/ui';
+import { buttonVariants, PageLink, sheenClasses } from '~/components/ui';
 import { ROUTES } from '~/constants';
 import { cn } from '~/lib/cn';
 import { useReveal, useStepSequence } from '../../../hooks';
-import { sheenClasses, wrapClasses } from '../../landingClasses';
+import { wrapClasses } from '../../landingClasses';
 import { RISE_IN } from '../../landingMotion';
 import {
   AccountsPreview,

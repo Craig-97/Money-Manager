@@ -19,6 +19,7 @@ export * from './Modal';
 export * from './ModalActions';
 export * from './MoreOptions';
 export * from './PageLink';
+export * from './PageBackdrop';
 export * from './Pager';
 export * from './popoverClasses';
 export * from './SegmentedControl';

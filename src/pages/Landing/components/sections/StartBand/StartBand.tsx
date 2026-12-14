@@ -1,9 +1,9 @@
 import { motion } from 'motion/react';
-import { buttonVariants, PageLink } from '~/components/ui';
+import { buttonVariants, PageLink, sheenClasses } from '~/components/ui';
 import { ROUTES } from '~/constants';
 import { cn } from '~/lib/cn';
 import { useReveal } from '../../../hooks';
-import { h2Classes, sheenClasses, wrapClasses } from '../../landingClasses';
+import { h2Classes, wrapClasses } from '../../landingClasses';
 import { RISE_IN } from '../../landingMotion';
 
 const ctaClasses = cn(sheenClasses, 'w-full font-bold md:w-auto md:px-[26px]');

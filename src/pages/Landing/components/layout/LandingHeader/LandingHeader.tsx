@@ -1,8 +1,8 @@
 import { motion, useReducedMotion } from 'motion/react';
-import { BrandMark, buttonVariants, PageLink } from '~/components/ui';
+import { BrandMark, buttonVariants, PageLink, sheenClasses } from '~/components/ui';
 import { ROUTES } from '~/constants';
 import { cn } from '~/lib/cn';
-import { sheenClasses, wrapClasses } from '../../landingClasses';
+import { wrapClasses } from '../../landingClasses';
 import { EASE_OUT } from '../../landingMotion';
 
 const navLinkClasses =
