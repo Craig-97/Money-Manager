@@ -2,7 +2,7 @@ import { motion } from 'motion/react';
 import { BrandMark, buttonVariants, PageLink } from '~/components/ui';
 import { ROUTES } from '~/constants';
 import { cn } from '~/lib/cn';
-import { wrapClasses } from '../../landingClasses';
+import { sheenClasses, wrapClasses } from '../../landingClasses';
 import { EASE_OUT } from '../../landingMotion';
 
 const navLinkClasses =
@@ -43,7 +43,7 @@ export const LandingHeader = () => (
           to={ROUTES.register}
           className={buttonVariants({
             variant: 'accent',
-            className: 'ml-1.5 hidden font-bold md:inline-flex'
+            className: cn(sheenClasses, 'ml-1.5 hidden font-bold md:inline-flex')
           })}>
           Create account
         </PageLink>

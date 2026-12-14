@@ -155,7 +155,7 @@ None. The new `signedout` mock scenario in `src/dev/mockClient.ts` leaves the se
   have no panel colour of their own, only a hairline border. Nothing scrolls sideways at 375px.
 - **AC2** On load, the headline words blur-fade in, "payday." is the text colour, and the accent
   underline draws under it.
-- **AC3** Free to spend rolls to £9,175.00. Ticking Mortgage rolls it to £9,925.00. Screen readers
+- **AC3** Free to spend rolls to £9,185.00. Ticking Mortgage rolls it to £9,935.00. Screen readers
   hear the value as text, not the digit strips.
 - **AC4** With no interaction, Birthday ticks itself at about 3s and unticks about 3s later. If the
   visitor ticks or unticks anything first, the auto tick never runs (or stops) and their choice

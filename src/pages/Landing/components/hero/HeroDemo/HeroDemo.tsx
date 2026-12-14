@@ -1,6 +1,9 @@
+import { motion, useReducedMotion } from 'motion/react';
 import { Checkbox, CheckboxHitArea } from '~/components/form';
 import { cn } from '~/lib/cn';
 import { SegmentKind, useDueDemo } from '../../../hooks';
+import { POP_SPRING } from '../../landingMotion';
+import { Odometer } from '../Odometer';
 
 const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
 const wholePounds = new Intl.NumberFormat('en-GB', {
@@ -11,7 +14,7 @@ const wholePounds = new Intl.NumberFormat('en-GB', {
 
 const SEGMENT_CLASSES: Record<SegmentKind, string> = {
   past: 'bg-accent opacity-45',
-  today: 'bg-text',
+  today: 'animate-landing-pulse bg-text',
   income: 'bg-income',
   expense: 'bg-expense',
   payday: 'bg-accent',
@@ -20,8 +23,16 @@ const SEGMENT_CLASSES: Record<SegmentKind, string> = {
 
 const chipClasses = 'rounded-2xl bg-hero-chip px-3 py-2.5';
 
-/* The cards beside the hero text: free to spend, days to payday and a list you can tick off */
+// The cycle bar fills in from the left once the hero has settled
+const SEGMENTS_START = 0.9;
+const SEGMENT_STAGGER = 0.025;
+
+/*
+ * The cards beside the hero text: free to spend (rolling to its amount), days to payday and a list
+ * you can tick off. The list ticks one off by itself once to show what happens.
+ */
 export const HeroDemo = () => {
+  const reduced = useReducedMotion();
   const {
     payments,
     toggle,
@@ -35,14 +46,13 @@ export const HeroDemo = () => {
   } = useDueDemo();
 
   const free = gbp.format(freeToSpend);
-  const pence = free.lastIndexOf('.');
 
   return (
     <div className="grid grid-cols-1 gap-3 md:gap-3.5">
       <div className="relative overflow-hidden rounded-[26px] bg-hero-bg p-[22px] text-hero-text md:rounded-[28px] md:px-7 md:py-[26px]">
         <div
           aria-hidden="true"
-          className="absolute -top-20 -right-[70px] size-[210px] rounded-full bg-hero-chip md:-top-[90px] md:-right-20 md:size-[260px]"
+          className="absolute -top-20 -right-[70px] size-[210px] animate-landing-drift rounded-full bg-hero-chip md:-top-[90px] md:-right-20 md:size-[260px]"
         />
         <div className="relative flex items-center justify-between gap-2 md:gap-3">
           <span className="text-[13px] font-bold text-hero-muted md:text-sm">Free to spend</span>
@@ -51,10 +61,10 @@ export const HeroDemo = () => {
           </span>
         </div>
         <p className="relative mt-2 num text-[50px] leading-none font-extrabold tracking-[-0.05em] md:mt-2.5 md:text-[64px]">
-          {free.slice(0, pence)}
-          <span className="text-[0.42em] tracking-[-0.02em] text-hero-muted">
-            {free.slice(pence)}
-          </span>
+          <Odometer
+            value={free}
+            penceClassName="text-[0.42em] tracking-[-0.02em] text-hero-muted"
+          />
         </p>
         <p className="relative mt-2 text-[13px] font-semibold text-hero-muted md:mt-2.5 md:text-sm">
           About{' '}
@@ -99,9 +109,15 @@ export const HeroDemo = () => {
         </div>
         <div className="mt-3.5 flex gap-0.5 md:mt-4 md:gap-[3px]">
           {segments.map((kind, day) => (
-            <span
+            <motion.span
               key={day}
-              className={cn('h-2.5 min-w-0 flex-1 rounded-full', SEGMENT_CLASSES[kind])}
+              initial={reduced ? false : { scaleX: 0.4, scaleY: 0 }}
+              animate={{ scaleX: 1, scaleY: 1 }}
+              transition={{ ...POP_SPRING, delay: SEGMENTS_START + day * SEGMENT_STAGGER }}
+              className={cn(
+                'h-2.5 min-w-0 flex-1 rounded-full transition-colors duration-500',
+                SEGMENT_CLASSES[kind]
+              )}
             />
           ))}
         </div>

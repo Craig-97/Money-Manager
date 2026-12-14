@@ -20,3 +20,7 @@ export const featureTitleClasses =
 
 export const featureBodyClasses =
   'mt-1.5 max-w-[440px] text-sm leading-[1.55] font-medium text-muted md:mt-2 md:text-[15px]';
+
+// The landing's buttons lift and brighten on hover while a soft sheen sweeps across them
+export const sheenClasses =
+  'group relative isolate overflow-hidden transition-[background-color,border-color,color,filter,translate,scale] duration-300 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.97] after:pointer-events-none after:absolute after:inset-0 after:-z-10 after:-translate-x-[120%] after:bg-[linear-gradient(105deg,transparent_35%,rgb(255_255_255/0.22)_50%,transparent_65%)] hover:after:translate-x-[120%] hover:after:transition-[translate] hover:after:duration-[1.4s] hover:after:ease-[cubic-bezier(0.45,0,0.25,1)]';
