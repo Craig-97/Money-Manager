@@ -58,3 +58,14 @@ export const BLUR_IN = {
     transition: { duration: 0.8, ease: EASE_OUT, delay }
   })
 } satisfies Variants;
+
+// Lines drawing along their length
+export const DRAW = {
+  hidden: { pathLength: 0 },
+  shown: (delay = 0) => ({ pathLength: 1, transition: { duration: 1.6, ease: EASE_OUT, delay } })
+} satisfies Variants;
+
+export const FADE_IN = {
+  hidden: { opacity: 0 },
+  shown: (delay = 0) => ({ opacity: 1, transition: { duration: 0.8, ease: EASE_OUT, delay } })
+} satisfies Variants;
