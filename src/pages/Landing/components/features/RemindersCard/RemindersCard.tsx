@@ -40,7 +40,8 @@ export const RemindersCard = ({ delay }: { delay: number }) => {
     intervalMs: CYCLE_MS,
     active: shown && !reduced
   });
-  const visible = [REMINDERS[first], REMINDERS[(first + 1) % REMINDERS.length]];
+  // All three, newest first, the order turning as each new one arrives
+  const visible = REMINDERS.map((_, offset) => REMINDERS[(first + offset) % REMINDERS.length]);
 
   return (
     <FeatureCard delay={delay} className={cn(cardClasses, 'col-span-2 p-[22px] md:p-8')}>

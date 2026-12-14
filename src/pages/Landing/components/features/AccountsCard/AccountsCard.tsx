@@ -42,7 +42,7 @@ export const AccountsCard = ({ delay }: { delay: number }) => (
           />
         ))}
       </div>
-      <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-bold text-muted">
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-bold text-muted">
         <span>Current</span>
         <span className="inline-flex items-center gap-1.5">
           Savings
