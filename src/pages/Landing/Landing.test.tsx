@@ -48,6 +48,7 @@ describe('landing', () => {
         .map(heading => heading.textContent)
     ).toEqual(['Pay', 'Your accounts', 'Regular payments', 'Coming up', 'Review']);
   });
+
   it('has no carousel controls in How it works', async () => {
     renderApp({ route: '/', session: null });
 
