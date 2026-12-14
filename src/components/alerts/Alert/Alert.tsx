@@ -18,7 +18,15 @@ interface AlertProps {
   // Puts it away for a while
   onLater: () => void;
   // What to do about it, solid, after Later
-  action: { label: string; icon: LucideIcon; onClick: () => void; opensDialog?: boolean };
+  action: {
+    label: string;
+    icon: LucideIcon;
+    onClick: () => void;
+    opensDialog?: boolean;
+    // While what it does is being saved: a spinner and this in place of the label, e.g. "Saving…"
+    loading?: boolean;
+    loadingText?: string;
+  };
   // Clears it, as in Reminders. Left out for one that stays until it's dealt with.
   onClear?: () => void;
   // Names it for the clear button: "Clear: Energy is due today"
@@ -73,6 +81,8 @@ export const Alert = ({
         <Button
           variant="solid"
           onClick={action.onClick}
+          loading={action.loading}
+          loadingText={action.loadingText}
           aria-haspopup={action.opensDialog ? 'dialog' : undefined}>
           <ActionIcon size={16} aria-hidden="true" />
           {action.label}

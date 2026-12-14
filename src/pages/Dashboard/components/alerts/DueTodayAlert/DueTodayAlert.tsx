@@ -18,11 +18,13 @@ interface DueTodayAlertProps {
   payment: Payment;
   onLater: () => void;
   onPay: () => void;
+  // While it's being marked paid
+  paying?: boolean;
   onClear: () => void;
 }
 
 /* Something due today, with a shortcut to mark it paid */
-export const DueTodayAlert = ({ payment, onLater, onPay, onClear }: DueTodayAlertProps) => (
+export const DueTodayAlert = ({ payment, onLater, onPay, paying, onClear }: DueTodayAlertProps) => (
   <Alert
     icon={Bell}
     tone="expense"
@@ -33,7 +35,13 @@ export const DueTodayAlert = ({ payment, onLater, onPay, onClear }: DueTodayAler
     }
     subline={subline(payment)}
     onLater={onLater}
-    action={{ label: 'Mark as paid', icon: Check, onClick: onPay }}
+    action={{
+      label: 'Mark as paid',
+      icon: Check,
+      onClick: onPay,
+      loading: paying,
+      loadingText: 'Marking as paid…'
+    }}
     onClear={onClear}
     clearLabel={`${payment.name} is due today`}
   />
