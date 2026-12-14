@@ -1,7 +1,8 @@
 import { ComponentType } from 'react';
 import { PageName } from '~/app/routes/pageModules';
+import { cn } from '~/lib/cn';
 import { IconProps } from '../../icons';
-import { buttonVariants, PageLink } from '../../ui';
+import { buttonVariants, PageLink, sheenClasses } from '../../ui';
 
 interface AuthAlternativeProps {
   icon: ComponentType<IconProps>;
@@ -37,7 +38,10 @@ export const AuthAlternative = ({
         {title}
         <span aria-hidden="true" className="h-px grow bg-border" />
       </div>
-      <PageLink page={page} to={to} className={buttonVariants({ size: 'xl' })}>
+      <PageLink
+        page={page}
+        to={to}
+        className={buttonVariants({ size: 'xl', className: sheenClasses })}>
         {mobileLabel}
       </PageLink>
     </div>
@@ -52,7 +56,10 @@ export const AuthAlternative = ({
         <p className="text-sm font-bold">{title}</p>
         <p className="mt-0.5 text-[13px] font-medium text-muted">{description}</p>
       </div>
-      <PageLink page={page} to={to} className={buttonVariants({ className: 'font-bold' })}>
+      <PageLink
+        page={page}
+        to={to}
+        className={buttonVariants({ className: cn(sheenClasses, 'shrink-0 font-bold') })}>
         {label}
       </PageLink>
     </div>
