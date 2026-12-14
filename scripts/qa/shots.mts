@@ -40,6 +40,8 @@ interface Shot {
   viewport?: 'desktop' | 'mobile' | { width: number; height: number };
   theme?: 'dark' | 'light';
   fullPage?: boolean;
+  // Shots use reduced motion so pages are in their finished state; false plays animations
+  reducedMotion?: boolean;
   steps?: Step[];
 }
 
@@ -86,7 +88,7 @@ const contextOptions = (shot: Shot): BrowserContextOptions => {
   const size = shot.viewport ?? 'desktop';
   return {
     ...(typeof size === 'string' ? VIEWPORTS[size] : { viewport: size }),
-    reducedMotion: 'reduce'
+    reducedMotion: shot.reducedMotion === false ? 'no-preference' : 'reduce'
   };
 };
 

@@ -15,7 +15,7 @@ const linkClasses =
   'inline-flex min-h-9 items-center text-sm font-semibold text-muted no-underline transition-colors hover:text-text md:text-[15px]';
 
 export const LandingFooter = () => (
-  <footer className="border-t border-border bg-surface">
+  <footer className="border-t border-border/60">
     <div className={cn(wrapClasses, 'pt-10 pb-8 md:pt-14 md:pb-10')}>
       <div className="flex flex-col gap-9 md:flex-row md:justify-between md:gap-16">
         <div className="max-w-[360px]">

@@ -30,6 +30,20 @@ if (!globalThis.ResizeObserver) {
   };
 }
 
+// The landing page reveals sections as they scroll into view; in tests nothing ever does
+if (!globalThis.IntersectionObserver) {
+  globalThis.IntersectionObserver = class {
+    readonly root = null;
+    readonly rootMargin = '';
+    readonly thresholds = [];
+    readonly scrollMargin = '';
+    observe = noop;
+    unobserve = noop;
+    disconnect = noop;
+    takeRecords = () => [];
+  };
+}
+
 window.scrollTo = noop;
 
 // Paydays move off bank holidays fetched from gov.uk; tests run without them, offline
