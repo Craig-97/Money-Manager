@@ -1,4 +1,4 @@
-import { Transition } from 'motion/react';
+import { Transition, Variants } from 'motion/react';
 
 // Shared motion for the landing page's sections
 
@@ -21,3 +21,40 @@ export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 /* How far a block rises as it reveals, in pixels */
 export const REVEAL_DISTANCE = 28;
+
+/*
+ * Variants a revealed block hands down to its pieces: give the block
+ * animate={shown ? 'shown' : 'hidden'} and each piece one of these, with `custom` as its delay in
+ * seconds after the block shows.
+ */
+export const RISE_IN = {
+  hidden: { opacity: 0, y: REVEAL_DISTANCE },
+  shown: (delay = 0) => ({ opacity: 1, y: 0, transition: { ...REVEAL_SPRING, delay } })
+} satisfies Variants;
+
+export const SLIDE_IN = {
+  hidden: { opacity: 0, x: -14 },
+  shown: (delay = 0) => ({ opacity: 1, x: 0, transition: { duration: 0.6, ease: EASE_OUT, delay } })
+} satisfies Variants;
+
+export const POP_IN = {
+  hidden: { opacity: 0, scale: 0.6 },
+  shown: (delay = 0) => ({ opacity: 1, scale: 1, transition: { ...POP_SPRING, delay } })
+} satisfies Variants;
+
+// Bars growing from their left edge (give them origin-left)
+export const GROW_X = {
+  hidden: { scaleX: 0 },
+  shown: (delay = 0) => ({ scaleX: 1, transition: { duration: 1, ease: EASE_OUT, delay } })
+} satisfies Variants;
+
+// A heading's words fading in from a blur
+export const BLUR_IN = {
+  hidden: { opacity: 0, filter: 'blur(10px)', y: 18 },
+  shown: (delay = 0) => ({
+    opacity: 1,
+    filter: 'blur(0px)',
+    y: 0,
+    transition: { duration: 0.8, ease: EASE_OUT, delay }
+  })
+} satisfies Variants;

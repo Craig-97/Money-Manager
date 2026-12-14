@@ -38,15 +38,14 @@ describe('landing', () => {
     expect(screen.getByText('Paid')).toBeInTheDocument();
   });
 
-  it('walks through Setup’s five steps, starting at the first', async () => {
+  it('lists Setup’s five steps in order', async () => {
     renderApp({ route: '/', session: null });
 
-    const steps = await screen.findByRole('list', { name: 'Setup steps, scroll sideways' });
+    const steps = await screen.findByRole('list', { name: 'Setup steps' });
     expect(
       within(steps)
         .getAllByRole('heading')
         .map(heading => heading.textContent)
     ).toEqual(['Pay', 'Your accounts', 'Regular payments', 'Coming up', 'Review']);
-    expect(screen.getByRole('button', { name: 'Previous steps' })).toBeDisabled();
   });
 });
