@@ -39,8 +39,7 @@ export const DueTodayAlert = ({ payment, onLater, onPay, paying, onClear }: DueT
       label: 'Mark as paid',
       icon: Check,
       onClick: onPay,
-      loading: paying,
-      loadingText: 'Marking as paid…'
+      loading: paying
     }}
     onClear={onClear}
     clearLabel={`${payment.name} is due today`}

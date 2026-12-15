@@ -123,7 +123,6 @@ export const Register = () => {
                 variant="accent"
                 size="xl"
                 loading={isSubmitting}
-                loadingText="Creating your account…"
                 className="w-full">
                 Create account
                 <ArrowRightIcon size={18} className="hidden md:block" />

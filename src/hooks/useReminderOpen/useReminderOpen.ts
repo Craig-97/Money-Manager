@@ -11,9 +11,8 @@ import { usePaymentActions } from '../usePaymentActions';
 export interface ReminderOpen {
   label: string;
   run: () => void;
-  // While what it does is being saved, e.g. marking a payment paid: a spinner and this in its place
+  // While what it does is being saved, e.g. marking a payment paid: its button shows a spinner
   loading?: boolean;
-  loadingText?: string;
   // A second thing to do, e.g. the note about a renewal beside updating it
   also?: { label: string; run: () => void } | null;
 }
@@ -51,8 +50,7 @@ export const useReminderOpen = (budgetId: string) => {
           ? {
               label: 'Mark as paid',
               run: () => void markPaid(payment),
-              loading: paying === payment.id,
-              loadingText: 'Marking as paid…'
+              loading: paying === payment.id
             }
           : null;
       case 'renewal': {

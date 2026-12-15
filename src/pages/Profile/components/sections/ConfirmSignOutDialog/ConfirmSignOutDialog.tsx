@@ -9,7 +9,6 @@ interface ConfirmSignOutDialogProps {
   keepLabel: string;
   action: {
     label: string;
-    loadingText: string;
     variant: 'accent' | 'danger';
   };
 }
@@ -20,7 +19,7 @@ export const ConfirmSignOutDialog = ({
   title,
   body,
   keepLabel,
-  action: { label, loadingText, variant }
+  action: { label, variant }
 }: ConfirmSignOutDialogProps) => (
   <Modal
     open={confirmed.open}
@@ -33,7 +32,6 @@ export const ConfirmSignOutDialog = ({
           label,
           onClick: confirmed.confirm,
           loading: confirmed.loading,
-          loadingText,
           variant
         }}
       />

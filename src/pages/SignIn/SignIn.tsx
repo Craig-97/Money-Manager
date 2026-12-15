@@ -123,7 +123,6 @@ export const SignIn = () => {
           variant="accent"
           size="xl"
           loading={isSubmitting}
-          loadingText="Signing in…"
           className="mt-1.5 w-full md:mt-2">
           Sign in
           <ArrowRightIcon size={18} className="hidden md:block" />

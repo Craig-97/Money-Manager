@@ -158,7 +158,6 @@ export const ReminderRow = ({ reminder, today, open, onLater, onClear }: Reminde
                 <Button
                   onClick={open.run}
                   loading={open.loading}
-                  loadingText={open.loadingText}
                   className="h-10 px-3.5 text-[13px] font-bold">
                   {open.label}
                 </Button>

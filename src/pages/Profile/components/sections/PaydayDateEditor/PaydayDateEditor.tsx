@@ -65,7 +65,6 @@ export const PaydayDateEditor = ({
           variant="accent"
           disabled={!!dates.error}
           loading={dates.saving}
-          loadingText="Saving…"
           onClick={dates.save}
           className="font-bold">
           Save date

@@ -232,7 +232,6 @@ export const PaydayPrompt = ({
                         <Button
                           onClick={() => void prompt.payOverdue()}
                           loading={prompt.payingOverdue}
-                          loadingText="Marking as paid…"
                           className="gap-1.5 border-transparent bg-accent-soft px-3.5 text-[13px] font-bold text-accent-text hover:border-transparent hover:bg-accent-soft">
                           <Check
                             size={15}

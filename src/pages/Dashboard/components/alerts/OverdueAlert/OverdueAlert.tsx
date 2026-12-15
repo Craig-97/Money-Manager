@@ -49,8 +49,7 @@ export const OverdueAlert = ({
         label: 'Mark as paid',
         icon: Check,
         onClick: onPay,
-        loading: paying,
-        loadingText: 'Marking as paid…'
+        loading: paying
       }}
     />
   );

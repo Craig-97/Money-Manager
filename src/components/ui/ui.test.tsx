@@ -15,18 +15,15 @@ afterEach(() => {
 });
 
 describe('Button', () => {
-  it('keeps both labels so its width never changes, but only names the visible one', () => {
-    const { rerender } = render(<Button loadingText="Saving…">Save</Button>);
+  it('keeps its label while loading, and is busy and takes no presses', () => {
+    const { rerender } = render(<Button>Save</Button>);
 
     expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Save' })).not.toHaveAttribute('aria-busy');
 
-    rerender(
-      <Button loading loadingText="Saving…">
-        Save
-      </Button>
-    );
+    rerender(<Button loading>Save</Button>);
 
-    const button = screen.getByRole('button', { name: 'Saving…' });
+    const button = screen.getByRole('button', { name: 'Save' });
     expect(button).toBeDisabled();
     expect(button).toHaveAttribute('aria-busy', 'true');
   });

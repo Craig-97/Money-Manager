@@ -15,8 +15,6 @@ interface ModalActionsProps {
     onClick: () => void;
     disabled?: boolean;
     loading?: boolean;
-    // Shown with the spinner while it's loading, e.g. "Deleting…"
-    loadingText?: string;
     variant?: 'accent' | 'danger';
   };
 }
@@ -43,7 +41,6 @@ export const ModalActions = ({ start, remove, cancel, confirm }: ModalActionsPro
       onClick={confirm.onClick}
       disabled={confirm.disabled}
       loading={confirm.loading}
-      loadingText={confirm.loadingText}
       className="max-md:h-[52px]">
       {confirm.label}
     </Button>

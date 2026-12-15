@@ -27,7 +27,6 @@ export const SaveFooter = ({ help, error, disabled, loading }: SaveFooterProps) 
       variant="accent"
       disabled={disabled}
       loading={loading}
-      loadingText="Saving…"
       className="font-bold">
       Save changes
     </Button>

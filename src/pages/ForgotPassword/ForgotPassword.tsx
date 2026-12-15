@@ -85,7 +85,6 @@ export const ForgotPassword = () => {
               variant="accent"
               size="xl"
               loading={isSubmitting}
-              loadingText="Sending link…"
               className="mt-1.5 w-full md:mt-1">
               Send reset link
               <ArrowRightIcon size={18} className="hidden md:block" />
