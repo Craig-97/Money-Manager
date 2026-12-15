@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 // Example payments for the hero's demo. `amount` is signed: money in is positive.
 const PAYMENTS = [
@@ -12,22 +12,38 @@ const DAYS_TO_PAYDAY = 28;
 // The cycle bar: a segment per day, with today at TODAY and payday the last
 const SEGMENTS = 36;
 const TODAY = 7;
+// Until the visitor touches it, the demo ticks Birthday off by itself once, then unticks it
+const AUTO_TICK = { key: 'birthday', tickAt: 3200, untickAt: 6200 };
 
 export type SegmentKind = 'past' | 'today' | 'income' | 'expense' | 'payday' | 'future';
 
 /*
  * The hero's "Due before payday" demo: ticking a payment off takes it out of what's upcoming,
- * which changes free to spend and the cycle bar.
+ * which changes free to spend and the cycle bar. It shows this once by itself, and stops for good
+ * as soon as the visitor ticks or unticks anything.
  */
 export const useDueDemo = () => {
   const [paid, setPaid] = useState<ReadonlySet<string>>(() => new Set());
+  const [touched, setTouched] = useState(false);
 
-  const toggle = (key: string) =>
+  useEffect(() => {
+    if (touched) return;
+    const tick = setTimeout(() => setPaid(new Set([AUTO_TICK.key])), AUTO_TICK.tickAt);
+    const untick = setTimeout(() => setPaid(new Set()), AUTO_TICK.untickAt);
+    return () => {
+      clearTimeout(tick);
+      clearTimeout(untick);
+    };
+  }, [touched]);
+
+  const toggle = (key: string) => {
+    setTouched(true);
     setPaid(current => {
       const next = new Set(current);
       if (!next.delete(key)) next.add(key);
       return next;
     });
+  };
 
   const unpaid = PAYMENTS.filter(payment => !paid.has(payment.key));
   const upcoming = unpaid.reduce((total, payment) => total + payment.amount, 0);

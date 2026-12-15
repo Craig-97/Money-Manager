@@ -20,3 +20,9 @@ export const featureTitleClasses =
 
 export const featureBodyClasses =
   'mt-1.5 max-w-[440px] text-sm leading-[1.55] font-medium text-muted md:mt-2 md:text-[15px]';
+
+// The small example beside each of How it works' steps
+export const previewClasses = 'h-28 rounded-2xl bg-bg p-2.5 text-[11px] font-bold';
+
+// A row or chip inside a step's example
+export const previewRowClasses = 'rounded-[9px] bg-surface-2';

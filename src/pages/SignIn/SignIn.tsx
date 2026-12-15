@@ -11,8 +11,9 @@ import {
 } from '~/components/auth';
 import { FieldError, PasswordInput, TextInput } from '~/components/form';
 import { ArrowRightIcon } from '~/components/icons';
-import { Button, PageLink } from '~/components/ui';
+import { Button, PageLink, sheenClasses } from '~/components/ui';
 import { ROUTES } from '~/constants';
+import { cn } from '~/lib/cn';
 import { useAuthStore } from '~/state/auth';
 import { SignInPanel } from './components';
 import { useSignInForm } from './hooks';
@@ -123,7 +124,7 @@ export const SignIn = () => {
           variant="accent"
           size="xl"
           loading={isSubmitting}
-          className="mt-1.5 w-full md:mt-2">
+          className={cn(sheenClasses, 'mt-1.5 w-full md:mt-2')}>
           Sign in
           <ArrowRightIcon size={18} className="hidden md:block" />
         </Button>

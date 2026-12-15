@@ -3,7 +3,7 @@ import { ChevronLeft } from 'lucide-react';
 import { PageName } from '~/app/routes/pageModules';
 import { ROUTES } from '~/constants';
 import { cn } from '~/lib/cn';
-import { BrandMark, PageLink } from '../../ui';
+import { BrandMark, PageBackdrop, PageLink } from '../../ui';
 
 interface BackLink {
   page: PageName;
@@ -27,7 +27,8 @@ interface AuthLayoutProps {
 
 /*
  * The sign in, register and password reset screens. Below 768px they're a single mobile column.
- * From 768px the form is centred under a top bar, and from 980px the brand panel sits beside it.
+ * From 768px the form is centred under a top bar, and from 980px the brand panel sits beside it,
+ * its circles drifting slowly. The landing's light and grain sit behind it all.
  */
 export const AuthLayout = ({
   panel,
@@ -37,15 +38,16 @@ export const AuthLayout = ({
   className,
   children
 }: AuthLayoutProps) => (
-  <div className="flex min-h-dvh flex-col px-4 pt-3 pb-8 md:p-4 split:grid split:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] split:gap-4">
+  <div className="relative isolate flex min-h-dvh flex-col px-4 pt-3 pb-8 md:p-4 split:grid split:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] split:gap-4">
+    <PageBackdrop />
     <aside className="relative hidden flex-col gap-9 overflow-hidden rounded-[32px] bg-hero-bg px-11 py-10 text-hero-text split:flex">
       <div
         aria-hidden="true"
-        className="absolute -top-[140px] -right-[140px] size-[420px] rounded-full bg-hero-chip"
+        className="absolute -top-[140px] -right-[140px] size-[420px] animate-auth-drift rounded-full bg-hero-chip"
       />
       <div
         aria-hidden="true"
-        className="absolute top-[120px] right-[60px] size-40 rounded-full bg-hero-chip"
+        className="absolute top-[120px] right-[60px] size-40 animate-auth-drift-alt rounded-full bg-hero-chip"
       />
       <PageLink
         page="landing"

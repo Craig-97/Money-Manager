@@ -11,8 +11,9 @@ import {
 } from '~/components/auth';
 import { TextInput } from '~/components/form';
 import { ArrowRightIcon, ClockIcon, LockIcon, MailIcon } from '~/components/icons';
-import { Button, PageLink } from '~/components/ui';
+import { Button, PageLink, sheenClasses } from '~/components/ui';
 import { ROUTES } from '~/constants';
+import { cn } from '~/lib/cn';
 import { ForgotPasswordPanel, ResendCard } from './components';
 import { useForgotPasswordForm } from './hooks';
 
@@ -85,7 +86,7 @@ export const ForgotPassword = () => {
               variant="accent"
               size="xl"
               loading={isSubmitting}
-              className="mt-1.5 w-full md:mt-1">
+              className={cn(sheenClasses, 'mt-1.5 w-full md:mt-1')}>
               Send reset link
               <ArrowRightIcon size={18} className="hidden md:block" />
             </Button>
