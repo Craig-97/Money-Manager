@@ -155,7 +155,10 @@ export const ReminderRow = ({ reminder, today, open, onLater, onClear }: Reminde
             <p className="text-sm leading-[1.45] font-medium text-muted">{reminder.body}</p>
             <div className="mt-3 -ml-1 flex flex-wrap gap-1.5">
               {open ? (
-                <Button onClick={open.run} className="h-10 px-3.5 text-[13px] font-bold">
+                <Button
+                  onClick={open.run}
+                  loading={open.loading}
+                  className="h-10 px-3.5 text-[13px] font-bold">
                   {open.label}
                 </Button>
               ) : null}

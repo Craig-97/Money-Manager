@@ -39,7 +39,7 @@ const debtNote = (payment: Payment, balanceAfter: number | undefined) => {
   return ` · ${moved}${interest > 0 ? `, after ${formatMoney(interest)} interest` : ''}`;
 };
 
-/* Paying, skipping and deleting payments, with a toast to say it's done */
+/* Paying, skipping and deleting payments, with a toast to say it's done. Each returns whether it worked. */
 export const usePaymentActions = (budgetId: string) => {
   const [markPaid] = useMutation(MarkPaymentsPaidDocument);
   const [markUnpaid] = useMutation(MarkPaymentsUnpaidDocument);
@@ -54,7 +54,7 @@ export const usePaymentActions = (budgetId: string) => {
    */
   const pay = async (all: readonly Payment[]) => {
     const payments = all.filter(payment => payment.kind === 'recurring' || !payment.paidAt);
-    if (!payments.length) return;
+    if (!payments.length) return false;
     try {
       const { data } = await markPaid({
         variables: {
@@ -83,8 +83,10 @@ export const usePaymentActions = (budgetId: string) => {
           message: `${describe(payments)} marked as paid${balanceNote(payments, true)}${debt}`
         });
       }
+      return true;
     } catch (error) {
       showErrorToast(error);
+      return false;
     }
   };
 
@@ -97,7 +99,7 @@ export const usePaymentActions = (budgetId: string) => {
       payment.kind === 'oneOff'
         ? Boolean(payment.paidAt)
         : payment.thisCycle.at(-1)?.kind === 'paid';
-    if (payment.kind === 'oneOff' ? !payment.paidAt : !payment.thisCycle.length) return;
+    if (payment.kind === 'oneOff' ? !payment.paidAt : !payment.thisCycle.length) return false;
     try {
       await markUnpaid({
         variables: {
@@ -113,8 +115,10 @@ export const usePaymentActions = (budgetId: string) => {
           ? `${payment.name} marked as unpaid${balanceNote([payment], false)}`
           : `${payment.name} is no longer skipped`
       });
+      return true;
     } catch (error) {
       showErrorToast(error);
+      return false;
     }
   };
 
@@ -142,13 +146,15 @@ export const usePaymentActions = (budgetId: string) => {
       showToast({
         message: `${payment.name} skipped ${skipped}${payment.debt ? ' · its interest still builds up until the next payment' : ''}`
       });
+      return true;
     } catch (error) {
       showErrorToast(error);
+      return false;
     }
   };
 
   const remove = async (payments: readonly Payment[]) => {
-    if (!payments.length) return;
+    if (!payments.length) return false;
     const recurring = idsOf(payments, 'recurring');
     const oneOffs = idsOf(payments, 'oneOff');
     try {
@@ -177,8 +183,10 @@ export const usePaymentActions = (budgetId: string) => {
           : null
       ]);
       showToast({ message: `Deleted ${describe(payments)}` });
+      return true;
     } catch (error) {
       showErrorToast(error);
+      return false;
     }
   };
 

@@ -101,7 +101,7 @@ export const PickersSection = () => {
                 onSelect={() => showToast({ message: 'Netflix marked as paid' })}>
                 Mark as paid
               </MenuItem>
-              <MenuItem icon={<SkipForward size={18} />}>Skip this time</MenuItem>
+              <MenuItem icon={<SkipForward size={18} />}>Skip this cycle</MenuItem>
               <MenuItem icon={<Pencil size={18} />}>Edit</MenuItem>
               <MenuItem icon={<Trash2 size={18} />} danger>
                 Delete

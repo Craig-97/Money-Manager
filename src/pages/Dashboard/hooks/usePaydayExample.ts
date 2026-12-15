@@ -9,7 +9,7 @@ export const usePaydayExample = () => {
   return usePaydayPrompt({
     ...example,
     today: example.cycle.start,
-    // Nothing in an example is ever saved
-    markPaid: async () => undefined
+    // Nothing in an example is ever saved, but it shows as paid as the real one does
+    markPaid: async () => true
   });
 };

@@ -30,7 +30,6 @@ export const SetupFooter = ({ setup }: { setup: SetupState }) => {
       size={isDesktop ? 'lg' : 'xl'}
       onClick={next}
       loading={saving}
-      loadingText={isLast ? 'Saving…' : undefined}
       aria-disabled={blocked || undefined}
       className={cn(
         'font-bold',

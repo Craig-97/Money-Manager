@@ -11,13 +11,22 @@ interface OverdueAlertProps {
   today: Date;
   onLater: () => void;
   onPay: () => void;
+  // While it's being marked paid
+  paying?: boolean;
 }
 
 /*
  * A payment whose date has gone by without being paid or skipped. It stays until it's dealt with,
  * so it can't be cleared; Later only puts it away until tomorrow. Worded as its reminder is.
  */
-export const OverdueAlert = ({ payment, due, today, onLater, onPay }: OverdueAlertProps) => {
+export const OverdueAlert = ({
+  payment,
+  due,
+  today,
+  onLater,
+  onPay,
+  paying
+}: OverdueAlertProps) => {
   const days = daysBetween(due, today);
   return (
     <Alert
@@ -36,7 +45,12 @@ export const OverdueAlert = ({ payment, due, today, onLater, onPay }: OverdueAle
         </>
       }
       onLater={onLater}
-      action={{ label: 'Mark as paid', icon: Check, onClick: onPay }}
+      action={{
+        label: 'Mark as paid',
+        icon: Check,
+        onClick: onPay,
+        loading: paying
+      }}
     />
   );
 };

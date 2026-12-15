@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { AlertStack } from '~/components/alerts';
 import { rateEndHeading, renewalHeading } from '~/lib/payments';
 import { usePaymentDialogStore } from '~/state/paymentDialog';
@@ -15,8 +16,14 @@ export const DashboardAlerts = ({ dashboard }: { dashboard: Dashboard }) => {
   const { alerts, index, go, later, clear } = dashboard.alerts;
   const openEdit = usePaymentDialogStore(s => s.openEdit);
   const { today } = dashboard;
-  const pay = (payment: (typeof alerts)[number]['payment']) =>
-    void dashboard.actions.pay([payment]);
+  // The payment being marked paid, by id rather than a flag, so paging to another alert while it
+  // saves doesn't show that one saving too
+  const [paying, setPaying] = useState<string | null>(null);
+  const pay = async (payment: (typeof alerts)[number]['payment']) => {
+    setPaying(payment.id);
+    await dashboard.actions.pay([payment]);
+    setPaying(null);
+  };
 
   const toAlert = (item: (typeof alerts)[number]) => {
     switch (item.kind) {
@@ -30,7 +37,8 @@ export const DashboardAlerts = ({ dashboard }: { dashboard: Dashboard }) => {
               due={item.due}
               today={today}
               onLater={() => later(item)}
-              onPay={() => pay(item.payment)}
+              onPay={() => void pay(item.payment)}
+              paying={paying === item.payment.id}
             />
           )
         };
@@ -42,7 +50,8 @@ export const DashboardAlerts = ({ dashboard }: { dashboard: Dashboard }) => {
             <DueTodayAlert
               payment={item.payment}
               onLater={() => later(item)}
-              onPay={() => pay(item.payment)}
+              onPay={() => void pay(item.payment)}
+              paying={paying === item.payment.id}
               onClear={() => clear(item)}
             />
           )

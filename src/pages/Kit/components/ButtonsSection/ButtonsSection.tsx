@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Repeat, Trash2 } from 'lucide-react';
+import { Check, Plus, Repeat, Trash2 } from 'lucide-react';
 import { Button, IconButton } from '~/components/ui';
 import { KitExample } from '../KitExample';
 import { KitSection } from '../KitSection';
@@ -43,11 +43,15 @@ export const ButtonsSection = () => {
           Extra large
         </Button>
       </KitExample>
-      <KitExample label="Loading keeps its width (click it)">
-        <Button variant="accent" loading={saving} loadingText="Saving…" onClick={save}>
+      <KitExample label="Loading keeps its width (click them)">
+        <Button variant="solid" loading={saving} onClick={save}>
+          <Check size={16} aria-hidden="true" />
+          Mark as paid
+        </Button>
+        <Button variant="accent" loading={saving} onClick={save}>
           Save
         </Button>
-        <Button variant="accent" size="xl" loading loadingText="Signing in…" className="w-72">
+        <Button variant="accent" size="xl" loading className="w-72">
           Sign in
         </Button>
       </KitExample>

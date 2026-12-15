@@ -14,7 +14,6 @@ export const ShowOlder = ({ label, onClick, loading }: ShowOlderProps) => (
     variant="ghost"
     onClick={onClick}
     loading={loading}
-    loadingText="Loading…"
     className="self-center text-[13px] text-accent-text">
     <ChevronDown size={16} aria-hidden="true" />
     {label}

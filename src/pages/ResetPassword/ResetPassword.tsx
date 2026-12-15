@@ -85,7 +85,6 @@ export const ResetPassword = () => {
             variant="accent"
             size="xl"
             loading={isSubmitting}
-            loadingText="Updating password…"
             className="mt-auto w-full md:mt-1">
             Update password
           </Button>

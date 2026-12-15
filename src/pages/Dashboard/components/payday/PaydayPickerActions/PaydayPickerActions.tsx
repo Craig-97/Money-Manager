@@ -33,7 +33,6 @@ export const PaydayPickerActions = ({
         <Button
           variant="accent"
           loading={override.saving}
-          loadingText="Saving…"
           onClick={override.save}
           className="font-bold max-md:h-[52px]">
           {!override.changed

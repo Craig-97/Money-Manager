@@ -85,7 +85,6 @@ export const AccountSection = ({ email, onLogout }: { email: string; onLogout: (
         keepLabel="Stay signed in"
         action={{
           label: 'Sign out everywhere',
-          loadingText: 'Signing out…',
           variant: 'accent'
         }}
       />
@@ -96,7 +95,6 @@ export const AccountSection = ({ email, onLogout }: { email: string; onLogout: (
         keepLabel="Keep my account"
         action={{
           label: 'Delete everything',
-          loadingText: 'Deleting…',
           variant: 'danger'
         }}
       />

@@ -6,16 +6,17 @@ import { ButtonSize, ButtonVariant, buttonVariants } from './buttonVariants';
 interface ButtonProps extends ComponentProps<'button'> {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  // Shows a spinner and loadingText and disables the button, without changing its size
+  /*
+   * While what it does is being saved it shows a spinner and takes no presses, keeping its colour
+   * and width: the spinner takes its icon's place, or with no icon stands in for its label
+   */
   loading?: boolean;
-  loadingText?: string;
 }
 
 export const Button = ({
   variant,
   size,
   loading = false,
-  loadingText,
   disabled,
   className,
   children,
@@ -26,25 +27,28 @@ export const Button = ({
     type={type}
     disabled={disabled || loading}
     aria-busy={loading || undefined}
-    className={buttonVariants({ variant, size, className })}
+    className={buttonVariants({
+      variant,
+      size,
+      // Dimmed a little to show it takes no presses, but less than disabled, as it isn't unavailable
+      className: cn(
+        loading && 'group/busy relative disabled:cursor-wait disabled:opacity-85',
+        className
+      )
+    })}
     {...props}>
-    {loadingText === undefined ? (
-      children
-    ) : (
-      // Both labels share one grid cell, so the button is always as wide as the longer one
-      <span className="grid place-items-center [&>*]:col-start-1 [&>*]:row-start-1">
-        <span
-          aria-hidden={loading}
-          className={cn('inline-flex items-center gap-2', loading && 'invisible')}>
+    {loading ? (
+      <>
+        {/* Centred over the label, or in the icon's place when there is one */}
+        <Spinner className="absolute inset-0 m-auto size-4 border-2 group-has-[>span>svg]/busy:static group-has-[>span>svg]/busy:m-0" />
+        {/* Laid out as if unwrapped. Without an icon the label goes see-through, so it still
+            holds the width and names the button. */}
+        <span className="contents text-transparent group-has-[>span>svg]/busy:text-inherit [&>svg]:hidden">
           {children}
         </span>
-        <span
-          aria-hidden={!loading}
-          className={cn('inline-flex items-center gap-2.5', !loading && 'invisible')}>
-          <Spinner />
-          {loadingText}
-        </span>
-      </span>
+      </>
+    ) : (
+      children
     )}
   </button>
 );
