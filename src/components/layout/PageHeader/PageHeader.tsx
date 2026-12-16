@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { MEDIA, ROUTES } from '~/constants';
 import { useCurrentUser } from '~/hooks/useCurrentUser';
 import { useMediaQuery } from '~/hooks/useMediaQuery';
+import { useToday } from '~/hooks/useToday';
 import { formatLongDate } from '~/lib/dates';
 import { getInitials } from '~/lib/format';
 import { ReminderBell } from '../../reminders';
@@ -34,7 +35,7 @@ export const PageHeader = ({
   const { user } = useCurrentUser();
   // One bell, where the layout shows it
   const isDesktop = useMediaQuery(MEDIA.desktop);
-  const today = new Date();
+  const today = useToday();
   const name = user ? `${user.firstName} ${user.surname}` : '';
 
   // On desktop the title and bell share the top row. The actions sit between them when the header

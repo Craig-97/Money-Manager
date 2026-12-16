@@ -3,7 +3,7 @@ import { useMutation } from '@apollo/client/react';
 import { UpdatePaydayDocument } from '~/graphql/generated';
 import { useBankHolidays } from '~/hooks/useBankHolidays';
 import { Budget } from '~/hooks/useBudget';
-import { startOfToday } from '~/lib/dates';
+import { useToday } from '~/hooks/useToday';
 import {
   paydayErrors,
   PaydayValues,
@@ -27,7 +27,7 @@ export const usePaydaySettings = (budget: Budget) => {
 
   const errors = paydayErrors(values);
   const valid = !errors.dayOfMonth && !errors.firstPayDate;
-  const today = startOfToday();
+  const today = useToday();
 
   const preview = valid
     ? paydayPreview(toPaydayConfig(values, budget.payday?.overrides), { holidays, today })

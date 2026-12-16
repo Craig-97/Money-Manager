@@ -1,6 +1,7 @@
 import { useBankHolidays } from '~/hooks/useBankHolidays';
+import { useToday } from '~/hooks/useToday';
 import { cn } from '~/lib/cn';
-import { addDays, startOfToday } from '~/lib/dates';
+import { addDays } from '~/lib/dates';
 import { formatBalance, parseBalance, plural } from '~/lib/format';
 import { getNextPaydays, toPaydayConfig } from '~/lib/payday';
 import {
@@ -35,7 +36,7 @@ export const Setup = () => {
   const isDesktop = useSetupDesktop();
   const { values, step, showErrors, finished } = setup;
   const holidays = useBankHolidays(values.region);
-  const today = startOfToday();
+  const today = useToday();
 
   const firstCycle = summariseFirstCycle(values, { holidays, today });
   // Paydays after today, so on payday itself the first cycle runs to the next one
