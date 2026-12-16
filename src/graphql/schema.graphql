@@ -73,7 +73,6 @@ input UserDetailsInput {
 
 type UserResponse {
   user: User
-  budget: ID
   success: Boolean!
 }
 
