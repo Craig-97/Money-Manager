@@ -1,8 +1,9 @@
 import { PaymentHistoryQuery } from '~/graphql/generated';
 import { daysBetween, formatLongMonthYear, fromApiDate, inDays } from '../dates';
+import { debtInterestSince, isDebt } from '../debts/debts';
+import { payTowardsDebt } from '../debts/payments';
 import { formatMoney, roundPence } from '../format';
 import { RecurringPayment } from './payments';
-import { PER_YEAR } from './recurrence';
 import { PER_PERIOD } from './renewal';
 
 type HistoryRecord = NonNullable<PaymentHistoryQuery['recurringPayment']>['history'][number];
@@ -157,9 +158,15 @@ export const paymentHistory = (
   const { debt, dueDate } = payment;
   if (!next || !dueDate || (debt && debt.balance <= 0)) return entries;
 
-  const interest = debt
-    ? roundPence((debt.balance * debt.apr) / 100 / PER_YEAR[payment.frequency])
-    : 0;
+  // What the payment will leave, worked out as the API does when it's marked paid
+  const after = isDebt(payment)
+    ? payTowardsDebt(payment.debt, {
+        amount: payment.amount,
+        // The API counts the interest to the date it was scheduled for, before any move
+        dates: [payment.movedFrom ?? dueDate],
+        since: debtInterestSince(payment) ?? today
+      }).balanceAfter
+    : null;
   const due: HistoryEntry = {
     id: 'next',
     kind: 'due',
@@ -169,7 +176,7 @@ export const paymentHistory = (
     detail: dueInText(dueDate, today),
     amount: payment.amount,
     account: payment.account ? accountName(payment.account) : null,
-    balanceAfter: debt ? Math.max(0, roundPence(debt.balance + interest - payment.amount)) : null,
+    balanceAfter: after,
     undoable: false
   };
   return [due, ...entries];

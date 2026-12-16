@@ -187,7 +187,7 @@ describe('debts on desktop', () => {
     const { user, api } = renderDebts();
 
     expect(
-      await screen.findByText('As you are now, debt-free May 2029', { exact: false })
+      await screen.findByText('As you are now, debt-free about May 2029', { exact: false })
     ).toBeInTheDocument();
     await user.click(screen.getByRole('radio', { name: 'Payoff plan' }));
     await user.click(screen.getByRole('radio', { name: '+£50' }));
@@ -213,7 +213,7 @@ describe('debts on desktop', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Credit card payments' });
     const rows = await within(dialog).findAllByRole('row');
-    expect(rows[1]).toHaveTextContent('Thu 15 OctDue£150.00≈ £2,239');
+    expect(rows[1]).toHaveTextContent('Thu 15 OctDue£150.00≈ £2,238');
     expect(rows[2]).toHaveTextContent('Tue 15 SepPaid£150.00£2,340');
   });
 
@@ -760,7 +760,7 @@ describe('debts on the recurring page', () => {
 
     setViewportWidth(390);
     const card = await screen.findByRole('link', { name: /£10,000 left/ });
-    expect(card).toHaveTextContent('£10,000 left · debt-free May 2029');
+    expect(card).toHaveTextContent('£10,000 left · debt-free about May 2029');
     expect(card).toHaveAttribute('href', '/debts');
   });
 });

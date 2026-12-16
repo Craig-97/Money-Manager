@@ -19,7 +19,7 @@ export const DebtsCard = ({ debts, today }: { debts: readonly DebtPayment[]; tod
         <span className="text-base font-extrabold">Debts</span>
         <span className="text-[13px] font-medium [overflow-wrap:anywhere] text-muted md:truncate">
           {formatMoney(totals.left, { whole: true })} left
-          {months === null ? '' : ` · debt-free ${clearedText(months, today)}`}
+          {months === null ? '' : ` · debt-free about ${clearedText(months, today)}`}
         </span>
       </span>
       <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden="true" />

@@ -195,11 +195,14 @@ export const pendingDebtInterest = (
  * which a balance typed in is after, or when the balance was set before its first
  */
 export const debtInterestSince = (debt: DebtPayment) => {
-  const { dueDate, debt: owed } = debt;
-  const previous = dueDate
-    ? (occurrencesBetween(debt, { from: addDays(dueDate, -366), to: addDays(dueDate, -1) }).at(
-        -1
-      ) ?? null)
+  const { debt: owed } = debt;
+  // Scheduled dates, not the days they go out on, as the API counts
+  const next = debt.movedFrom ?? debt.dueDate;
+  const previous = next
+    ? (occurrencesBetween(
+        { ...debt, move: null },
+        { from: addDays(next, -366), to: addDays(next, -1) }
+      ).at(-1) ?? null)
     : null;
   return previous ?? owed.balanceUpdatedAt;
 };

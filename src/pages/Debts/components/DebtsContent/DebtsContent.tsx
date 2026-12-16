@@ -60,7 +60,7 @@ export const DebtsContent = ({ budget }: { budget: Budget }) => {
           As you are now,{' '}
           {plan.figures.base.months === null
             ? 'not cleared at these payments'
-            : `debt-free ${plan.figures.baseFreeBy}`}
+            : `debt-free about ${plan.figures.baseFreeBy}`}
         </p>
       </div>
       {view === 'debts' ? (

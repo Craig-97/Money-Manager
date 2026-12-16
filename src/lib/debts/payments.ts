@@ -1,6 +1,6 @@
-import { PaymentFrequency } from '~/graphql/generated';
+import { daysBetween } from '../dates';
 import { roundPence } from '../format';
-import { PER_YEAR } from '../payments';
+import { Debt } from '../payments';
 
 interface PaidOff {
   interest: number;
@@ -10,19 +10,27 @@ interface PaidOff {
 }
 
 /*
- * What paying a debt does, as the API records it: each period's interest goes on first, then the
- * payment comes off, so only the rest reduces what's owed. Several dates are paid in turn.
+ * What paying a debt on its dates does, as the API records it: the interest built up to each date
+ * goes on first (what's already counted, then each day since at the APR spread over the year, so
+ * what was counted is rounded only here), then the payment comes off, so only the rest reduces
+ * what's owed. Several dates are paid in turn. `since` is where counting starts when the debt
+ * hasn't said (see debtInterestSince).
  */
 export const payTowardsDebt = (
-  debt: { balance: number; apr: number },
-  { amount, frequency, times = 1 }: { amount: number; frequency: PaymentFrequency; times?: number }
+  debt: Pick<Debt, 'balance' | 'apr' | 'accrued' | 'accruedTo'>,
+  { amount, dates, since }: { amount: number; dates: readonly Date[]; since: Date }
 ): PaidOff => {
   let balance = debt.balance;
+  let accrued = debt.accrued;
+  let countedTo = debt.accruedTo ?? since;
   let interest = 0;
-  for (let k = 0; k < times; k++) {
-    const periodInterest = roundPence((balance * debt.apr) / 100 / PER_YEAR[frequency]);
-    interest += periodInterest;
-    balance = Math.max(0, roundPence(balance + periodInterest - amount));
+  for (const date of dates) {
+    const days = Math.max(0, daysBetween(countedTo, date));
+    const added = roundPence(accrued + ((Math.max(0, balance) * debt.apr) / 100 / 365) * days);
+    interest += added;
+    balance = Math.max(0, roundPence(balance + added - amount));
+    accrued = 0;
+    if (date > countedTo) countedTo = date;
   }
   return {
     interest: roundPence(interest),

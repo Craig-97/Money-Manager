@@ -17,7 +17,7 @@ export const DebtsHero = ({ debts: model }: { debts: Debts }) => {
         <span className="inline-flex items-center gap-2 rounded-full bg-hero-chip px-3.5 py-2 text-[13px] font-bold">
           <Calendar size={15} strokeWidth={2.25} aria-hidden="true" />
           {base.months === null ? 'Not cleared at these payments' : 'Debt-free'}
-          {base.months === null ? null : <span>{clearedText(base.months, today)}</span>}
+          {base.months === null ? null : <span>about {clearedText(base.months, today)}</span>}
         </span>
       </div>
 
