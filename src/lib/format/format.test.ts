@@ -37,15 +37,18 @@ describe('ordinal', () => {
 });
 
 describe('formatLongDate', () => {
-  const date = new Date('2026-10-02T12:00:00Z');
+  // Built from local parts: the app formats in the browser's own time zone, so the test must not
+  // depend on the machine's
+  const date = new Date(2026, 9, 2, 12);
 
   it('formats like the design header', () => {
     expect(formatLongDate(date)).toBe('Friday 2 October 2026');
     expect(formatLongDate(date, { withYear: false })).toBe('Friday 2 October');
   });
 
-  it('uses the UK date just after midnight in summer time', () => {
-    expect(formatLongDate(new Date('2026-10-02T23:30:00Z'))).toBe('Saturday 3 October 2026');
+  it('uses the local date late in the evening', () => {
+    expect(formatLongDate(new Date(2026, 9, 2, 23, 30))).toBe('Friday 2 October 2026');
+    expect(formatLongDate(new Date(2026, 9, 3, 0, 30))).toBe('Saturday 3 October 2026');
   });
 });
 
