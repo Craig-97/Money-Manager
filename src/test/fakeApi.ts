@@ -1306,10 +1306,10 @@ export const createFakeApi = ({
         const moved = debt ? -taken : change(payment);
         const account = accountFor(payment.account);
         moveInto(account, moved);
-        const date = fromApiDate(payment.nextDueDate)!;
+        const paidOn = fromApiDate(payment.nextDueDate)!;
         handle(payment, {
           kind: 'PAID',
-          dates: [date],
+          dates: [paidOn],
           balanceChange: moved,
           account,
           debt,
