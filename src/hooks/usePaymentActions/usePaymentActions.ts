@@ -30,13 +30,23 @@ const idsOf = (payments: readonly Payment[], kind: Payment['kind']) =>
 const describe = (payments: readonly Payment[]) =>
   payments.length === 1 ? payments[0].name : `${payments.length} payments`;
 
-/* "· £20.00 off your balance" for a single payment, so it's clear where the money went */
-const balanceNote = (payments: readonly Payment[], paid: boolean) => {
+/*
+ * "· £20.00 off your balance" for a single payment, so it's clear where the money went. `amount` is
+ * what actually moved, which is less than the payment for a debt's last payment.
+ */
+const balanceNote = (
+  payments: readonly Payment[],
+  { paid, amount }: { paid: boolean; amount?: number }
+) => {
   if (payments.length !== 1) return '';
   const [payment] = payments;
   const off = paid === (payment.type === 'EXPENSE');
-  return ` · ${formatMoney(payment.amount)} ${off ? 'off' : 'added to'} your balance`;
+  return ` · ${formatMoney(amount ?? payment.amount)} ${off ? 'off' : 'added to'} your balance`;
 };
+
+/* What a record of paying moved, which for a debt's last payment is less than the usual amount */
+const movedBy = (record: { balanceChange: number } | undefined, payment: Payment) =>
+  record ? Math.abs(record.balanceChange) : payment.amount;
 
 /*
  * "· £203.60 off what you owe, after £41.40 interest": what paying a debt did to it, from its
@@ -91,7 +101,7 @@ export const usePaymentActions = (budgetId: string) => {
           ? debtNote(single, after.find(updated => updated.id === single.id)?.debt?.balance)
           : '';
         showToast({
-          message: `${describe(payments)} marked as paid${balanceNote(payments, true)}${debt}`
+          message: `${describe(payments)} marked as paid${balanceNote(payments, { paid: true })}${debt}`
         });
       }
       return true;
@@ -121,9 +131,10 @@ export const usePaymentActions = (budgetId: string) => {
           }
         }
       });
+      const latest = payment.kind === 'recurring' ? payment.thisCycle.at(-1) : undefined;
       showToast({
         message: wasPaid
-          ? `${payment.name} marked as unpaid${balanceNote([payment], false)}`
+          ? `${payment.name} marked as unpaid${balanceNote([payment], { paid: false, amount: movedBy(latest, payment) })}`
           : `${payment.name} is no longer skipped`
       });
       return true;

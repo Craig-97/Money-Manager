@@ -1321,16 +1321,22 @@ export const createFakeApi = ({
           });
           payment.debt.balance = debt.balanceAfter;
         }
+        // A debt's last payment takes only what's owed, interest included
+        const taken = debt ? roundPence(debt.interest + debt.reduction) : payment.amount;
+        const moved = debt ? -taken : change(payment);
         const account = accountFor(payment.account);
-        moveInto(account, change(payment));
+        moveInto(account, moved);
+        const paidOn = fromApiDate(payment.nextDueDate)!;
         handle(payment, {
           kind: 'PAID',
-          dates: [fromApiDate(payment.nextDueDate)!],
-          balanceChange: change(payment),
+          dates: [paidOn],
+          balanceChange: moved,
           account,
           debt,
           transfer: payInto(payment, 1)
         });
+        // Nothing left to pay ends the payment
+        if (debt?.balanceAfter === 0) payment.nextDueDate = null;
       }
       for (const id of input.oneOffPaymentIds) {
         const payment = findOneOff(id);
