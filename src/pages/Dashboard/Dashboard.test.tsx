@@ -242,6 +242,24 @@ describe('dashboard', () => {
     expect(await within(freeToSpend()).findByText('£1,530.00')).toBeInTheDocument();
   });
 
+  it('edits the bank balance to below £0, typed or from the ±', async () => {
+    const { user, api } = renderDashboard();
+
+    await user.click(await screen.findByRole('button', { name: 'Edit bank balance' }));
+    const field = screen.getByRole('textbox', { name: '£' });
+    await user.clear(field);
+    await user.type(field, '200');
+    await user.click(screen.getByRole('button', { name: 'Overdrawn' }));
+    expect(field).toHaveValue('-200');
+    await user.type(field, '{Enter}');
+
+    await waitFor(() =>
+      expect(api.callsTo('UpdateAccount')).toEqual([
+        { id: 'account-current', input: { balance: -200 } }
+      ])
+    );
+  });
+
   it('checks each account’s balance once more than one counts', async () => {
     const { user, api } = renderDashboard(
       budget({
@@ -652,6 +670,64 @@ describe('payday prompt', () => {
     expect(api.callsTo('StartPaydayCycle')).toEqual([
       { input: expect.objectContaining({ accountBalances: [] }) }
     ]);
+  });
+
+  it('won’t start the cycle on a savings balance that can’t be read, and says why', async () => {
+    const data = paydayBudget();
+    data.accounts = [
+      {
+        id: 'isa',
+        name: 'Cash ISA',
+        kind: 'SAVINGS',
+        balance: 8650,
+        counts: false,
+        interest: null,
+        purpose: null,
+        balanceUpdatedAt: apiDateFromToday(0)
+      }
+    ];
+    const { user, api } = renderDashboard(data);
+
+    const dialog = await screen.findByRole('dialog', { name: 'It’s payday' });
+    await user.click(within(dialog).getByRole('button', { name: /Update your savings too/ }));
+    const isa = within(dialog).getByLabelText('Cash ISA');
+    await user.clear(isa);
+    await user.type(isa, '12.3.4');
+
+    expect(within(dialog).getByText('Enter the balance, like 1,250.00')).toBeInTheDocument();
+    expect(isa).toHaveAttribute('aria-invalid', 'true');
+    const start = within(dialog).getByRole('button', { name: 'Start new cycle' });
+    expect(start).toBeDisabled();
+    await user.click(start);
+    expect(api.callsTo('StartPaydayCycle')).toEqual([]);
+
+    // Overdrawn is a balance that can be read
+    await user.clear(isa);
+    await user.type(isa, '-40');
+    expect(start).toBeEnabled();
+    await user.click(start);
+    await waitFor(() =>
+      expect(api.callsTo('StartPaydayCycle')).toEqual([
+        {
+          input: expect.objectContaining({
+            accountBalances: [expect.objectContaining({ accountId: 'isa', balance: -40 })]
+          })
+        }
+      ])
+    );
+  });
+
+  it('won’t start the cycle on a pay-in balance that can’t be read', async () => {
+    const { user, api } = renderDashboard(paydayBudget());
+
+    const dialog = await screen.findByRole('dialog', { name: 'It’s payday' });
+    const balance = within(dialog).getByLabelText(/Confirm/);
+    await user.clear(balance);
+    await user.type(balance, 'abc');
+
+    expect(within(dialog).getByText('Enter the balance, like 1,250.00')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Start new cycle' })).toBeDisabled();
+    expect(api.callsTo('StartPaydayCycle')).toEqual([]);
   });
 
   it('moves a ticked top-up into another account to spend from', async () => {

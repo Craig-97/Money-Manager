@@ -7,7 +7,7 @@ import {
   RecurringPaymentInput
 } from '~/graphql/generated';
 import { addDays, parseIsoDate, startOfToday } from '~/lib/dates';
-import { formatMoney, MINUS, parseMoney } from '~/lib/format';
+import { formatMoney, MINUS, parseBalance, parseMoney } from '~/lib/format';
 import {
   BankHolidays,
   getPayCycle,
@@ -193,9 +193,9 @@ export interface AccountsErrors {
 
 export const accountsErrors = (values: SetupValues): AccountsErrors => ({
   paidIntoName: values.paidIntoName.trim() ? undefined : 'Give the account a name',
-  balance: isPositive(values.balance)
-    ? undefined
-    : 'Enter your current balance. It must be more than £0.'
+  // It can be £0 or below, for an account that's overdrawn
+  balance:
+    parseBalance(values.balance) === null ? 'Enter your current balance, like 1,250.00' : undefined
 });
 
 /*
@@ -243,7 +243,7 @@ export const setupAccounts = (values: SetupValues): SetupAccountView[] => [
     kind: 'SPENDING',
     counts: true,
     paidInto: true,
-    balance: parseMoney(values.balance) ?? 0,
+    balance: parseBalance(values.balance) ?? 0,
     draft: null
   },
   ...values.accounts.map(({ key, draft }) => ({
@@ -252,7 +252,7 @@ export const setupAccounts = (values: SetupValues): SetupAccountView[] => [
     kind: draft.kind,
     counts: draft.kind === 'SPENDING' || draft.counts,
     paidInto: false,
-    balance: parseMoney(draft.balance) ?? 0,
+    balance: parseBalance(draft.balance) ?? 0,
     draft
   }))
 ];
@@ -374,7 +374,7 @@ export type FirstCycle = ReturnType<typeof summariseFirstCycle>;
 /* The answers as the API's createBudget input */
 export const toCreateBudgetInput = (values: SetupValues): CreateBudgetInput => {
   return {
-    bankBalance: parseMoney(values.balance) ?? 0,
+    bankBalance: parseBalance(values.balance) ?? 0,
     paidIntoName: values.paidIntoName.trim() || 'Current account',
     accounts: values.accounts.flatMap(({ key, draft }) => {
       const { fields } = checkAccountDraft(draft, { submitted: true, today: startOfToday() });

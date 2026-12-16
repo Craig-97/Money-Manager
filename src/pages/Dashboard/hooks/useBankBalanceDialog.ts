@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation } from '@apollo/client/react';
 import { UpdateAccountBalancesDocument } from '~/graphql/generated';
 import { Account } from '~/lib/accounts';
-import { formatMoneyInput, parseMoney, roundPence } from '~/lib/format';
+import { formatMoneyInput, parseBalance, roundPence } from '~/lib/format';
 import { showErrorToast } from '~/state/toast';
 
 /*
@@ -25,7 +25,7 @@ export const useBankBalanceDialog = ({
     return {
       account,
       value,
-      amount: parseMoney(value),
+      amount: parseBalance(value),
       setValue: (next: string) => setDrafts(current => ({ ...current, [account.id]: next }))
     };
   });

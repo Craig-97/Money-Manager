@@ -32,7 +32,8 @@ export const useUpdateAccountBalance = ({ accounts, onUpdate }: Options) => {
   } = useBalanceDraft({
     opened,
     balance: account?.balance,
-    close
+    close,
+    signed: true
   });
 
   if (!account) return null;
@@ -47,6 +48,7 @@ export const useUpdateAccountBalance = ({ accounts, onUpdate }: Options) => {
     account,
     draft,
     setDraft,
+    signed: true,
     error: draft && balance === null ? 'Enter the balance, like 1,250.00' : undefined,
     // The dashboard's bank balance before and after, once the new balance moves it
     bankBalance:

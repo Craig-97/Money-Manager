@@ -1,6 +1,7 @@
-import { ReactNode } from 'react';
+import { KeyboardEvent, ReactNode } from 'react';
 import { Modal, ModalActions } from '../../ui';
 import { AmountInput } from '../AmountInput';
+import { BalanceInput } from '../BalanceInput';
 import { FieldError } from '../FieldError';
 import { FieldHint } from '../FieldHint';
 import { Label } from '../Label';
@@ -15,6 +16,8 @@ export interface BalanceForm {
   saving: boolean;
   close: () => void;
   save: () => void;
+  // Can go below £0, so the field has a ± for keypads with no minus
+  signed?: boolean;
 }
 
 interface BalanceDialogProps {
@@ -44,47 +47,57 @@ export const BalanceDialog = ({
   onBack,
   backLabel,
   children
-}: BalanceDialogProps) => (
-  <Modal
-    open={form.open}
-    onOpenChange={next => (next ? undefined : form.close())}
-    title="Update balance"
-    onBack={onBack}
-    backLabel={backLabel}
-    initialFocusId={id}
-    footer={
-      <ModalActions
-        cancel={{ onClick: form.close }}
-        confirm={{
-          label: 'Save balance',
-          onClick: form.save,
-          disabled: !form.canSave,
-          loading: form.saving
-        }}
-      />
-    }>
-    {summary}
-    <div>
-      <Label tone="muted" htmlFor={id}>
-        Balance now
-      </Label>
-      <AmountInput
-        id={id}
-        value={form.draft}
-        onChange={event => form.setDraft(event.target.value)}
-        onKeyDown={event => {
-          if (event.key === 'Enter') form.save();
-        }}
-        placeholder="0.00"
-        invalid={!!form.error}
-        aria-describedby={form.error ? `${id}-error` : `${id}-hint`}
-      />
-      {form.error ? (
-        <FieldError id={`${id}-error`}>{form.error}</FieldError>
-      ) : (
-        <FieldHint id={`${id}-hint`}>{hint}</FieldHint>
-      )}
-    </div>
-    {children}
-  </Modal>
-);
+}: BalanceDialogProps) => {
+  const fieldProps = {
+    id,
+    onKeyDown: (event: KeyboardEvent) => {
+      if (event.key === 'Enter') form.save();
+    },
+    placeholder: '0.00',
+    invalid: !!form.error,
+    'aria-describedby': form.error ? `${id}-error` : `${id}-hint`
+  };
+
+  return (
+    <Modal
+      open={form.open}
+      onOpenChange={next => (next ? undefined : form.close())}
+      title="Update balance"
+      onBack={onBack}
+      backLabel={backLabel}
+      initialFocusId={id}
+      footer={
+        <ModalActions
+          cancel={{ onClick: form.close }}
+          confirm={{
+            label: 'Save balance',
+            onClick: form.save,
+            disabled: !form.canSave,
+            loading: form.saving
+          }}
+        />
+      }>
+      {summary}
+      <div>
+        <Label tone="muted" htmlFor={id}>
+          Balance now
+        </Label>
+        {form.signed ? (
+          <BalanceInput {...fieldProps} value={form.draft} onValueChange={form.setDraft} />
+        ) : (
+          <AmountInput
+            {...fieldProps}
+            value={form.draft}
+            onChange={event => form.setDraft(event.target.value)}
+          />
+        )}
+        {form.error ? (
+          <FieldError id={`${id}-error`}>{form.error}</FieldError>
+        ) : (
+          <FieldHint id={`${id}-hint`}>{hint}</FieldHint>
+        )}
+      </div>
+      {children}
+    </Modal>
+  );
+};

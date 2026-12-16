@@ -68,16 +68,21 @@ export const useDashboard = (budget: Budget) => {
   // With only the account pay lands in counting, the bank balance is its balance, edited in place.
   // Once more count, the pencil opens each one's balance instead.
   const bankBalanceDialog = useBankBalanceDialog({ budgetId: budget.id, accounts: counted });
-  const inPlace = useMoneyEditor(budget.bankBalance, balance =>
-    current
-      ? updateAccount({ variables: { id: current.id, input: { balance } } }).catch(showErrorToast)
-      : Promise.resolve()
-  );
+  const inPlace = useMoneyEditor({
+    value: budget.bankBalance,
+    save: balance =>
+      current
+        ? updateAccount({ variables: { id: current.id, input: { balance } } }).catch(showErrorToast)
+        : Promise.resolve(),
+    signed: true
+  });
   const balanceEditor =
     counted.length > 1 ? { ...inPlace, editing: false, start: bankBalanceDialog.start } : inPlace;
-  const incomeEditor = useMoneyEditor(budget.monthlyIncome, monthlyIncome =>
-    updateBudget({ variables: { id: budget.id, input: { monthlyIncome } } }).catch(showErrorToast)
-  );
+  const incomeEditor = useMoneyEditor({
+    value: budget.monthlyIncome,
+    save: monthlyIncome =>
+      updateBudget({ variables: { id: budget.id, input: { monthlyIncome } } }).catch(showErrorToast)
+  });
 
   return {
     // Each payment's notes, for the note chip by its name and its menu

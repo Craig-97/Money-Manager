@@ -2,7 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { formatLongDate } from '../dates';
 import { getInitials } from './initials';
 import { joinNames } from './joinNames';
-import { formatBalance, formatMoney, formatPayment, parseMoney } from './money';
+import {
+  formatBalance,
+  formatMoney,
+  formatMoneyInput,
+  formatPayment,
+  isOverdrawnInput,
+  parseBalance,
+  parseMoney,
+  toggleBalanceSign
+} from './money';
 import { ordinal } from './ordinal';
 import { plural } from './plural';
 
@@ -68,6 +77,37 @@ describe('money', () => {
     expect(parseMoney('12.345')).toBeNull();
     expect(parseMoney('abc')).toBeNull();
     expect(parseMoney('')).toBeNull();
+    expect(parseMoney('-50')).toBeNull();
+  });
+
+  it('reads balances below £0, however the minus is typed', () => {
+    expect(parseBalance('-50')).toBe(-50);
+    expect(parseBalance('−50')).toBe(-50);
+    expect(parseBalance('-£1,234.56')).toBe(-1234.56);
+    expect(parseBalance('£-12.5')).toBe(-12.5);
+    expect(parseBalance(' − 20 ')).toBe(-20);
+    expect(parseBalance('1,250.00')).toBe(1250);
+    expect(parseBalance('-0')).toBe(0);
+    expect(Object.is(parseBalance('-0'), -0)).toBe(false);
+    expect(parseBalance('-')).toBeNull();
+    expect(parseBalance('--50')).toBeNull();
+    expect(parseBalance('50-')).toBeNull();
+    expect(parseBalance('abc')).toBeNull();
+  });
+
+  it('reads back a balance below £0 as its field starts it', () => {
+    expect(parseBalance(formatMoneyInput(-50))).toBe(-50);
+    expect(parseBalance(formatMoneyInput(-1234.5))).toBe(-1234.5);
+  });
+
+  it('flips the sign of a balance as typed', () => {
+    expect(toggleBalanceSign('50')).toBe('-50');
+    expect(toggleBalanceSign('-50')).toBe('50');
+    expect(toggleBalanceSign('−50')).toBe('50');
+    expect(toggleBalanceSign('')).toBe('-');
+    expect(isOverdrawnInput('-50')).toBe(true);
+    expect(isOverdrawnInput('£−5')).toBe(true);
+    expect(isOverdrawnInput('50')).toBe(false);
   });
 });
 

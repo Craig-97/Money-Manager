@@ -1,6 +1,6 @@
 import { Plus, RotateCcw } from 'lucide-react';
 import { InfoNote } from '~/components/feedback';
-import { AmountInput, FieldError, TextInput } from '~/components/form';
+import { BalanceInput, FieldError, TextInput } from '~/components/form';
 import { Button } from '~/components/ui';
 import { cn } from '~/lib/cn';
 import { formatBalance } from '~/lib/format';
@@ -78,11 +78,11 @@ export const AccountsStep = ({ setup, errors }: { setup: SetupState; errors: Acc
             className={isDesktop ? questionClasses : fieldLabelClasses}>
             Balance now
           </label>
-          <AmountInput
+          <BalanceInput
             id="setup-balance"
             size="hero"
             value={values.balance}
-            onChange={event => setup.update('balance', event.target.value)}
+            onValueChange={balance => setup.update('balance', balance)}
             invalid={!!errors.balance}
             aria-describedby={
               errors.balance ? 'setup-balance-error setup-balance-help' : 'setup-balance-help'

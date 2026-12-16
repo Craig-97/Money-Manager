@@ -1,16 +1,23 @@
 import { KeyboardEvent, useState } from 'react';
-import { formatMoneyInput, parseMoney } from '~/lib/format';
+import { formatMoneyInput, parseBalance, parseMoney } from '~/lib/format';
+
+interface Options {
+  value: number;
+  save: (amount: number) => Promise<unknown>;
+  // A balance, which can be below £0; income can't
+  signed?: boolean;
+}
 
 /*
  * Editing an amount in place: Enter or the tick saves, Escape or the cross cancels. An amount
  * that isn't a number keeps the field open.
  */
-export const useMoneyEditor = (value: number, save: (amount: number) => Promise<unknown>) => {
+export const useMoneyEditor = ({ value, save, signed = false }: Options) => {
   const [draft, setDraft] = useState<string | null>(null);
 
   const commit = async () => {
     if (draft === null) return;
-    const amount = parseMoney(draft);
+    const amount = signed ? parseBalance(draft) : parseMoney(draft);
     if (amount === null) return;
     setDraft(null);
     if (amount !== value) await save(amount);

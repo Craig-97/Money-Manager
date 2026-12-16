@@ -1,7 +1,7 @@
 import { AccountInterestInput, AccountKind, InterestFrequency } from '~/graphql/generated';
 import { AccountInterest, pendingInterest } from '~/lib/accounts';
 import { parseIsoDate, toIsoDate } from '~/lib/dates';
-import { formatMoneyInput, parseMoney } from '~/lib/format';
+import { formatMoneyInput, parseBalance, parseMoney } from '~/lib/format';
 import { LOGO_INVALID, logoIconUrl, readLogoInput } from '~/lib/icons';
 
 /* An account's fields as typed, shared by the account dialog and setup */
@@ -181,7 +181,8 @@ export const checkAccountDraft = (
   { submitted, today, before }: { submitted: boolean; today: Date; before?: InterestDraft }
 ) => {
   const name = draft.name.trim();
-  const balance = parseMoney(draft.balance);
+  // Below £0 when it's overdrawn
+  const balance = parseBalance(draft.balance);
   const purpose = draft.purpose.trim();
   const spending = draft.kind === 'SPENDING';
   const interest = checkInterestDraft(draft.interest, { today, before });

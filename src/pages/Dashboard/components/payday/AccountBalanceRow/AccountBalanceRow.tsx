@@ -1,5 +1,5 @@
 import { AccountIcon } from '~/components/accounts';
-import { AmountInput } from '~/components/form';
+import { BalanceInput, FieldError } from '~/components/form';
 import { cn } from '~/lib/cn';
 import { PaydayPrompt } from '../../../hooks/usePaydayPrompt';
 
@@ -25,14 +25,21 @@ export const AccountBalanceRow = ({ row, desktop, className }: AccountBalanceRow
         )}>
         {row.sub}
       </span>
+      {row.error ? (
+        <FieldError id={`payday-savings-${row.account.id}-error`} className="mt-0.5">
+          {row.error}
+        </FieldError>
+      ) : null}
     </span>
-    <AmountInput
+    <BalanceInput
       id={`payday-savings-${row.account.id}`}
       value={row.value}
-      onChange={event => row.setValue(event.target.value)}
+      onValueChange={row.setValue}
+      invalid={!!row.error}
+      aria-describedby={row.error ? `payday-savings-${row.account.id}-error` : undefined}
       boxClassName={cn(
         'h-12 shrink-0 rounded-[14px] bg-surface px-3',
-        desktop ? 'w-[150px]' : 'w-[132px]'
+        desktop ? 'w-[176px]' : 'w-[152px]'
       )}
       className="text-right text-base"
     />

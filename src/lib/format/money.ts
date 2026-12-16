@@ -50,5 +50,25 @@ export const parseMoney = (value: string) => {
   return roundPence(Number(cleaned));
 };
 
+// A minus at the start, before or after the £: a hyphen, as typed and as formatMoneyInput writes
+// it, or the real minus sign the app shows
+const LEADING_MINUS = /^(\s*£?\s*)[-−]/;
+
+/* What someone typed in a balance field, which can be below £0 -> pounds to the penny, or null */
+export const parseBalance = (value: string) => {
+  const negative = LEADING_MINUS.test(value);
+  const amount = parseMoney(value.replace(LEADING_MINUS, '$1'));
+  if (amount === null) return null;
+  // "-0" is £0, not −£0
+  return negative && amount !== 0 ? -amount : amount;
+};
+
+/* Whether a balance as typed is below £0, for the sign button */
+export const isOverdrawnInput = (value: string) => LEADING_MINUS.test(value);
+
+/* A balance as typed with its sign flipped, for keypads with no minus key: "50" <-> "-50" */
+export const toggleBalanceSign = (value: string) =>
+  LEADING_MINUS.test(value) ? value.replace(LEADING_MINUS, '$1') : `-${value.trimStart()}`;
+
 // Money is kept in pounds, so sums are rounded back to whole pence
 export const roundPence = (amount: number) => Math.round(amount * 100) / 100;

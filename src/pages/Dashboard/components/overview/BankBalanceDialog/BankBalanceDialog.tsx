@@ -1,5 +1,5 @@
 import { AccountIcon } from '~/components/accounts';
-import { AmountInput } from '~/components/form';
+import { BalanceInput } from '~/components/form';
 import { Modal, ModalActions, PageLink } from '~/components/ui';
 import { ROUTES } from '~/constants';
 import { isStale, updatedText } from '~/lib/accounts';
@@ -54,11 +54,11 @@ export const BankBalanceDialog = ({ dialog, today }: { dialog: Dialog; today: Da
               {updatedText(account, today)}
             </span>
           </span>
-          <AmountInput
+          <BalanceInput
             id={`balance-${account.id}`}
             value={value}
-            onChange={event => setValue(event.target.value)}
-            boxClassName="w-[148px] shrink-0 md:w-[168px]"
+            onValueChange={setValue}
+            boxClassName="w-[160px] shrink-0 md:w-[184px]"
           />
         </div>
       ))}

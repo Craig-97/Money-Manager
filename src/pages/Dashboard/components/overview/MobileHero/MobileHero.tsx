@@ -1,4 +1,5 @@
 import { Calendar, Check, PenLine, Plus, TriangleAlert, X } from 'lucide-react';
+import { SignToggle } from '~/components/form';
 import { tourTarget } from '~/components/tour';
 import { Button, HeroTile } from '~/components/ui';
 import { cn } from '~/lib/cn';
@@ -104,6 +105,11 @@ export const MobileHero = ({ dashboard }: { dashboard: Dashboard }) => {
                 onKeyDown={editor.onKeyDown}
                 aria-describedby="balance-edit-mobile-hint"
                 className="w-full min-w-0 flex-1 border-0 bg-transparent px-1 num text-lg leading-none font-extrabold tracking-[-0.03em] text-hero-text outline-none"
+              />
+              <SignToggle
+                value={editor.draft}
+                onChange={editor.setDraft}
+                className="size-10 border-hero-muted bg-transparent text-hero-text hover:bg-hero-chip hover:text-hero-text"
               />
               <button
                 type="button"
