@@ -695,6 +695,31 @@ describe('a debt paid off', () => {
 
     expect(await screen.findByText('Deleted Old loan')).toBeInTheDocument();
   });
+
+  it('puts back only what the last payment took when it is undone', async () => {
+    const last = debt({
+      id: 'loan',
+      name: 'Old loan',
+      amount: 100,
+      firstPaymentDate: '2025-10-15',
+      figures: { balance: 30, startingBalance: 1200, apr: 0 },
+      fields: { nextDueDate: apiDate('2026-10-15') }
+    });
+    const { user, api } = renderDebts('/recurring', [last]);
+
+    await user.click(await screen.findByRole('button', { name: 'More actions for Old loan' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Mark as paid' }));
+    expect(await screen.findByText('Old loan is paid off')).toBeInTheDocument();
+    // Only the £30 owed came off, and the payment has ended
+    expect(api.callsTo('MarkPaymentsPaid')).toHaveLength(1);
+
+    await user.click(await screen.findByRole('button', { name: 'More actions for Old loan' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Mark as unpaid' }));
+
+    expect(
+      await screen.findByText('Old loan marked as unpaid · £30.00 added to your balance')
+    ).toBeInTheDocument();
+  });
 });
 
 describe('debts on the dashboard', () => {
