@@ -2,6 +2,7 @@ import { useForm, useFormState } from 'react-hook-form';
 import { z } from 'zod';
 import { useMutation } from '@apollo/client/react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { preloadSignedInApp } from '~/app/routes/pageModules';
 import { ERRORS } from '~/constants';
 import { LoginDocument } from '~/graphql/generated';
 import { useStartSession } from '~/hooks/useStartSession';
@@ -27,6 +28,8 @@ export const useSignInForm = () => {
   const { setError, setValue } = form;
 
   const onSubmit = form.handleSubmit(async variables => {
+    // The shell and dashboard download while the server checks the password
+    preloadSignedInApp();
     try {
       const { data } = await login({ variables });
       if (data) startSession(data.login);
