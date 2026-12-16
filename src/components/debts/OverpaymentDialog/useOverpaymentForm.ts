@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DebtPayment } from '~/lib/debts';
-import { formatMoney, parseMoney } from '~/lib/format';
+import { amountProblem, formatMoney, parseMoney } from '~/lib/format';
 
 /*
  * The overpayment form: which debt and how much. It starts afresh each time the dialog opens, on the
@@ -37,7 +37,7 @@ export const useOverpaymentForm = ({ debts, debtId, formKey, onOverpay, onDone }
   const left = debt?.debt.balance ?? 0;
   const problem =
     amount === null || amount <= 0
-      ? 'Enter an amount above £0'
+      ? amountProblem(amountText)
       : amount > left
         ? `That's more than the ${formatMoney(left)} left`
         : null;

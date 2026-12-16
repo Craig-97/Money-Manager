@@ -50,6 +50,15 @@ export const parseMoney = (value: string) => {
   return roundPence(Number(cleaned));
 };
 
+// A number with a third decimal place or more, e.g. "5.555": an amount in pounds, but not to the penny
+const PAST_PENCE = /^\d*\.\d{3,}$/;
+
+/* Why an amount field's text isn't an amount above £0, for the field's error */
+export const amountProblem = (value: string) =>
+  PAST_PENCE.test(value.replace(/[£,\s]/g, ''))
+    ? 'Amounts go to the penny: use up to two decimal places'
+    : 'Enter an amount above £0';
+
 // A minus at the start, before or after the £: a hyphen, as typed and as formatMoneyInput writes
 // it, or the real minus sign the app shows
 const LEADING_MINUS = /^(\s*£?\s*)[-−]/;

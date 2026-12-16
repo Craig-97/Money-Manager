@@ -242,6 +242,22 @@ describe('dashboard', () => {
     expect(within(dialog).getByRole('button', { name: 'Add payment' })).toBeDisabled();
   });
 
+  it('says an amount past the penny needs two decimal places, not that it is £0', async () => {
+    const { user } = renderDashboard();
+
+    await user.click(await screen.findByRole('button', { name: 'Recurring payment' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add recurring payment' });
+    await user.type(within(dialog).getByLabelText('Name'), 'Gym');
+    await user.type(within(dialog).getByLabelText('Amount'), '5.555');
+    await user.tab();
+
+    expect(
+      within(dialog).getByText('Amounts go to the penny: use up to two decimal places')
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByText('Enter an amount above £0')).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Add payment' })).toBeDisabled();
+  });
+
   it('edits the bank balance in place', async () => {
     const { user, api } = renderDashboard();
 

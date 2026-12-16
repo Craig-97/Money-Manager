@@ -6,7 +6,7 @@ import { useBudget } from '~/hooks/useBudget';
 import { usePayCycle } from '~/hooks/usePayCycle';
 import { forFreeToSpend } from '~/lib/accounts';
 import { formatShortDate, parseIsoDate, toIsoDate } from '~/lib/dates';
-import { formatMoney, formatMoneyInput, parseMoney } from '~/lib/format';
+import { amountProblem, formatMoney, formatMoneyInput, parseMoney } from '~/lib/format';
 import {
   dueInfo,
   earliestNewDate,
@@ -135,7 +135,7 @@ export const useQuickEditDialog = () => {
     recurring,
     amount,
     setAmount,
-    amountError: amount && !amountOk ? 'Enter an amount above £0' : undefined,
+    amountError: amount && !amountOk ? amountProblem(amount) : undefined,
     date,
     setDate,
     earliest: toIsoDate(earliest),

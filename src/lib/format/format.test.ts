@@ -3,6 +3,7 @@ import { formatLongDate } from '../dates';
 import { getInitials } from './initials';
 import { joinNames } from './joinNames';
 import {
+  amountProblem,
   formatBalance,
   formatMoney,
   formatMoneyInput,
@@ -68,6 +69,17 @@ describe('money', () => {
     expect(formatBalance(-12.5)).toBe('−£12.50');
     expect(formatPayment(10)).toBe('+£10.00');
     expect(formatPayment(-750)).toBe('£750.00');
+  });
+
+  it('says why an amount field is wrong', () => {
+    expect(amountProblem('5.555')).toBe('Amounts go to the penny: use up to two decimal places');
+    expect(amountProblem('£1,000.999')).toBe(
+      'Amounts go to the penny: use up to two decimal places'
+    );
+    expect(amountProblem('.001')).toBe('Amounts go to the penny: use up to two decimal places');
+    expect(amountProblem('0')).toBe('Enter an amount above £0');
+    expect(amountProblem('')).toBe('Enter an amount above £0');
+    expect(amountProblem('abc')).toBe('Enter an amount above £0');
   });
 
   it('reads amounts typed into a field', () => {
