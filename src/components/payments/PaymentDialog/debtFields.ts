@@ -1,8 +1,9 @@
 import { PaymentFrequency } from '~/graphql/generated';
 import { formatMonthYear } from '~/lib/dates';
 import { monthFromNow, simulatePayoff } from '~/lib/debts';
-import { formatMoney, roundPence } from '~/lib/format';
+import { formatMoney, parseMoney, roundPence } from '~/lib/format';
 import { PER_MONTH, PER_PERIOD } from '~/lib/payments';
+import { PaymentFormValues } from './paymentFormValues';
 
 // A rate with up to two decimal places, e.g. 24.9 or 6.95
 const APR_INPUT = /^\d+(\.\d{0,2})?$|^\.\d{1,2}$/;
@@ -50,5 +51,34 @@ export const paidOffRow = (
   }
   return row(
     `About ${formatMonthYear(monthFromNow(today, months))} at ${money(amount)} ${PER_PERIOD[frequency]}`
+  );
+};
+
+/*
+ * A debt's figures as the API takes them, or null when it isn't one or they aren't filled in yet.
+ * With no rate end they leave it out, which keeps one that's saved; given what the form started
+ * with, null clears a saved one.
+ */
+export const debtFields = (values: PaymentFormValues, before?: PaymentFormValues) => {
+  const balance = parseMoney(values.balance);
+  const apr = parseApr(values.apr);
+  if (!values.tracked || balance === null || apr === null) return null;
+  const rateEndsOn = values.rateEnds || (before?.rateEnds ? null : undefined);
+  return {
+    balance,
+    apr,
+    startingBalance: values.started.trim() ? parseMoney(values.started) : null,
+    ...(rateEndsOn === undefined ? {} : { rateEndsOn })
+  };
+};
+
+export const sameDebt = (a: PaymentFormValues, b: PaymentFormValues) => {
+  const x = debtFields(a);
+  const y = debtFields(b);
+  return (
+    x?.balance === y?.balance &&
+    x?.apr === y?.apr &&
+    x?.startingBalance === y?.startingBalance &&
+    x?.rateEndsOn === y?.rateEndsOn
   );
 };

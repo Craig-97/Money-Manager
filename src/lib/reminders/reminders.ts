@@ -172,11 +172,11 @@ export const inTime = (days: number) => {
 const dueText = (payment: Payment, days: number) =>
   `${payment.type === 'INCOME' ? 'comes in' : 'is due'} ${inTime(days)}`;
 
-// Recurring payments' next dates, and one-offs not paid yet
 /* Still to pay: a recurring payment with a next date, or a one-off not yet paid */
 export const isStillDue = (payment: Payment) =>
   payment.kind === 'recurring' ? !!payment.dueDate : !!payment.dueDate && !payment.paidAt;
 
+// Recurring payments' next dates, and one-offs not paid yet
 const paymentEvents = ({ payments, notes, today }: ReminderSources) =>
   payments.flatMap((payment): Omit<Reminder, 'read'>[] => {
     if (!payment.dueDate || !isStillDue(payment)) return [];

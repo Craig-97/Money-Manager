@@ -236,14 +236,14 @@ export const toPayments = (
   ];
 };
 
-/*
- * The account a payment moves money into when that counts too, so it isn't spent and the totals
- * leave it out: "Joint bills". Null for anything else.
- */
 /* A payment that repeats, rather than a one-off */
 export const isRecurring = (payment: Payment): payment is RecurringPayment =>
   payment.kind === 'recurring';
 
+/*
+ * The account a payment moves money into when that counts too, so it isn't spent and the totals
+ * leave it out: "Joint bills". Null for anything else.
+ */
 export const movesTo = (payment: Payment) =>
   payment.kind === 'recurring' && payment.into?.counts ? payment.into.name : null;
 

@@ -1,15 +1,27 @@
 import { describe, expect, it, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { useAuthStore } from '~/state/auth';
 import { createFakeApi, DEFAULT_BUDGET, DEFAULT_USER } from '~/test/fakeApi';
 import { findPageHeading } from '~/test/queries';
-import { renderApp } from '~/test/renderApp';
+import { renderApp, testSession } from '~/test/renderApp';
 
 describe('routing', () => {
   it('sends signed-out people to sign in', async () => {
     renderApp({ route: '/dashboard', session: null });
 
     expect(await findPageHeading('Welcome back')).toBeInTheDocument();
+  });
+
+  it('returns to the whole address after signing in, including its query and hash', async () => {
+    const { router } = renderApp({ route: '/notes?q=rent#top', session: null });
+    expect(await findPageHeading('Welcome back')).toBeInTheDocument();
+
+    act(() => useAuthStore.setState({ session: testSession() }));
+
+    expect(await findPageHeading('Notes')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/notes');
+    expect(router.state.location.search).toBe('?q=rent');
+    expect(router.state.location.hash).toBe('#top');
   });
 
   it('shows the landing page at home when signed out', async () => {
