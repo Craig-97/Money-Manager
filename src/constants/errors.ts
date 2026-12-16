@@ -13,7 +13,9 @@ export const ERRORS = {
   INVALID_PASSWORD: 'INVALID_PASSWORD',
   PASSWORD_RESET_TOKEN_INVALID: 'PASSWORD_RESET_TOKEN_INVALID',
   // An input the API turned down, e.g. an overpayment bigger than what's left
-  BAD_USER_INPUT: 'BAD_USER_INPUT'
+  BAD_USER_INPUT: 'BAD_USER_INPUT',
+  // An operation that asks for something the API doesn't have, e.g. a field from a newer version
+  GRAPHQL_VALIDATION_FAILED: 'GRAPHQL_VALIDATION_FAILED'
 } as const;
 
 export type ErrorCode = (typeof ERRORS)[keyof typeof ERRORS];
