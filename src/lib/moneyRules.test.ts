@@ -11,8 +11,7 @@ import { pendingDebtInterest } from './debts/debts';
 import { payTowardsDebt } from './debts/payments';
 import { getPaydays } from './payday';
 import { goesOutOn } from './payments/nonWorkingDay';
-import * as recurrence from './payments/recurrence';
-import { nextOccurrence, occurrence, Schedule } from './payments/recurrence';
+import { nextOccurrence, occurrence, scheduledFor } from './payments/recurrence';
 import { day } from '~/test/dates';
 import rules from '~/test/moneyRules.json';
 
@@ -110,21 +109,6 @@ const iso = (date: Date | null) => (date ? toIsoDate(date) : null);
 // What a debt is owed and has built up, as the API sends it
 const owed = (debt: Debt) => ({ ...debt, accruedTo: day(debt.accruedTo) });
 
-/*
- * Paying a debt on dates takes the days to count from, as the API does. This is how it's called
- * once the app counts interest by the day (Money-Manager#51); until then the examples that use
- * it wait, so it's only reached by the ones that don't.
- */
-type PayOnDates = (
-  debt: ReturnType<typeof owed>,
-  options: { amount: number; dates: Date[]; since: Date }
-) => { interest: number; reduction: number; balanceAfter: number };
-const payOnDates = payTowardsDebt as unknown as PayOnDates;
-
-// The scheduled date for the day a payment goes out, added by Money-Manager#51
-const scheduledFor = (recurrence as unknown as { scheduledFor: (s: Schedule, d: Date) => Date })
-  .scheduledFor;
-
 describe('the money rules shared with the API', () => {
   describe('the dates a recurring payment falls on', () => {
     eachExample(examples.recurrence.occurrences, ({ first, frequency, expect: dates }) => {
@@ -172,7 +156,7 @@ describe('the money rules shared with the API', () => {
 
   describe('paying towards a debt', () => {
     eachExample(examples.debtPayments, ({ debt, amount, dates, expect: result }) => {
-      const paid = payOnDates(owed(debt), {
+      const paid = payTowardsDebt(owed(debt), {
         amount,
         dates: dates.map(day),
         since: day(debt.accruedTo)
@@ -190,7 +174,7 @@ describe('the money rules shared with the API', () => {
         day(goesOut)
       );
 
-      const paid = payOnDates(owed(debt), {
+      const paid = payTowardsDebt(owed(debt), {
         amount,
         dates: [scheduled],
         since: day(debt.accruedTo)
