@@ -66,45 +66,52 @@ export default async () => {
   };
   const replSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
   const uri = replSet.getUri();
-
-  const api = start({
-    cwd: apiDir,
-    args: [path.join(apiDir, 'node_modules', 'tsx', 'dist', 'cli.mjs'), 'server.ts'],
-    env: {
-      NODE_ENV: 'development',
-      PORT: String(API_PORT),
-      // Both names, so whichever the API picks is the in-memory one
-      MONGODB_DEV_CONNECTION_STRING: uri,
-      MONGODB_CONNECTION_STRING: uri,
-      JWT_KEY: 'e2e-throwaway-key-not-used-anywhere-else',
-      CLIENT_URL: APP_URL,
-      CORS_ORIGINS: '',
-      TRUST_PROXY: '',
-      SMTP_HOST: '',
-      SMTP_USER: '',
-      SMTP_PASS: '',
-      // No call to gov.uk: payday moves for weekends only
-      BANK_HOLIDAYS_URL: '',
-      LOG_LEVEL: 'warn'
-    }
-  });
-  await waitFor(`${API_URL}/graphql`, { name: 'The API', child: api });
-
-  const app = start({
-    cwd: process.cwd(),
-    args: [
-      path.join(process.cwd(), 'node_modules', 'vite', 'bin', 'vite.js'),
-      'preview',
-      '--port',
-      String(APP_PORT),
-      '--strictPort'
-    ],
-    env: { API_PROXY_TARGET: API_URL }
-  });
-  await waitFor(APP_URL, { name: 'The app', child: app });
-
-  return async () => {
+  const stopAll = async () => {
     for (const child of children) child.kill();
     await replSet.stop();
   };
+
+  try {
+    const api = start({
+      cwd: apiDir,
+      args: [path.join(apiDir, 'node_modules', 'tsx', 'dist', 'cli.mjs'), 'server.ts'],
+      env: {
+        NODE_ENV: 'development',
+        PORT: String(API_PORT),
+        // Both names, so whichever the API picks is the in-memory one
+        MONGODB_DEV_CONNECTION_STRING: uri,
+        MONGODB_CONNECTION_STRING: uri,
+        JWT_KEY: 'e2e-throwaway-key-not-used-anywhere-else',
+        CLIENT_URL: APP_URL,
+        CORS_ORIGINS: '',
+        TRUST_PROXY: '',
+        SMTP_HOST: '',
+        SMTP_USER: '',
+        SMTP_PASS: '',
+        // No call to gov.uk: payday moves for weekends only
+        BANK_HOLIDAYS_URL: '',
+        LOG_LEVEL: 'warn'
+      }
+    });
+    await waitFor(`${API_URL}/graphql`, { name: 'The API', child: api });
+
+    const app = start({
+      cwd: process.cwd(),
+      args: [
+        path.join(process.cwd(), 'node_modules', 'vite', 'bin', 'vite.js'),
+        'preview',
+        '--port',
+        String(APP_PORT),
+        '--strictPort'
+      ],
+      env: { API_PROXY_TARGET: API_URL }
+    });
+    await waitFor(APP_URL, { name: 'The app', child: app });
+
+    return stopAll;
+  } catch (error) {
+    // Playwright doesn't run the teardown when setup fails, so nothing is left running
+    await stopAll();
+    throw error;
+  }
 };
