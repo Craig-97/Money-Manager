@@ -1398,20 +1398,18 @@ export const createFakeApi = ({
       payment.debt.balance = roundPence(payment.debt.balance - input.amount);
       const account = accountFor(payment.account);
       moveInto(account, -input.amount);
-      addRecord(
-        payment,
-        fakeRecord('OVERPAYMENT', {
-          dates: [apiDateFromToday(0)],
-          balanceChange: -input.amount,
-          account,
-          debt: {
-            interest: 0,
-            reduction: input.amount,
-            balanceAfter: payment.debt.balance
-          }
-        })
-      );
-      return { budget: current, success: true };
+      const record = fakeRecord('OVERPAYMENT', {
+        dates: [apiDateFromToday(0)],
+        balanceChange: -input.amount,
+        account,
+        debt: {
+          interest: 0,
+          reduction: input.amount,
+          balanceAfter: payment.debt.balance
+        }
+      });
+      addRecord(payment, record);
+      return { budget: current, success: true, recordId: record.id };
     },
     undoDebtOverpayment: ({ input }: Args) => {
       const current = requireBudget();

@@ -172,7 +172,7 @@ type Mutation {
   """
   Pays extra off a debt: it comes off the debt's balance and off the bank balance
   """
-  logDebtOverpayment(input: LogDebtOverpaymentInput!): BudgetResponse!
+  logDebtOverpayment(input: LogDebtOverpaymentInput!): LogDebtOverpaymentResponse!
 
   """
   Takes back an overpayment from this cycle, putting it back on the debt and the bank balance
@@ -421,6 +421,16 @@ input StartPaydayCycleInput {
 type BudgetResponse {
   budget: Budget
   success: Boolean!
+}
+
+type LogDebtOverpaymentResponse {
+  budget: Budget
+  success: Boolean!
+
+  """
+  The record of the overpayment just made, which undoDebtOverpayment takes back
+  """
+  recordId: ID
 }
 
 enum AccountKind {

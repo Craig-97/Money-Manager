@@ -358,6 +358,14 @@ export type LogDebtOverpaymentInput = {
   recurringPaymentId: Scalars['ID']['input'];
 };
 
+export type LogDebtOverpaymentResponse = {
+  __typename: 'LogDebtOverpaymentResponse';
+  budget: Maybe<Budget>;
+  /** The record of the overpayment just made, which undoDebtOverpayment takes back */
+  recordId: Maybe<Scalars['ID']['output']>;
+  success: Scalars['Boolean']['output'];
+};
+
 export type MarkPaymentsPaidInput = {
   budgetId: Scalars['ID']['input'];
   /** Marked paid; they stay until the next payday, so paying can be undone */
@@ -403,7 +411,7 @@ export type Mutation = {
   deleteCurrentUser: UserResponse;
   deleteNote: DeleteResponse;
   /** Pays extra off a debt: it comes off the debt's balance and off the bank balance */
-  logDebtOverpayment: BudgetResponse;
+  logDebtOverpayment: LogDebtOverpaymentResponse;
   /** Signs in and sets the httpOnly refresh cookie */
   login: AuthData;
   /** Ends this device's session and clears its cookie */
