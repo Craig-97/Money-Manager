@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
+import { startOfToday, toIsoDate } from '~/lib/dates';
 import { apiDate, apiDateFromToday } from '~/test/dates';
 import { holdExitAnimations } from '~/test/exitAnimation';
 import { FakeBudget, fakeRecord, freshBudget } from '~/test/fakeApi';
@@ -82,7 +83,15 @@ describe('dashboard', () => {
       await screen.findByText('Netflix marked as paid · £20.00 off your balance')
     ).toBeInTheDocument();
     expect(api.callsTo('MarkPaymentsPaid')).toEqual([
-      { input: { budgetId: 'budget-1', recurringPaymentIds: ['netflix'], oneOffPaymentIds: [] } }
+      {
+        input: {
+          budgetId: 'budget-1',
+          recurringPayments: [
+            { recurringPaymentId: 'netflix', nextDueDate: toIsoDate(startOfToday()) }
+          ],
+          oneOffPaymentIds: []
+        }
+      }
     ]);
     // It comes off the balance and out of what's still due, so free to spend stays the same
     expect(within(freeToSpend()).getByText('£980.00')).toBeInTheDocument();
@@ -1247,7 +1256,31 @@ describe('alerts', () => {
 
     await waitFor(() =>
       expect(api.callsTo('MarkPaymentsPaid')[0]).toMatchObject({
-        input: { recurringPaymentIds: ['spotify'] }
+        input: { recurringPayments: [{ recurringPaymentId: 'spotify', nextDueDate: '2026-10-07' }] }
+      })
+    );
+  });
+
+  it('sends the date its schedule gives, not the day it goes out after moving off a weekend', async () => {
+    const data = renewedBudget();
+    data.recurringPayments.push({
+      ...data.recurringPayments[0],
+      id: 'spotify',
+      name: 'Spotify',
+      firstPaymentDate: apiDate('2026-01-03'),
+      // A Saturday, so it goes out on the Friday before
+      nextDueDate: apiDate('2026-10-03'),
+      nonWorkingDay: 'BEFORE'
+    });
+    const { user, api } = renderDashboard(data);
+
+    const alerts = await screen.findByRole('region', { name: 'Alerts' });
+    const overdue = within(alerts).getByRole('region', { name: 'Spotify is overdue' });
+    await user.click(within(overdue).getByRole('button', { name: 'Mark as paid' }));
+
+    await waitFor(() =>
+      expect(api.callsTo('MarkPaymentsPaid')[0]).toMatchObject({
+        input: { recurringPayments: [{ recurringPaymentId: 'spotify', nextDueDate: '2026-10-03' }] }
       })
     );
   });

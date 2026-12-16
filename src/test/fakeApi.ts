@@ -1289,9 +1289,18 @@ export const createFakeApi = ({
       const current = requireBudget();
       const change = (p: { amount: number; type: string }) =>
         p.type === 'INCOME' ? p.amount : -p.amount;
-      for (const id of input.recurringPaymentIds) {
+      // As the API: each recurring payment once, with the date being paid. Without a date it pays
+      // the next one; one already paid is left alone.
+      const dates = new Map<string, string | null>();
+      for (const { recurringPaymentId, nextDueDate } of input.recurringPayments ?? [])
+        if (!dates.has(recurringPaymentId)) dates.set(recurringPaymentId, nextDueDate);
+      for (const id of input.recurringPaymentIds ?? []) if (!dates.has(id)) dates.set(id, null);
+      for (const [id, date] of dates) {
         const payment = findRecurring(id);
         if (!payment.nextDueDate) continue;
+        const next = toIsoDate(fromApiDate(payment.nextDueDate)!);
+        if (date && next > date) continue;
+        if (date && next < date) throw apiError('PAYMENT_DATE_CHANGED');
         let debt: FakeRecord['debt'] = null;
         if (payment.debt) {
           debt = payTowardsDebt(payment.debt, {

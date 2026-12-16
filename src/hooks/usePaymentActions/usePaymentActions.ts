@@ -12,6 +12,17 @@ import { formatMoney, roundPence } from '~/lib/format';
 import { Payment, RecurringPayment, repeatsInCycle } from '~/lib/payments';
 import { showErrorToast, showToast } from '~/state/toast';
 
+/*
+ * Each recurring payment with the date being paid: the one its schedule gives, not the day it goes
+ * out after moving off a weekend. If that date's been paid already, the API changes nothing, so
+ * sending it twice is safe. One with no date left has nothing to pay.
+ */
+const datesToPay = (payments: readonly Payment[]) =>
+  payments.flatMap(payment => {
+    const date = payment.kind === 'recurring' ? (payment.movedFrom ?? payment.dueDate) : null;
+    return date ? [{ recurringPaymentId: payment.id, nextDueDate: toIsoDate(date) }] : [];
+  });
+
 const idsOf = (payments: readonly Payment[], kind: Payment['kind']) =>
   payments.filter(payment => payment.kind === kind).map(payment => payment.id);
 
@@ -48,7 +59,7 @@ export const usePaymentActions = (budgetId: string) => {
   const [deleteOneOffs] = useMutation(BatchDeleteOneOffPaymentsDocument);
 
   /*
-   * Marks payments paid, taking them off the bank balance: a recurring payment has its next date
+   * Marks payments paid, taking them off the bank balance: a recurring payment has the date shown
    * paid and moves on to the one after, and a one-off is marked paid until payday, so it can be
    * undone. One-offs already paid are left out.
    */
@@ -60,7 +71,7 @@ export const usePaymentActions = (budgetId: string) => {
         variables: {
           input: {
             budgetId,
-            recurringPaymentIds: idsOf(payments, 'recurring'),
+            recurringPayments: datesToPay(payments),
             oneOffPaymentIds: idsOf(payments, 'oneOff')
           }
         }
