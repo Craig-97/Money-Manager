@@ -14,18 +14,30 @@ export type RefreshFn = () => Promise<RefreshResult>;
 
 let inFlight: Promise<RefreshResult> | null = null;
 
+// A hung request would otherwise hold the cross-tab lock, and so stop every tab refreshing. Long
+// enough for the API to wake from sleep on a free host.
+const REQUEST_TIMEOUT_MS = 45_000;
+
 const request = async (): Promise<RefreshResult> => {
-  // A plain fetch rather than Apollo, so a failed refresh can't set off another refresh
-  const response = await fetch(apiUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'same-origin',
-    body: JSON.stringify({ query: REFRESH_QUERY })
-  });
-  const body = (await response.json()) as {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let body: {
     data?: { refreshSession: AuthSessionFragment } | null;
     errors?: { extensions?: { code?: string } }[];
   };
+  try {
+    // A plain fetch rather than Apollo, so a failed refresh can't set off another refresh
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ query: REFRESH_QUERY }),
+      signal: controller.signal
+    });
+    body = await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
 
   if (body.data?.refreshSession) return body.data.refreshSession;
   if (body.errors?.some(e => e.extensions?.code === ERRORS.UNAUTHENTICATED)) return null;

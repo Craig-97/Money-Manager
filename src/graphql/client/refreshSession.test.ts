@@ -104,6 +104,35 @@ describe('refreshSession', () => {
     expect(b).toMatchObject({ status: 'fulfilled', value: { token: 'access-1' } });
   });
 
+  it('gives up on a request that never answers, so the next tab is not held up', async () => {
+    vi.useFakeTimers();
+    try {
+      const fetchStub = vi
+        .fn()
+        .mockImplementationOnce(
+          (_url: string, init: RequestInit) =>
+            new Promise((_resolve, reject) => {
+              init.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+            })
+        )
+        .mockResolvedValueOnce({ json: async () => session(1) } as Response);
+      vi.stubGlobal('fetch', fetchStub);
+      vi.stubGlobal('navigator', { locks: fakeLocks() });
+      const tabA = await openTab();
+      const tabB = await openTab();
+
+      const a = tabA();
+      const b = tabB();
+      const aResult = a.catch((error: Error) => error.message);
+      await vi.advanceTimersByTimeAsync(60_000);
+
+      await expect(aResult).resolves.toBe('aborted');
+      await expect(b).resolves.toMatchObject({ token: 'access-1' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('answers null when the API says there is no session', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ json: async () => rejected }));
     const refresh = await openTab();
