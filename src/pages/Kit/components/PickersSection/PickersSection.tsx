@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CheckCheck, MoreHorizontal, Pencil, SkipForward, Trash2 } from 'lucide-react';
 import { DatePicker, FieldError, Label, Select } from '~/components/form';
 import { IconButton, Menu, MenuContent, MenuItem, MenuTrigger } from '~/components/ui';
+import { startOfToday, toIsoDate } from '~/lib/dates';
 import { showToast } from '~/state/toast';
 import { KitExample } from '../KitExample';
 import { KitSection } from '../KitSection';
@@ -75,7 +76,7 @@ export const PickersSection = () => {
               id="kit-date-empty"
               value={emptyDate}
               onChange={setEmptyDate}
-              min={new Date().toISOString().slice(0, 10)}
+              min={toIsoDate(startOfToday())}
             />
           </div>
         </KitExample>

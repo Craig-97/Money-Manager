@@ -1,7 +1,7 @@
 import { DatePicker, FieldError, Label } from '~/components/form';
 import { Button, SegmentedControl, SegmentedOption } from '~/components/ui';
 import { cn } from '~/lib/cn';
-import { formatShortDay, toIsoDate } from '~/lib/dates';
+import { formatShortDay, startOfToday, toIsoDate } from '~/lib/dates';
 import { PaydayDates, QuickPick } from '../../../hooks';
 import { PaydayPreview } from '../../../profileModel';
 import { helpClasses } from '../settingsClasses';
@@ -46,7 +46,7 @@ export const PaydayDateEditor = ({
             dates.pickQuick('pick');
             dates.setDraft(value);
           }}
-          min={toIsoDate(new Date())}
+          min={toIsoDate(startOfToday())}
           invalid={!!dates.error}
           aria-describedby={dates.error ? 'payday-override-error' : undefined}
         />

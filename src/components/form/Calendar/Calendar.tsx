@@ -1,6 +1,7 @@
 import { DayPicker, Matcher } from '@daypicker/react';
 import { enGB } from '@daypicker/react/locale';
 import { cn } from '~/lib/cn';
+import { startOfToday } from '~/lib/dates';
 import { CalendarChevron } from './CalendarChevron';
 
 interface CalendarProps {
@@ -45,7 +46,7 @@ export const Calendar = ({
     required
     selected={selected}
     onSelect={date => date && onSelect(date)}
-    defaultMonth={defaultMonth ?? selected ?? new Date()}
+    defaultMonth={defaultMonth ?? selected ?? startOfToday()}
     disabled={disabled}
     modifiers={modifiers}
     modifiersClassNames={modifierClasses}

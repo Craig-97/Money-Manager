@@ -605,7 +605,7 @@ const fakeInterestOf = (
   if (!input || spending) return null;
   const frequency = (input.frequency ?? null) as FakeInterest['frequency'];
   if (!frequency) return { rate: input.rate, frequency: null, day: null, nextDate: null };
-  const now = new Date();
+  const now = startOfToday();
   const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   const pending = input.pending == null ? {} : { accrued: input.pending, accruedTo: String(today) };
   if (frequency === 'MONTHLY') {
