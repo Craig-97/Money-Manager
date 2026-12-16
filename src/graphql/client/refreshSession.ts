@@ -8,7 +8,7 @@ import { apiUrl } from './apiUrl';
 // UserFields fragment, which only matches an object that says it's a User.
 const REFRESH_QUERY = print(addTypenameToDocument(RefreshSessionDocument));
 
-// null when the API says there is no session to refresh (no cookie, or it was used or expired)
+// null when the API says there is no session to refresh (no cookie, or it expired or was ended)
 type RefreshResult = AuthSessionFragment | null;
 export type RefreshFn = () => Promise<RefreshResult>;
 
@@ -33,12 +33,26 @@ const request = async (): Promise<RefreshResult> => {
   throw new Error('Could not refresh the session');
 };
 
+// The name is shared by every tab on this origin, which is what makes the lock cross-tab
+const REFRESH_LOCK = 'money-manager-refresh-session';
+
 /*
- * Swaps the refresh cookie for a new access token. Each refresh token works once, so calls made
- * while one is already running share it rather than racing and signing the person out.
+ * Only one tab refreshes at a time. The refresh cookie is shared by every tab and each one is
+ * replaced by the API as it's used, so a tab that waits sends the cookie the other tab just got
+ * rather than the old one. Without the Web Locks API (older browsers, tests) each tab still shares
+ * one refresh between its own callers, and the API's short grace period covers the rest.
+ */
+const withRefreshLock = (run: () => Promise<RefreshResult>): Promise<RefreshResult> =>
+  typeof navigator !== 'undefined' && navigator.locks
+    ? navigator.locks.request(REFRESH_LOCK, run)
+    : run();
+
+/*
+ * Swaps the refresh cookie for a new access token. Calls made while one is already running in
+ * this tab share it, and tabs take turns.
  */
 export const refreshSession: RefreshFn = () => {
-  inFlight ??= request().finally(() => {
+  inFlight ??= withRefreshLock(request).finally(() => {
     inFlight = null;
   });
   return inFlight;
