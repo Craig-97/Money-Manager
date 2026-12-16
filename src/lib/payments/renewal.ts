@@ -151,10 +151,10 @@ export const renewalWindow = <T extends { next: Renewal }>(items: T[]): RenewalW
   };
 };
 
-/* For a payment's category line while its renewal needs a look: "Renews in 22 days" */
 /* Close enough to show, or gone by without the next date being set */
 export const isRenewalDue = (renewal: Renewal) => renewal.soon || renewal.passed;
 
+/* For a payment's category line while its renewal needs a look: "Renews in 22 days" */
 export const renewalNote = (payment: Payment, today: Date) => {
   if (payment.kind !== 'recurring') return null;
   const renewal = renewalOf(payment, today);

@@ -13,7 +13,13 @@ export const RequireAuth = () => {
   if (!restored) return <FullPageLoader />;
 
   if (!hasSession) {
-    return <Navigate to={ROUTES.signIn} replace state={{ from: location.pathname }} />;
+    return (
+      <Navigate
+        to={ROUTES.signIn}
+        replace
+        state={{ from: `${location.pathname}${location.search}${location.hash}` }}
+      />
+    );
   }
 
   return <Outlet />;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { paidOffRow, parseApr } from './debtFields';
+import { debtFields, paidOffRow, parseApr, sameDebt } from './debtFields';
+import { recurringValues } from './paymentTestValues';
 import { TODAY } from '~/test/dates';
 
 describe('parseApr', () => {
@@ -42,5 +43,45 @@ describe('paidOffRow', () => {
 
   it('says when it is already paid off', () => {
     expect(paidOffText({ ...figures, balance: 0 }, TODAY)).toBe('Already paid off');
+  });
+});
+
+describe('debtFields', () => {
+  const debt = recurringValues({ tracked: true, balance: '1,200', apr: '19.9', started: '' });
+
+  it('is null when it is not a debt or the figures are not filled in', () => {
+    expect(debtFields(recurringValues({ balance: '5', apr: '5' }))).toBeNull();
+    expect(debtFields({ ...debt, balance: '' })).toBeNull();
+    expect(debtFields({ ...debt, apr: '101' })).toBeNull();
+  });
+
+  it('gives the figures, with no starting balance as null', () => {
+    expect(debtFields(debt)).toEqual({ balance: 1200, apr: 19.9, startingBalance: null });
+    expect(debtFields({ ...debt, started: '2,000' })?.startingBalance).toBe(2000);
+  });
+
+  it('leaves out an empty rate end, which keeps a saved one', () => {
+    expect(debtFields(debt)).not.toHaveProperty('rateEndsOn');
+    expect(debtFields({ ...debt, rateEnds: '2027-03-01' })?.rateEndsOn).toBe('2027-03-01');
+  });
+
+  it('clears a saved rate end that has been emptied, given what the form started with', () => {
+    const before = { ...debt, rateEnds: '2027-03-01' };
+    expect(debtFields(debt, before)?.rateEndsOn).toBeNull();
+    expect(debtFields(debt, debt)).not.toHaveProperty('rateEndsOn');
+  });
+});
+
+describe('sameDebt', () => {
+  const debt = recurringValues({ tracked: true, balance: '100', apr: '10' });
+
+  it('is the same when the figures are', () => {
+    expect(sameDebt(debt, { ...debt, name: 'Other' })).toBe(true);
+    expect(sameDebt(recurringValues(), recurringValues({ name: 'Other' }))).toBe(true);
+  });
+
+  it('sees a changed figure, or one being switched on', () => {
+    expect(sameDebt(debt, { ...debt, apr: '12' })).toBe(false);
+    expect(sameDebt(debt, { ...debt, tracked: false })).toBe(false);
   });
 });
