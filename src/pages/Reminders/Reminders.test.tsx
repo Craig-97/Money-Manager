@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import { apiDate } from '~/test/dates';
-import { FakeBudget, FakeRecurringPayment, freshBudget } from '~/test/fakeApi';
+import { FakeBudget, FakeRecurringPayment, createFakeApi, freshBudget } from '~/test/fakeApi';
+import { holdCalls } from '~/test/holdCalls';
 import { renderApp } from '~/test/renderApp';
 import { setViewportWidth } from '~/test/viewport';
 
@@ -333,5 +334,32 @@ describe('reminders on mobile', () => {
     await user.click(await screen.findByRole('button', { name: /^Note with a date/ }));
 
     expect(await screen.findByRole('dialog', { name: 'New note' })).toBeInTheDocument();
+  });
+});
+
+describe('marking reminders paid', () => {
+  it('shows each payment saving until its own save ends, when two are paid at once', async () => {
+    const { api, release } = holdCalls(createFakeApi({ budget: budget() }), 'MarkPaymentsPaid');
+    const { user } = renderApp({ route: '/reminders', api });
+    const list = await newList();
+    const markPaid = (title: RegExp) =>
+      within(within(list).getByRole('heading', { level: 3, name: title }).closest('li')!).getByRole(
+        'button',
+        { name: 'Mark as paid' }
+      );
+
+    await user.click(markPaid(/^Spotify/));
+    await user.click(markPaid(/^Energy/));
+    expect(markPaid(/^Spotify/)).toHaveAttribute('aria-busy', 'true');
+    expect(markPaid(/^Energy/)).toHaveAttribute('aria-busy', 'true');
+
+    // Spotify's save ending leaves Energy's still showing, so it can't be pressed again
+    release();
+    await vi.waitFor(() => expect(api.callsTo('MarkPaymentsPaid')).toHaveLength(1));
+    expect(markPaid(/^Energy/)).toHaveAttribute('aria-busy', 'true');
+    expect(markPaid(/^Energy/)).toBeDisabled();
+
+    release();
+    await vi.waitFor(() => expect(api.callsTo('MarkPaymentsPaid')).toHaveLength(2));
   });
 });
