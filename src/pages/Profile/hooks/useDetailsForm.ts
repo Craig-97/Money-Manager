@@ -69,7 +69,7 @@ export const useDetailsForm = (user: UserFieldsFragment) => {
           );
           break;
         case ERRORS.CURRENT_PASSWORD_REQUIRED:
-          // This page was open before the password prompt existed, so the message says to refresh
+          // A page open from before the prompt existed: the API's message tells the user to refresh
           setError('root', { message: getApiErrorMessage(error) });
           break;
         default:
