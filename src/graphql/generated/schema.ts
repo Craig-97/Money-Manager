@@ -1209,7 +1209,6 @@ export type UserDetailsInput = {
 
 export type UserResponse = {
   __typename: 'UserResponse';
-  budget: Maybe<Scalars['ID']['output']>;
   success: Scalars['Boolean']['output'];
   user: Maybe<User>;
 };
