@@ -10,7 +10,7 @@ const errorId = (field: string) => `details-${field}-error`;
 
 /* First name, surname and the email they sign in with */
 export const DetailsSection = ({ user }: { user: UserFieldsFragment }) => {
-  const { register, errors, isSubmitting, isDirty, onSubmit } = useDetailsForm(user);
+  const { register, errors, isSubmitting, isDirty, emailChanged, onSubmit } = useDetailsForm(user);
 
   return (
     <SettingsTile
@@ -76,6 +76,31 @@ export const DetailsSection = ({ user }: { user: UserFieldsFragment }) => {
           </p>
         )}
       </div>
+      {emailChanged ? (
+        <div>
+          <Label htmlFor="details-password">Current password</Label>
+          <TextInput
+            id="details-password"
+            type="password"
+            autoComplete="current-password"
+            placeholder="Enter current password"
+            invalid={!!errors.currentPassword}
+            aria-describedby={
+              errors.currentPassword ? errorId('password') : 'details-password-help'
+            }
+            {...register('currentPassword')}
+          />
+          {errors.currentPassword ? (
+            <FieldError id={errorId('password')} alert>
+              {errors.currentPassword.message}
+            </FieldError>
+          ) : (
+            <p id="details-password-help" className={`mt-2 ${helpClasses}`}>
+              Needed to change your email. We’ll also tell your old address.
+            </p>
+          )}
+        </div>
+      ) : null}
     </SettingsTile>
   );
 };

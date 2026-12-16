@@ -1,3 +1,4 @@
+import { Label, TextInput } from '~/components/form';
 import { Modal, ModalActions } from '~/components/ui';
 import { ConfirmedSignOut } from '../../../hooks';
 
@@ -38,8 +39,23 @@ export const ConfirmSignOutDialog = ({
     }>
     <div className="flex flex-col gap-3">
       <p className="text-sm leading-relaxed text-muted">{body}</p>
+      {confirmed.password ? (
+        <div>
+          <Label htmlFor="confirm-password">Current password</Label>
+          <TextInput
+            id="confirm-password"
+            type="password"
+            autoComplete="current-password"
+            placeholder="Enter current password"
+            invalid={!!confirmed.error}
+            aria-describedby={confirmed.error ? 'confirm-password-error' : undefined}
+            value={confirmed.password.value}
+            onChange={event => confirmed.password?.onChange(event.target.value)}
+          />
+        </div>
+      ) : null}
       {confirmed.error ? (
-        <p role="alert" className="text-sm font-bold text-expense">
+        <p id="confirm-password-error" role="alert" className="text-sm font-bold text-expense">
           {confirmed.error}
         </p>
       ) : null}

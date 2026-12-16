@@ -514,6 +514,10 @@ export type MutationDeleteAccountArgs = {
   id: Scalars['ID']['input'];
 };
 
+export type MutationDeleteCurrentUserArgs = {
+  currentPassword?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type MutationDeleteNoteArgs = {
   id: Scalars['ID']['input'];
 };
@@ -589,6 +593,7 @@ export type MutationUpdateCalendarFeedArgs = {
 };
 
 export type MutationUpdateCurrentUserArgs = {
+  currentPassword?: InputMaybe<Scalars['String']['input']>;
   input: UserDetailsInput;
 };
 

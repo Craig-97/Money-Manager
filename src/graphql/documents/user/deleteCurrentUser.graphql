@@ -1,6 +1,6 @@
-# Deletes the signed-in user and everything on their budget
-mutation DeleteCurrentUser {
-  deleteCurrentUser {
+# Deletes the signed-in user and everything on their budget; the current password has to be right
+mutation DeleteCurrentUser($currentPassword: String) {
+  deleteCurrentUser(currentPassword: $currentPassword) {
     success
   }
 }

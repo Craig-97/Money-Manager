@@ -646,6 +646,18 @@ export const createFakeApi = ({
 
   const authData = () => ({ user: currentUser(), token: 'test-token', tokenExpiration: 1 });
 
+  // As the API: no password is one error, a wrong one another
+  const requirePassword = (currentPassword?: string | null) => {
+    if (!currentPassword) {
+      throw apiError('CURRENT_PASSWORD_REQUIRED', {
+        message: 'Enter your current password to do this. Refresh the page and try again'
+      });
+    }
+    if (currentPassword !== db.password) {
+      throw apiError('INVALID_CREDENTIALS', { message: 'Password is incorrect' });
+    }
+  };
+
   const checkPassword = (newPassword: string) => {
     if (newPassword.length < 8 || !/[0-9]/.test(newPassword)) {
       throw apiError('INVALID_PASSWORD', {
@@ -984,7 +996,9 @@ export const createFakeApi = ({
       db.password = newPassword;
       return authData();
     },
-    updateCurrentUser: ({ input }: Args) => {
+    updateCurrentUser: ({ input, currentPassword }: Args) => {
+      // As the API: only a different email needs the current password
+      if (input.email.trim() !== db.user.email) requirePassword(currentPassword);
       db.user = {
         ...db.user,
         firstName: input.firstName.trim(),
@@ -1001,7 +1015,8 @@ export const createFakeApi = ({
       db.password = newPassword;
       return { user: currentUser(), success: true };
     },
-    deleteCurrentUser: () => {
+    deleteCurrentUser: ({ currentPassword }: Args) => {
+      requirePassword(currentPassword);
       db.budget = null;
       return { success: true };
     },

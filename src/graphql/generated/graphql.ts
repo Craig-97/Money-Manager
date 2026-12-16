@@ -2057,7 +2057,9 @@ export type CurrentUserQuery = {
   } | null;
 };
 
-export type DeleteCurrentUserMutationVariables = Exact<{ [key: string]: never }>;
+export type DeleteCurrentUserMutationVariables = Exact<{
+  currentPassword?: string | null | undefined;
+}>;
 
 export type DeleteCurrentUserMutation = {
   deleteCurrentUser: { __typename: 'UserResponse'; success: boolean };
@@ -2074,6 +2076,7 @@ export type MarkTourSeenMutation = {
 
 export type UpdateCurrentUserMutationVariables = Exact<{
   input: Types.UserDetailsInput;
+  currentPassword?: string | null | undefined;
 }>;
 
 export type UpdateCurrentUserMutation = {
@@ -7948,12 +7951,26 @@ export const DeleteCurrentUserDocument = {
       kind: 'OperationDefinition',
       operation: 'mutation',
       name: { kind: 'Name', value: 'DeleteCurrentUser' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'currentPassword' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
+        }
+      ],
       selectionSet: {
         kind: 'SelectionSet',
         selections: [
           {
             kind: 'Field',
             name: { kind: 'Name', value: 'deleteCurrentUser' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'currentPassword' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'currentPassword' } }
+              }
+            ],
             selectionSet: {
               kind: 'SelectionSet',
               selections: [{ kind: 'Field', name: { kind: 'Name', value: 'success' } }]
@@ -8014,6 +8031,11 @@ export const UpdateCurrentUserDocument = {
             kind: 'NonNullType',
             type: { kind: 'NamedType', name: { kind: 'Name', value: 'UserDetailsInput' } }
           }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'currentPassword' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } }
         }
       ],
       selectionSet: {
@@ -8027,6 +8049,11 @@ export const UpdateCurrentUserDocument = {
                 kind: 'Argument',
                 name: { kind: 'Name', value: 'input' },
                 value: { kind: 'Variable', name: { kind: 'Name', value: 'input' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'currentPassword' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'currentPassword' } }
               }
             ],
             selectionSet: {

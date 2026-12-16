@@ -1,5 +1,5 @@
-mutation UpdateCurrentUser($input: UserDetailsInput!) {
-  updateCurrentUser(input: $input) {
+mutation UpdateCurrentUser($input: UserDetailsInput!, $currentPassword: String) {
+  updateCurrentUser(input: $input, currentPassword: $currentPassword) {
     user {
       id
       email
