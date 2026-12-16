@@ -10,7 +10,10 @@ const SIZES = {
   }
 } as const;
 
-interface AmountInputProps extends Omit<TextInputProps, 'size' | 'prefix' | 'type' | 'inputMode'> {
+export interface AmountInputProps extends Omit<
+  TextInputProps,
+  'size' | 'prefix' | 'type' | 'inputMode'
+> {
   size?: keyof typeof SIZES;
 }
 

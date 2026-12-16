@@ -1,7 +1,7 @@
 import { useBankHolidays } from '~/hooks/useBankHolidays';
 import { cn } from '~/lib/cn';
 import { addDays, startOfToday } from '~/lib/dates';
-import { formatMoney, plural } from '~/lib/format';
+import { formatBalance, parseBalance, plural } from '~/lib/format';
 import { getNextPaydays, toPaydayConfig } from '~/lib/payday';
 import {
   AccountsStep,
@@ -51,8 +51,8 @@ export const Setup = () => {
     payRuleText(values),
     values.accounts.length
       ? `${values.accounts.length + 1} accounts`
-      : firstCycle.balance > 0
-        ? formatMoney(firstCycle.balance)
+      : parseBalance(values.balance) !== null
+        ? formatBalance(firstCycle.balance)
         : 'Not set yet',
     plural(values.regulars.length, 'payment'),
     values.oneOffs.length ? plural(values.oneOffs.length, 'payment') : 'Optional',

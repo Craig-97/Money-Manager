@@ -116,6 +116,65 @@ describe('accounts', () => {
     ]);
   });
 
+  it('edits an overdrawn account, keeping its balance below £0', async () => {
+    const { user, api } = renderAccounts(
+      freshBudget({
+        bankBalance: -50,
+        currentAccount: { balanceUpdatedAt: apiDate('2026-10-02') },
+        accounts: []
+      })
+    );
+
+    await user.click(await screen.findByRole('button', { name: 'Current account' }));
+    const view = await screen.findByRole('dialog', { name: 'Current account' });
+    await user.click(within(view).getByRole('button', { name: 'Edit account' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit Current account' });
+    expect(within(dialog).getByLabelText('Balance now')).toHaveValue('-50.00');
+    expect(within(dialog).getByRole('button', { name: 'Overdrawn' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+
+    const name = within(dialog).getByLabelText('Name');
+    await user.clear(name);
+    await user.type(name, 'Main account');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByText('Main account saved')).toBeInTheDocument();
+    expect(api.callsTo('UpdateAccount')).toEqual([
+      {
+        id: CURRENT_ACCOUNT_ID,
+        input: expect.objectContaining({ name: 'Main account', balance: -50 })
+      }
+    ]);
+  });
+
+  it('takes an overdraft from the ± on a keypad with no minus, or typed with either minus', async () => {
+    const { user, api } = renderAccounts();
+
+    await user.click(await screen.findByRole('button', { name: 'Bills pot' }));
+    const view = await screen.findByRole('dialog', { name: 'Bills pot' });
+    await user.click(within(view).getByRole('button', { name: 'Edit account' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit Bills pot' });
+    const balance = within(dialog).getByLabelText('Balance now');
+    await user.clear(balance);
+    await user.type(balance, '−20');
+    expect(within(dialog).getByRole('button', { name: 'Overdrawn' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await user.clear(balance);
+    await user.type(balance, '75.50');
+    await user.click(within(dialog).getByRole('button', { name: 'Overdrawn' }));
+    expect(balance).toHaveValue('-75.50');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByText('Bills pot saved')).toBeInTheDocument();
+    expect(api.callsTo('UpdateAccount')).toEqual([
+      { id: 'pot', input: expect.objectContaining({ balance: -75.5 }) }
+    ]);
+  });
+
   it('only edits the current account’s name and balance, and never deletes it', async () => {
     const { user } = renderAccounts();
 

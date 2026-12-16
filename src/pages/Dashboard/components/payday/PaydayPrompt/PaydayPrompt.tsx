@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { ArrowRight, Check, Clock, X } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { AmountInput } from '~/components/form';
+import { BalanceInput, FieldError } from '~/components/form';
 import { PaydayIcon } from '~/components/icons';
 import { tourTarget } from '~/components/tour';
 import { Button, footerShade, headerShade, IconButton, scrollBodyClasses } from '~/components/ui';
@@ -163,19 +163,27 @@ export const PaydayPrompt = ({
                   title={`Confirm ${prompt.paidIntoName === 'Current account' ? 'your current account' : prompt.paidIntoName}`}
                   subtitle="Where you get paid"
                   titleFor="payday-balance">
-                  <AmountInput
+                  <BalanceInput
                     id="payday-balance"
                     size="hero"
                     boxClassName="mt-3"
                     value={prompt.balance}
-                    onChange={event => prompt.setBalance(event.target.value)}
-                    aria-describedby="payday-balance-help"
+                    onValueChange={prompt.setBalance}
+                    invalid={!!prompt.balanceError}
+                    aria-describedby={
+                      prompt.balanceError
+                        ? 'payday-balance-error payday-balance-help'
+                        : 'payday-balance-help'
+                    }
                     suffix={
                       <span className="rounded-full border border-border bg-surface px-2.5 py-1.5 text-[11px] font-bold whitespace-nowrap text-muted md:text-xs">
                         {prompt.edited ? 'Edited' : 'Projected'}
                       </span>
                     }
                   />
+                  {prompt.balanceError ? (
+                    <FieldError id="payday-balance-error">{prompt.balanceError}</FieldError>
+                  ) : null}
                   <p
                     id="payday-balance-help"
                     className="mt-2 text-xs leading-normal font-medium text-muted md:mt-2.5 md:text-[13px]">
@@ -260,7 +268,11 @@ export const PaydayPrompt = ({
                     <Button variant="ghost" onClick={prompt.skip}>
                       Skip for now
                     </Button>
-                    <Button variant="accent" onClick={prompt.start} loading={prompt.starting}>
+                    <Button
+                      variant="accent"
+                      onClick={prompt.start}
+                      disabled={!prompt.valid}
+                      loading={prompt.starting}>
                       Start new cycle
                       <ArrowRight size={16} strokeWidth={2.25} aria-hidden="true" />
                     </Button>
@@ -276,6 +288,7 @@ export const PaydayPrompt = ({
                     variant="accent"
                     size="xl"
                     onClick={prompt.start}
+                    disabled={!prompt.valid}
                     loading={prompt.starting}>
                     Start new cycle
                   </Button>

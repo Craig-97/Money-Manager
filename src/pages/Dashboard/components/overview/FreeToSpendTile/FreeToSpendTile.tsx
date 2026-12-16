@@ -1,4 +1,5 @@
 import { Calendar, Check, PenLine, Plus, TriangleAlert, X } from 'lucide-react';
+import { SignToggle } from '~/components/form';
 import { tourTarget } from '~/components/tour';
 import { Button, heroFigureClasses, HeroTile } from '~/components/ui';
 import { formatShortDate } from '~/lib/dates';
@@ -117,6 +118,11 @@ export const FreeToSpendTile = ({ dashboard }: { dashboard: Dashboard }) => {
                     onKeyDown={editor.onKeyDown}
                     aria-describedby="balance-edit-hint"
                     className="w-full min-w-0 flex-1 border-0 bg-transparent px-1 num text-base font-extrabold outline-none"
+                  />
+                  <SignToggle
+                    value={editor.draft}
+                    onChange={editor.setDraft}
+                    className="-mr-2 size-7"
                   />
                 </div>
                 <span id="balance-edit-hint" className="sr-only">

@@ -49,6 +49,21 @@ describe('setup', () => {
     expect(screen.getByLabelText('Date of your next pay')).toBeInTheDocument();
   });
 
+  it('takes an opening balance below £0, and asks for one that isn’t a number', async () => {
+    const { user } = renderSetup();
+
+    await user.type(await screen.findByLabelText('Take-home pay per month'), '3600');
+    await cont(user);
+    const balance = await screen.findByLabelText('Balance now');
+    await cont(user);
+    expect(screen.getByText('Enter your current balance, like 1,250.00')).toBeInTheDocument();
+
+    await user.type(balance, '−120');
+    await cont(user);
+
+    expect(await findPageHeading('Add your regular payments')).toBeInTheDocument();
+  });
+
   it('adds a regular payment from a suggestion with the payment form', async () => {
     const { user } = renderSetup();
 

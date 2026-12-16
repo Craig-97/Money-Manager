@@ -4,7 +4,7 @@ import { accountLetter } from '~/lib/accounts';
 import { cn } from '~/lib/cn';
 import { parseMoney } from '~/lib/format';
 import { logoSummary, readLogoInput } from '~/lib/icons';
-import { AmountInput, FieldError, FieldHint, Label, LogoField, TextInput } from '../../form';
+import { BalanceInput, FieldError, FieldHint, Label, LogoField, TextInput } from '../../form';
 import { MoreOptions, SegmentedControl, Switch } from '../../ui';
 import { AccountDraft, AccountDraftErrors } from '../accountDraft';
 import { InterestFields } from '../InterestFields';
@@ -88,10 +88,10 @@ export const AccountFields = ({
         <Label tone="muted" htmlFor="account-balance">
           Balance now
         </Label>
-        <AmountInput
+        <BalanceInput
           id="account-balance"
           value={draft.balance}
-          onChange={event => set({ balance: event.target.value })}
+          onValueChange={balance => set({ balance })}
           placeholder="0.00"
           invalid={!!errors.balance}
           aria-describedby={errors.balance ? 'account-balance-error' : 'account-balance-help'}
@@ -133,6 +133,7 @@ export const AccountFields = ({
             draft={draft.interest}
             set={fields => set({ interest: { ...draft.interest, ...fields } })}
             errors={errors}
+            // Interest is only worked out on money in the account, so not below £0
             balance={parseMoney(draft.balance)}
             today={today}
             builtUp={builtUp}

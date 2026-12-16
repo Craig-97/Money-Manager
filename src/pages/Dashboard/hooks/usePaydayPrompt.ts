@@ -12,7 +12,7 @@ import {
   updatedText
 } from '~/lib/accounts';
 import { daysBetween, toIsoDate } from '~/lib/dates';
-import { formatMoneyInput, parseMoney, plural, roundPence } from '~/lib/format';
+import { formatMoneyInput, parseBalance, plural, roundPence } from '~/lib/format';
 import { BankHolidays, PayCycle } from '~/lib/payday';
 import { Payment } from '~/lib/payments';
 import { showErrorToast, showToast } from '~/state/toast';
@@ -47,6 +47,9 @@ interface Options {
   payments: Payment[];
   markPaid: (payments: Payment[]) => Promise<boolean>;
 }
+
+// Under a balance that can't be read, which stops the cycle starting until it's fixed
+const BALANCE_ERROR = 'Enter the balance, like 1,250.00';
 
 // What a left-over payment starts as: most are direct debits that went out on their own
 const DEFAULT_OUTCOME: LeftOverOutcome = 'PAID';
@@ -126,7 +129,8 @@ export const usePaydayPrompt = ({
   const parts = balanceParts({ bankBalance: lastBalance, outcomes, intoNameOf, ...fromCurrent });
   // Changes with the choices above until it's typed over
   const balance = typed ?? formatMoneyInput(projected);
-  const parsed = parseMoney(balance);
+  // Below £0 when it's overdrawn
+  const parsed = parseBalance(balance);
   const edited = typed !== null && (parsed === null || Math.abs(parsed - projected) > 0.004);
 
   const { paidIn, paidOut } = accountMoves([...paidLeftOver, ...goneOut], {
@@ -140,7 +144,7 @@ export const usePaydayPrompt = ({
     const afterApi = roundPence(account.balance + added);
     const expected = roundPence(afterApi - out);
     const value = savingsTyped[account.id] ?? formatMoneyInput(expected);
-    const amount = parseMoney(value);
+    const amount = parseBalance(value);
     const line = otherAccountLine(account, { added, out, today });
     // Interest the app added since the balance was typed in is checked here
     const interestAdded = (account.interest?.added.length ?? 0) > 0;
@@ -152,6 +156,7 @@ export const usePaydayPrompt = ({
       // been checked, which clears the alert asking to
       changed:
         amount !== null && (Math.abs(amount - afterApi) > 0.004 || interestAdded) ? amount : null,
+      error: amount === null ? BALANCE_ERROR : undefined,
       sub: line.text,
       stale: line.stale,
       setValue: (next: string) =>
@@ -159,9 +164,13 @@ export const usePaydayPrompt = ({
     };
   });
   const staleSavings = others.filter(account => isStale(account, today));
+  // Every balance has to be read before the cycle starts: what's typed is what's saved
+  const savingsValid = savingsRows.every(row => !row.error);
+  const valid = parsed !== null && savingsValid;
 
   const start = async () => {
-    const paidIntoBalance = parsed ?? projected;
+    if (parsed === null || !valid) return;
+    const paidIntoBalance = parsed;
     const updated = savingsRows.filter(row => row.changed !== null);
     try {
       await startCycle({
@@ -278,10 +287,14 @@ export const usePaydayPrompt = ({
     movedIn: movedInto(goneOut, intoNameOf),
     balance,
     setBalance: setTyped,
+    balanceError: parsed === null ? BALANCE_ERROR : undefined,
     edited,
+    // Every balance can be read, so the cycle can start
+    valid,
     savings: {
       rows: savingsRows,
-      open: savingsOpen,
+      // Kept open while a balance in it can't be read, so its error stays in sight
+      open: savingsOpen || !savingsValid,
       toggle: () => setSavingsOpen(open => !open),
       // "3 accounts", then "Cash ISA updated 5 weeks ago" in amber when one is old
       count: plural(others.length, 'account'),
