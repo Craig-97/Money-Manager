@@ -10,6 +10,7 @@ import {
 import { formatShortDate, startOfToday, toIsoDate } from '~/lib/dates';
 import { formatMoney, roundPence } from '~/lib/format';
 import { Payment, RecurringPayment, repeatsInCycle } from '~/lib/payments';
+import { useDeletePaymentStore } from '~/state/deletePayment';
 import { showErrorToast, showToast } from '~/state/toast';
 
 /*
@@ -175,7 +176,10 @@ export const usePaymentActions = (budgetId: string) => {
     }
   };
 
-  const remove = async (payments: readonly Payment[]) => {
+  const remove = async (
+    payments: readonly Payment[],
+    { historyKept = false }: { historyKept?: boolean } = {}
+  ) => {
     if (!payments.length) return false;
     const recurring = idsOf(payments, 'recurring');
     const oneOffs = idsOf(payments, 'oneOff');
@@ -204,7 +208,9 @@ export const usePaymentActions = (budgetId: string) => {
             })
           : null
       ]);
-      showToast({ message: `Deleted ${describe(payments)}` });
+      showToast({
+        message: `Deleted ${describe(payments)}${historyKept ? ' · its history is kept' : ''}`
+      });
       return true;
     } catch (error) {
       showErrorToast(error);
@@ -212,11 +218,14 @@ export const usePaymentActions = (budgetId: string) => {
     }
   };
 
-  /* A debt's been paid off: say so, and offer to delete it as there's nothing left to pay */
+  /*
+   * A debt's been paid off: say so, and offer to delete it as there's nothing left to pay. Delete
+   * asks first, as its history is the last of it.
+   */
   const showPaidOff = (payment: Payment) =>
     showToast({
       message: `${payment.name} is paid off`,
-      action: { label: 'Delete', onClick: () => void remove([payment]) }
+      action: { label: 'Delete', onClick: () => useDeletePaymentStore.getState().ask(payment) }
     });
 
   return { pay, undo, skip, remove, showPaidOff };

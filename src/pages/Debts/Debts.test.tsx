@@ -685,7 +685,7 @@ describe('a debt paid off', () => {
       // As the API sends it, so the fake API can pay it
       fields: { nextDueDate: apiDate('2026-10-15') }
     });
-    const { user } = renderDebts('/recurring', [last]);
+    const { user, api } = renderDebts('/recurring', [last]);
 
     await user.click(await screen.findByRole('button', { name: 'More actions for Old loan' }));
     await user.click(screen.getByRole('menuitem', { name: 'Mark as paid' }));
@@ -693,7 +693,39 @@ describe('a debt paid off', () => {
     expect(await screen.findByText('Old loan is paid off')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Delete' }));
 
-    expect(await screen.findByText('Deleted Old loan')).toBeInTheDocument();
+    // It asks first, and says the history stays
+    const dialog = await screen.findByRole('dialog', { name: 'Delete Old loan?' });
+    expect(dialog).toHaveTextContent('stays in your account history');
+    expect(api.callsTo('BatchDeleteRecurringPayments')).toHaveLength(0);
+    await user.click(within(dialog).getByRole('button', { name: 'Keep it' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Delete Old loan?' })).not.toBeInTheDocument()
+    );
+    expect(api.callsTo('BatchDeleteRecurringPayments')).toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'More actions for Old loan' })).toBeInTheDocument();
+  });
+
+  it('deletes it once that is confirmed, saying its history is kept', async () => {
+    const last = debt({
+      id: 'loan',
+      name: 'Old loan',
+      amount: 100,
+      firstPaymentDate: '2025-10-15',
+      figures: { balance: 60, startingBalance: 1200, apr: 0 },
+      fields: { nextDueDate: apiDate('2026-10-15') }
+    });
+    const { user, api } = renderDebts('/recurring', [last]);
+    await user.click(await screen.findByRole('button', { name: 'More actions for Old loan' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Mark as paid' }));
+    await user.click(await screen.findByRole('button', { name: 'Delete' }));
+    await user.click(
+      within(await screen.findByRole('dialog', { name: 'Delete Old loan?' })).getByRole('button', {
+        name: 'Delete'
+      })
+    );
+
+    expect(await screen.findByText('Deleted Old loan · its history is kept')).toBeInTheDocument();
+    expect(api.callsTo('BatchDeleteRecurringPayments')).toEqual([{ ids: ['loan'] }]);
   });
 
   it('puts back only what the last payment took when it is undone', async () => {
