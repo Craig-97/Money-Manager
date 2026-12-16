@@ -11,8 +11,11 @@ export const useLogout = () => {
   const endSession = useAuthStore(s => s.endSession);
 
   return () => {
-    // Doesn't wait: the person is signed out here whether or not the API could be reached
-    void client.mutate({ mutation: LogoutDocument }).catch(() => undefined);
+    // Doesn't wait: the person is signed out here whether or not the API could be reached. When it
+    // couldn't, the sign in page says so, as the refresh cookie may still be good.
+    void client.mutate({ mutation: LogoutDocument }).catch(() => {
+      if (!useAuthStore.getState().session) endSession('sign-out-failed');
+    });
     endSession('signed-out');
     void client.clearStore();
   };

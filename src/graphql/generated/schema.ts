@@ -140,8 +140,8 @@ export type AuthData = {
   __typename: 'AuthData';
   /** The access token, sent as Authorization: Bearer <token> */
   token: Scalars['String']['output'];
-  /** Hours until the access token runs out */
-  tokenExpiration: Scalars['Int']['output'];
+  /** Hours until the access token runs out (a fraction: 0.25 is 15 minutes) */
+  tokenExpiration: Scalars['Float']['output'];
   user: User;
 };
 

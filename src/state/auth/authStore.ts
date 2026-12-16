@@ -8,7 +8,8 @@ export interface Session {
 }
 
 // Why the last session ended, so the sign-in screen can explain it
-type SessionEndReason = 'expired' | 'signed-out';
+// 'sign-out-failed': signed out here, but the API couldn't be told, so the refresh cookie may still work
+type SessionEndReason = 'expired' | 'signed-out' | 'sign-out-failed';
 
 interface AuthState {
   session: Session | null;

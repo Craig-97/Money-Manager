@@ -22,6 +22,7 @@ import { useSignInForm } from './hooks';
 export const SignIn = () => {
   const { register, onSubmit, errors, isSubmitting } = useSignInForm();
   const sessionExpired = useAuthStore(s => s.endReason === 'expired');
+  const signOutFailed = useAuthStore(s => s.endReason === 'sign-out-failed');
 
   return (
     <AuthLayout panel={<SignInPanel />} back={{ page: 'landing', to: ROUTES.home, label: 'Home' }}>
@@ -43,6 +44,16 @@ export const SignIn = () => {
           role="status"
           className="rounded-[20px] border border-border bg-surface px-4 py-3.5 text-sm font-semibold md:mt-7">
           Your session has expired. Sign in again to carry on.
+        </p>
+      ) : null}
+
+      {signOutFailed ? (
+        <p
+          role="alert"
+          className="rounded-[20px] border border-border bg-surface px-4 py-3.5 text-sm font-semibold md:mt-7">
+          You’re signed out here, but we couldn’t reach the server to finish the job, so you may
+          still be signed in on this device. On a shared computer, sign in and log out again once
+          you’re back online.
         </p>
       ) : null}
 
