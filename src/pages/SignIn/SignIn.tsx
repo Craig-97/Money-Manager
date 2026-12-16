@@ -1,4 +1,5 @@
 import { Plus } from 'lucide-react';
+import { preloadSignedInApp } from '~/app/routes/pageModules';
 import {
   AuthAlternative,
   authErrorId,
@@ -124,6 +125,8 @@ export const SignIn = () => {
           variant="accent"
           size="xl"
           loading={isSubmitting}
+          onMouseEnter={preloadSignedInApp}
+          onFocus={preloadSignedInApp}
           className={cn(sheenClasses, 'mt-1.5 w-full md:mt-2')}>
           Sign in
           <ArrowRightIcon size={18} className="hidden md:block" />

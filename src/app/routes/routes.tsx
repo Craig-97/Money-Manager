@@ -1,6 +1,5 @@
 import { Navigate, RouteObject } from 'react-router';
 import { FullPageLoader } from '~/components/feedback';
-import { AppShell } from '~/components/layout';
 import { ROUTES } from '~/constants';
 import { PublicOnly, RequireBudget, RequireAuth, RequireNoBudget } from '../guards';
 import { RootLayout } from '../RootLayout';
@@ -63,7 +62,7 @@ export const routes: RouteObject[] = [
             Component: RequireBudget,
             children: [
               {
-                Component: AppShell,
+                lazy: async () => ({ Component: (await pageModules.appShell()).AppShell }),
                 children: [
                   {
                     path: ROUTES.dashboard,
