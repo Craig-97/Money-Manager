@@ -15,7 +15,13 @@ export const DeletePaymentDialog = () => {
   const [deleting, setDeleting] = useState(false);
   if (!payment) return null;
 
+  // Not while it's being deleted, so it can't look cancelled when it isn't
+  const closeUnlessDeleting = () => {
+    if (!deleting) close();
+  };
+
   const confirm = async () => {
+    if (!budget) return;
     setDeleting(true);
     const removed = await actions.remove([payment], { historyKept: true });
     setDeleting(false);
@@ -25,11 +31,11 @@ export const DeletePaymentDialog = () => {
   return (
     <Modal
       open={open}
-      onOpenChange={next => (next ? undefined : close())}
+      onOpenChange={next => (next ? undefined : closeUnlessDeleting())}
       title={`Delete ${payment.name}?`}
       footer={
         <ModalActions
-          cancel={{ label: 'Keep it', onClick: close }}
+          cancel={{ label: 'Keep it', onClick: closeUnlessDeleting }}
           confirm={{
             label: 'Delete',
             onClick: () => void confirm(),
