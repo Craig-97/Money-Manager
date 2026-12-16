@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ROUTES } from '~/constants';
 import { Payment } from '~/lib/payments';
@@ -7,6 +6,7 @@ import { useAccountQuickStore } from '~/state/accountQuick';
 import { useNoteDialogStore } from '~/state/noteDialog';
 import { usePaymentDialogStore } from '~/state/paymentDialog';
 import { usePaymentActions } from '../usePaymentActions';
+import { useSavingIds } from '../useSavingIds';
 
 export interface ReminderOpen {
   label: string;
@@ -28,13 +28,9 @@ export const useReminderOpen = (budgetId: string) => {
   const openNote = useNoteDialogStore(s => s.openEdit);
   const openQuick = useAccountQuickStore(s => s.openFor);
   const { pay } = usePaymentActions(budgetId);
-  // The payment being marked paid, by id, so only its reminder shows it saving
-  const [paying, setPaying] = useState<string | null>(null);
-  const markPaid = async (payment: Payment) => {
-    setPaying(payment.id);
-    await pay([payment]);
-    setPaying(null);
-  };
+  // The payments being marked paid, by id, so only their reminders show them saving
+  const paying = useSavingIds();
+  const markPaid = (payment: Payment) => paying.save(payment.id, () => pay([payment]));
 
   return (reminder: Reminder): ReminderOpen | null => {
     const { payment } = reminder;
@@ -50,7 +46,7 @@ export const useReminderOpen = (budgetId: string) => {
           ? {
               label: 'Mark as paid',
               run: () => void markPaid(payment),
-              loading: paying === payment.id
+              loading: paying.isSaving(payment.id)
             }
           : null;
       case 'renewal': {
