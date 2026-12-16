@@ -1,3 +1,4 @@
+export * from './DeletePaymentDialog';
 export * from './PaymentControls';
 export * from './PaymentDialog';
 export * from './PaymentDialogs';

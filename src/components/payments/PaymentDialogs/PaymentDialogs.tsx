@@ -1,3 +1,4 @@
+import { DeletePaymentDialog } from '../DeletePaymentDialog';
 import { PaymentDialog } from '../PaymentDialog';
 import { PaymentsDialog } from '../PaymentsDialog';
 import { PaymentSheet } from '../PaymentSheet';
@@ -13,5 +14,6 @@ export const PaymentDialogs = () => (
     <PaymentSheet />
     <QuickEditDialog />
     <PaymentsDialog />
+    <DeletePaymentDialog />
   </>
 );
