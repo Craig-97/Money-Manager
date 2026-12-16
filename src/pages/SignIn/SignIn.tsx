@@ -46,21 +46,7 @@ export const SignIn = () => {
       ) : null}
 
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-[18px] md:mt-9 md:gap-5">
-        <AuthField
-          id="email"
-          label="Email address"
-          error={
-            errors.email ? (
-              <>
-                {errors.email.message}{' '}
-                {errors.email.type === 'notFound' ? (
-                  <PageLink page="register" to={ROUTES.register} className={authErrorLinkClasses}>
-                    Create an account
-                  </PageLink>
-                ) : null}
-              </>
-            ) : null
-          }>
+        <AuthField id="email" label="Email address" error={errors.email?.message}>
           <TextInput
             id="email"
             type="email"

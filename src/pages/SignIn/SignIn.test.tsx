@@ -64,11 +64,11 @@ describe('sign in', () => {
     expect(router.state.location.pathname).toBe('/notes');
   });
 
-  it('clears a wrong password and offers to reset it', async () => {
+  it('clears the password and offers to reset it when the details are wrong', async () => {
     await signIn({ route: '/sign-in', email: DEFAULT_USER.email, password: 'wrong-password' });
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent("That password isn't right.");
+    expect(alert).toHaveTextContent("That email and password don't match.");
     expect(within(alert).getByRole('link', { name: 'Reset your password' })).toHaveAttribute(
       'href',
       '/forgot-password'
@@ -77,15 +77,16 @@ describe('sign in', () => {
     expect(useAuthStore.getState().session).toBeNull();
   });
 
-  it('offers to create an account for an unknown email', async () => {
+  it('gives an unknown email the same message as a wrong password', async () => {
     await signIn({ route: '/sign-in', email: 'new@example.com', password: DEFAULT_PASSWORD });
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent("We couldn't find an account with that email.");
-    expect(within(alert).getByRole('link', { name: 'Create an account' })).toHaveAttribute(
-      'href',
-      '/register'
-    );
+    expect(alert).toHaveTextContent("That email and password don't match.");
+    expect(
+      within(alert).queryByRole('link', { name: 'Create an account' })
+    ).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Password')).toHaveValue('');
+    expect(screen.getByLabelText('Email address')).not.toBeInvalid();
   });
 
   it('shows the wait under the password when there have been too many attempts', async () => {
