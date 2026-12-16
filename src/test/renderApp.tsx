@@ -1,9 +1,9 @@
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, vi } from 'vitest';
+import { afterEach, beforeAll, vi } from 'vitest';
 import { ApolloProvider } from '@apollo/client/react';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { routes } from '~/app/routes';
+import { pageModules, routes } from '~/app/routes';
 import { TooltipProvider } from '~/components/ui';
 import { createApolloClient, RefreshFn } from '~/graphql/client';
 import { CurrentUserDocument } from '~/graphql/generated';
@@ -13,6 +13,13 @@ import { createFakeApi, DEFAULT_USER, FakeApi, FakeBudget } from './fakeApi';
 afterEach(() => {
   vi.unstubAllGlobals();
 });
+
+// The router loads the shell and each page on demand. Loading them all here, once per file, keeps
+// that wait out of the first test, which on a slow CI machine could otherwise run past the time
+// the async queries allow
+beforeAll(async () => {
+  await Promise.all(Object.values(pageModules).map(load => load()));
+}, 60_000);
 
 export const testSession = (overrides: Partial<Session> = {}): Session => ({
   token: 'test-token',
