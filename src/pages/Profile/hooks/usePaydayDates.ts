@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useMutation } from '@apollo/client/react';
 import { SetPaydayOverrideDocument } from '~/graphql/generated';
-import { addDays, formatShortDate, parseIsoDate, startOfToday, toIsoDate } from '~/lib/dates';
+import { useToday } from '~/hooks/useToday';
+import { addDays, formatShortDate, parseIsoDate, toIsoDate } from '~/lib/dates';
 import { showErrorToast, showToast } from '~/state/toast';
 import { PaydayPreview } from '../profileModel';
 
@@ -45,7 +46,7 @@ export const usePaydayDates = ({
   const item = editing === null ? undefined : preview[editing];
   const next = editing === null ? undefined : preview[editing + 1];
   const chosen = parseIsoDate(draft);
-  const today = startOfToday();
+  const today = useToday();
 
   const error = item ? dateError(chosen, { today, next }) : undefined;
 

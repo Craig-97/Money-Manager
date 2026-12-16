@@ -9,7 +9,7 @@ import {
   EMPTY_ACCOUNT_DRAFT
 } from '~/components/accounts';
 import { Modal, ModalActions } from '~/components/ui';
-import { startOfToday } from '~/lib/dates';
+import { useToday } from '~/hooks/useToday';
 import { SetupState } from '../../../hooks';
 
 /*
@@ -33,7 +33,7 @@ export const SetupAccountDialog = ({ setup }: { setup: SetupState }) => {
     setSubmitted(false);
   }
 
-  const today = startOfToday();
+  const today = useToday();
   const { errors, fields } = checkAccountDraft(draft, { submitted, today });
   const save = () => {
     setSubmitted(true);

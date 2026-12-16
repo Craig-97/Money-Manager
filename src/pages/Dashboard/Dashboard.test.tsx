@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { startOfToday, toIsoDate } from '~/lib/dates';
 import { apiDate, apiDateFromToday } from '~/test/dates';
 import { holdExitAnimations } from '~/test/exitAnimation';
@@ -43,6 +43,14 @@ const budget = (overrides: Partial<FakeBudget> = {}): FakeBudget =>
     ],
     ...overrides
   });
+
+// The app has been left open: the clock moves on and the tab is shown again, as after a night asleep
+const nextDay = (iso: string) => {
+  vi.setSystemTime(new Date(`${iso}T09:00:00`));
+  act(() => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+};
 
 const renderDashboard = (data = budget()) => renderApp({ route: '/dashboard', budget: data });
 
@@ -470,6 +478,18 @@ describe('payday prompt', () => {
 
   const outcomeOf = (dialog: HTMLElement, name: string) =>
     within(within(dialog).getByRole('radiogroup', { name: `What happened to ${name}` }));
+
+  it('opens the payday prompt when the day changes to payday, without a reload', async () => {
+    setToday('2026-09-29');
+    renderDashboard(paydayBudget());
+
+    await screen.findByRole('heading', { name: /Dashboard/ });
+    expect(screen.queryByRole('dialog', { name: 'It’s payday' })).not.toBeInTheDocument();
+
+    nextDay('2026-09-30');
+
+    expect(await screen.findByRole('dialog', { name: 'It’s payday' })).toBeInTheDocument();
+  });
 
   it('opens with focus on the prompt itself, not its close button', async () => {
     renderDashboard(paydayBudget());
@@ -984,6 +1004,25 @@ describe('alerts', () => {
     });
     return data;
   };
+
+  it('turns due today into overdue when the day changes, without a reload', async () => {
+    const data = netflixOnly();
+    data.recurringPayments[0] = {
+      ...data.recurringPayments[0],
+      nextDueDate: apiDate('2026-10-08')
+    };
+    renderDashboard(data);
+
+    const alerts = await screen.findByRole('region', { name: 'Alerts' });
+    expect(within(alerts).getByRole('region', { name: 'Due today' })).toBeInTheDocument();
+
+    nextDay('2026-10-09');
+
+    expect(
+      await within(alerts).findByRole('region', { name: 'Netflix is overdue' })
+    ).toBeInTheDocument();
+    expect(within(alerts).queryByRole('region', { name: 'Due today' })).not.toBeInTheDocument();
+  });
 
   it('shows one alert at a time, moving between them', async () => {
     const { user } = renderDashboard(renewedBudget());

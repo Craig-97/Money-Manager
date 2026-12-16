@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { CalendarDays } from 'lucide-react';
 import * as Popover from '@radix-ui/react-popover';
+import { useToday } from '~/hooks/useToday';
 import { cn } from '~/lib/cn';
-import { formatShortDate, parseIsoDate, startOfToday, toIsoDate } from '~/lib/dates';
+import { formatShortDate, parseIsoDate, toIsoDate } from '~/lib/dates';
 import { popoverClasses } from '../../ui';
 import { Calendar } from '../Calendar';
 import { fieldClasses } from '../fieldClasses';
@@ -42,7 +43,7 @@ export const DatePicker = ({
   const [open, setOpen] = useState(false);
   const selected = parseIsoDate(value);
   const minDate = parseIsoDate(min);
-  const today = new Date();
+  const today = useToday();
   const todayAllowed = !minDate || toIsoDate(today) >= toIsoDate(minDate);
 
   const pick = (date: Date) => {
@@ -68,7 +69,7 @@ export const DatePicker = ({
         )}
         {...aria}>
         <span className={cn('min-w-0 [overflow-wrap:anywhere]', !selected && 'text-muted')}>
-          {selected ? formatShortDate(selected, startOfToday()) : placeholder}
+          {selected ? formatShortDate(selected, today) : placeholder}
         </span>
         <CalendarDays size={17} className="shrink-0 text-muted" aria-hidden="true" />
       </Popover.Trigger>

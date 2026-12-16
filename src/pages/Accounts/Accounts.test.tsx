@@ -849,6 +849,21 @@ describe('savings interest', () => {
     );
   });
 
+  it('adds a payment that comes due while the app is left open overnight', async () => {
+    vi.setSystemTime(new Date('2026-09-30T09:00:00'));
+    const { api } = renderAccounts(withInterest());
+    await screen.findByRole('region', { name: 'Alerts' });
+    expect(api.callsTo('CatchUpInterest')).toEqual([]);
+
+    // The easy access payment's day comes with the tab still open
+    vi.setSystemTime(new Date('2026-10-01T09:00:00'));
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    await waitFor(() => expect(api.callsTo('CatchUpInterest')).toEqual([{ budgetId: 'budget-1' }]));
+  });
+
   it('puts the alert away with Later, and clears it with ×, as in Reminders', async () => {
     const { user } = renderAccounts(withInterest());
 
