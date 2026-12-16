@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor } from '@testing-library/react';
+import { RefreshFn } from '~/graphql/client';
 import { useAuthStore } from '~/state/auth';
 import { createFakeApi, DEFAULT_BUDGET, DEFAULT_USER } from '~/test/fakeApi';
 import { findPageHeading } from '~/test/queries';
@@ -153,5 +154,38 @@ describe('sessions', () => {
     expect(refresh).toHaveBeenCalledTimes(1);
     expect(useAuthStore.getState().session?.token).toBe('fresh-token');
     expect(screen.queryByText(/session has expired/)).not.toBeInTheDocument();
+  });
+
+  it('says so when the API could not be told about a log out', async () => {
+    const api = createFakeApi();
+    api.failNext('Logout', { code: 'INTERNAL_SERVER_ERROR' });
+    const { user } = renderApp({ route: '/dashboard', api });
+
+    await findPageHeading('Dashboard');
+    await user.click(screen.getByRole('button', { name: 'Log out' }));
+
+    expect(await findPageHeading('Welcome back')).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(/may\s+still be signed in/);
+    expect(useAuthStore.getState()).toMatchObject({ session: null, endReason: 'sign-out-failed' });
+  });
+
+  it('does not sign back in when a refresh finishes after a log out', async () => {
+    const api = createFakeApi();
+    api.failNext('Budget', { code: 'UNAUTHENTICATED', extensions: { expired: true } });
+    let finishRefresh: (value: Awaited<ReturnType<RefreshFn>>) => void = () => undefined;
+    const refresh = vi.fn<RefreshFn>(() => new Promise(resolve => (finishRefresh = resolve)));
+    renderApp({ route: '/dashboard', api, refresh });
+
+    await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+    useAuthStore.getState().endSession('signed-out');
+    finishRefresh({
+      __typename: 'AuthData',
+      token: 'fresh-token',
+      tokenExpiration: 1,
+      user: { ...DEFAULT_USER, budget: DEFAULT_BUDGET.id, __typename: 'User' }
+    });
+
+    expect(await findPageHeading('Welcome back')).toBeInTheDocument();
+    expect(useAuthStore.getState()).toMatchObject({ session: null, endReason: 'signed-out' });
   });
 });

@@ -60,8 +60,17 @@ export const createApolloClient = ({
       return;
     }
 
+    // Who was signed in when the refresh started
+    const userBefore = useAuthStore.getState().session?.userId;
+
     return from(refresh()).pipe(
       mergeMap(result => {
+        // Signed out (or into another account) while the refresh ran: its answer is not applied, or
+        // it would sign the person back in
+        if (useAuthStore.getState().session?.userId !== userBefore) {
+          return throwError(() => error);
+        }
+
         if (!result) {
           endSession();
           return throwError(() => error);
