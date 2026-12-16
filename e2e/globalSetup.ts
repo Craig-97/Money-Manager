@@ -84,7 +84,9 @@ export default async () => {
       args: [path.join(apiDir, 'node_modules', 'tsx', 'dist', 'cli.mjs'), 'server.ts'],
       env: {
         NODE_ENV: 'development',
-        NODE_OPTIONS: `--require "${path.resolve('e2e/apiClock.cjs').replaceAll('\\', '/')}"`,
+        // The API runs under tsx, which loads graphql as CommonJS while Apollo Server 6 gets the ES
+        // module build; without this flag there are two copies and the API fails at start
+        NODE_OPTIONS: `--require "${path.resolve('e2e/apiClock.cjs').replaceAll('\\', '/')}" --no-experimental-require-module`,
         E2E_CLOCK_FILE: clockFile,
         PORT: String(API_PORT),
         // Both names, so whichever the API picks is the in-memory one
