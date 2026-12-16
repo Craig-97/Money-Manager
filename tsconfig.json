@@ -30,6 +30,8 @@
   "include": [
     "src",
     "scripts",
+    "e2e",
+    "playwright.config.ts",
     "codegen.ts",
     "graphql.config.ts"
   ]

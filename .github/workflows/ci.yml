@@ -72,6 +72,56 @@ jobs:
       - name: Build
         run: npm run build
 
+  e2e:
+    name: Browser test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Side by side, as on a developer's machine: the app and the API it talks to
+      - uses: actions/checkout@v7
+        with:
+          path: Money-Manager
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: Craig-97/Money-Manager-API
+          ref: master
+          path: Money-Manager-API
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: Money-Manager/.nvmrc
+          cache: npm
+          cache-dependency-path: |
+            Money-Manager/package-lock.json
+            Money-Manager-API/package-lock.json
+      - name: Install the API
+        working-directory: Money-Manager-API
+        run: npm ci
+      - name: Install the app
+        working-directory: Money-Manager
+        run: npm ci
+      - name: Build the app
+        working-directory: Money-Manager
+        run: npm run build
+      - name: Install Chromium
+        working-directory: Money-Manager
+        run: npx playwright install --with-deps chromium
+      - name: Browser test
+        working-directory: Money-Manager
+        env:
+          API_DIR: ${{ github.workspace }}/Money-Manager-API
+        run: npm run test:e2e
+      - name: Keep the report when it fails
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            Money-Manager/playwright-report
+            Money-Manager/test-results
+          retention-days: 7
+
   audit:
     name: Dependency audit
     runs-on: ubuntu-latest
