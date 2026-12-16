@@ -268,6 +268,46 @@ describe('profile', () => {
     expect(api.callsTo('LogoutEverywhere')).toHaveLength(0);
   });
 
+  it('shows the wait under the password when too many email changes have been tried', async () => {
+    const { user, api } = renderProfile();
+    const details = await section('Personal details');
+    api.failNext('UpdateCurrentUser', {
+      code: 'TOO_MANY_REQUESTS',
+      message: 'Too many attempts. Try again in 15 minutes.'
+    });
+    const email = within(details).getByLabelText('Email');
+    await user.clear(email);
+    await user.type(email, 'new@example.com');
+    await user.type(within(details).getByLabelText('Current password'), DEFAULT_PASSWORD);
+    await user.click(within(details).getByRole('button', { name: 'Save changes' }));
+
+    const message = await within(details).findByText('Too many attempts. Try again in 15 minutes.');
+    // Under the password field, where a wrong password shows, rather than in the footer
+    const password = within(details).getByLabelText('Current password');
+    expect(password).toBeInvalid();
+    expect(password).toHaveAccessibleDescription('Too many attempts. Try again in 15 minutes.');
+    expect(message).toHaveAttribute('role', 'alert');
+  });
+
+  it('shows the wait in the dialog when too many deletions have been tried', async () => {
+    const { user, api } = renderProfile();
+    const account = await section('Account');
+    api.failNext('DeleteCurrentUser', {
+      code: 'TOO_MANY_REQUESTS',
+      message: 'Too many attempts. Try again in 15 minutes.'
+    });
+
+    await user.click(within(account).getByRole('button', { name: 'Delete account' }));
+    const dialog = screen.getByRole('dialog', { name: 'Delete your account?' });
+    await user.type(within(dialog).getByLabelText('Current password'), DEFAULT_PASSWORD);
+    await user.click(within(dialog).getByRole('button', { name: 'Delete everything' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Too many attempts. Try again in 15 minutes.'
+    );
+    expect(dialog).toBeInTheDocument();
+  });
+
   it('tells the user to refresh when the API says the password is required', async () => {
     const { user, api } = renderProfile();
     const details = await section('Personal details');

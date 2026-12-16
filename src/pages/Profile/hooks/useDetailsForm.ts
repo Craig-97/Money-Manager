@@ -68,6 +68,10 @@ export const useDetailsForm = (user: UserFieldsFragment) => {
             { shouldFocus: true }
           );
           break;
+        case ERRORS.TOO_MANY_REQUESTS:
+          // Too many password guesses: the API's message says how long to wait
+          setError('currentPassword', { type: 'rateLimited', message: getApiErrorMessage(error) });
+          break;
         case ERRORS.CURRENT_PASSWORD_REQUIRED:
           // A page open from before the prompt existed: the API's message tells the user to refresh
           setError('root', { message: getApiErrorMessage(error) });
