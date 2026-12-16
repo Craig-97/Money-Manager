@@ -75,6 +75,12 @@ describe('money', () => {
     expect(parseMoney(' 20 ')).toBe(20);
     expect(parseMoney('.5')).toBe(0.5);
     expect(parseMoney('12.345')).toBeNull();
+    // The API takes whole pence only, so a third decimal place is never sent
+    expect(parseMoney('0.001')).toBeNull();
+    expect(parseMoney('1.005')).toBeNull();
+    expect(parseMoney('£1,000.999')).toBeNull();
+    expect(parseMoney('1.01')).toBe(1.01);
+    expect(parseMoney('1.10')).toBe(1.1);
     expect(parseMoney('abc')).toBeNull();
     expect(parseMoney('')).toBeNull();
     expect(parseMoney('-50')).toBeNull();

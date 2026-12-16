@@ -149,6 +149,52 @@ describe('notes', () => {
     ]);
   });
 
+  it('keeps a note longer than the limit readable, and lets its colour change', async () => {
+    const long = 'Long note. '.repeat(30).trim();
+    const { user, api } = renderNotes(
+      budget({
+        notes: [
+          { id: 'long', body: long, color: 'BLUE', createdAt: NOTE_TIME, updatedAt: NOTE_TIME }
+        ]
+      })
+    );
+    await screen.findByText(long);
+
+    await user.click(screen.getByRole('button', { name: /^Edit note: Long note\./ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit note' });
+    // The whole text is there, not cut to the limit, and the counter says so
+    expect(within(dialog).getByLabelText('Note')).toHaveValue(long);
+    expect(
+      within(dialog).getByLabelText(`${long.length - 200} characters over the limit`)
+    ).toBeInTheDocument();
+
+    // Another colour saves, with the text as it was
+    await user.click(within(dialog).getByRole('button', { name: 'Rose tag' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save note' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit note' })).toBeNull());
+    expect(api.callsTo('UpdateNote')).toHaveLength(1);
+    expect(api.callsTo('UpdateNote')[0]).toMatchObject({ input: { body: long, color: 'ROSE' } });
+  });
+
+  it('will not save a longer note once its text is changed but still too long', async () => {
+    const long = 'Long note. '.repeat(30).trim();
+    const { user, api } = renderNotes(
+      budget({
+        notes: [
+          { id: 'long', body: long, color: 'BLUE', createdAt: NOTE_TIME, updatedAt: NOTE_TIME }
+        ]
+      })
+    );
+    await screen.findByText(long);
+    await user.click(screen.getByRole('button', { name: /^Edit note: Long note\./ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit note' });
+
+    // Cutting a character keeps it over the limit, so it can't be saved until it fits
+    await user.type(within(dialog).getByLabelText('Note'), '{Backspace}');
+    expect(within(dialog).getByRole('button', { name: 'Save note' })).toBeDisabled();
+    expect(api.callsTo('UpdateNote')).toEqual([]);
+  });
+
   it('closes an edit without sending anything when the note is unchanged', async () => {
     const { user, api } = renderNotes();
     await board();

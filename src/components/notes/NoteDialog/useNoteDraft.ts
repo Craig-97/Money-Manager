@@ -1,11 +1,5 @@
 import { useState } from 'react';
-import {
-  BLANK_DRAFT,
-  charactersLeft,
-  DEFAULT_NOTE_REMIND,
-  NOTE_MAX_LENGTH,
-  NoteDraft
-} from '~/lib/notes';
+import { BLANK_DRAFT, charactersLeft, DEFAULT_NOTE_REMIND, fitNote, NoteDraft } from '~/lib/notes';
 
 /* The note being written or changed in the note dialog */
 export const useNoteDraft = (initial: NoteDraft = BLANK_DRAFT) => {
@@ -26,7 +20,7 @@ export const useNoteDraft = (initial: NoteDraft = BLANK_DRAFT) => {
     ...draft,
     draft,
     set,
-    setBody: (text: string) => set('body', text.slice(0, NOTE_MAX_LENGTH)),
+    setBody: (text: string) => set('body', fitNote(text, draft.body)),
     empty: draft.body.trim().length === 0,
     count: charactersLeft(draft.body),
     saving,
