@@ -11,6 +11,8 @@ export default defineConfig({
     testTimeout: 15000,
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
+    // The browser test in e2e/ runs under Playwright, not here
+    exclude: [...configDefaults.exclude, 'e2e/**'],
     // Styles don't affect behaviour under jsdom, so skip processing them
     css: false,
     coverage: {

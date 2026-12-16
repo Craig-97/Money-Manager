@@ -30,3 +30,5 @@ yarn-error.log*
 
 # Screenshot reports from npm run shots
 docs/specs/**/report.json
+test-results
+playwright-report
