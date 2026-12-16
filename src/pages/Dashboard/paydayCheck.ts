@@ -10,7 +10,8 @@ import {
   occurrencesBetween,
   OneOffPayment,
   Payment,
-  RecurringPayment
+  RecurringPayment,
+  scheduledFor
 } from '~/lib/payments';
 
 /*
@@ -118,7 +119,8 @@ export const leftOverNote = (
   if (!isDebt(payment)) return null;
   const paidOff = payTowardsDebt(payment.debt, {
     amount: payment.amount,
-    dates,
+    // The API counts the interest to each date as scheduled, before any move off a weekend
+    dates: dates.map(date => scheduledFor(payment, date)),
     since: debtInterestSince(payment) ?? today
   });
   return `${formatMoney(paidOff.reduction)} off what you owe, after ${formatMoney(paidOff.interest)} interest`;

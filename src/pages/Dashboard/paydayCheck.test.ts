@@ -129,6 +129,26 @@ describe('the payday check', () => {
     );
   });
 
+  it('counts the interest to each date as it was scheduled, before a move off a weekend', () => {
+    const [, card] = leftOver;
+    // Due on the 25th: Sun 25 Oct goes out on Mon 26 Oct. The API counts to the 25th, 30 days
+    // since Fri 25 Sep, not to the 26th
+    const sunday = {
+      ...card,
+      dates: [day('2026-10-26')],
+      payment: {
+        ...card.payment,
+        firstPaymentDate: day('2026-01-25'),
+        dueDate: day('2026-10-26'),
+        movedFrom: day('2026-10-25'),
+        move: { rule: 'NEXT' as const, holidays: NO_HOLIDAYS }
+      }
+    };
+    expect(leftOverNote(sunday, { outcome: 'PAID', cycle, today })).toBe(
+      '£102.11 off what you owe, after £47.89 interest'
+    );
+  });
+
   it('names the account each goes out of when there’s more than one', () => {
     const [netflix, card] = leftOver;
     const [gym] = dueSinceOf(payments, { cycle, today, stillDue: new Set() });

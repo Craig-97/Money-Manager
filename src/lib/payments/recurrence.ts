@@ -62,6 +62,21 @@ export const occurrencesBetween = (
   return dates;
 };
 
+/*
+ * The date a payment was scheduled for, given the day it goes out on after moving off a weekend or
+ * bank holiday. The API keeps and counts debt interest to scheduled dates. A date that isn't one of
+ * the payment's comes back as it is.
+ */
+export const scheduledFor = (schedule: Schedule, goesOut: Date) => {
+  const last = addDays(goesOut, MAX_MOVE_DAYS);
+  for (let k = 0; k < MAX_OCCURRENCES; k++) {
+    const scheduled = occurrence(schedule, k);
+    if (scheduled > last) break;
+    if (goesOutOn(scheduled, schedule.move).getTime() === goesOut.getTime()) return scheduled;
+  }
+  return goesOut;
+};
+
 /* The first date the payment goes out on that is on or after `from`, or null once it has ended */
 export const nextOccurrence = (schedule: Schedule, from: Date) => {
   for (let k = 0; k < MAX_OCCURRENCES; k++) {

@@ -86,6 +86,19 @@ describe('paymentHistory for a debt', () => {
     });
   });
 
+  it('counts the interest to the date it was scheduled for when that falls on a weekend', () => {
+    // Sun 15 Nov goes out on Mon 16 Nov. The API counts to the 15th: 31 days since Thu 15 Oct at
+    // 24.9% is £49.49, where to the 16th would be 32 days
+    const moved = {
+      ...card,
+      dueDate: new Date(2026, 10, 16),
+      movedFrom: new Date(2026, 10, 15),
+      move: { rule: 'NEXT' as const, holidays: new Set<string>() }
+    };
+    const [next] = paymentHistory(moved, { records: [], today: TODAY, ...noAccounts });
+    expect(next.balanceAfter).toBe(2239.49);
+  });
+
   it('says what each record did', () => {
     const entries = paymentHistory(card, {
       records: [

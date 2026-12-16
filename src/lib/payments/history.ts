@@ -162,7 +162,8 @@ export const paymentHistory = (
   const after = isDebt(payment)
     ? payTowardsDebt(payment.debt, {
         amount: payment.amount,
-        dates: [dueDate],
+        // The API counts the interest to the date it was scheduled for, before any move
+        dates: [payment.movedFrom ?? dueDate],
         since: debtInterestSince(payment) ?? today
       }).balanceAfter
     : null;
