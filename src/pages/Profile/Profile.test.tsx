@@ -24,6 +24,43 @@ describe('profile', () => {
     expect(api.callsTo('UpdateCurrentUser')).toEqual([
       { input: { firstName: 'Sam', surname: 'Account', email: 'test@example.com' } }
     ]);
+    // A name change alone never asks for the password
+    expect(within(details).queryByLabelText('Current password')).not.toBeInTheDocument();
+  });
+
+  it('asks for the current password to change the email, and shows a wrong one inline', async () => {
+    const { user, api } = renderProfile();
+    const details = await section('Personal details');
+    expect(within(details).queryByLabelText('Current password')).not.toBeInTheDocument();
+
+    const email = within(details).getByLabelText('Email');
+    await user.clear(email);
+    await user.type(email, 'new@example.com');
+    const save = within(details).getByRole('button', { name: 'Save changes' });
+
+    await user.click(save);
+    expect(
+      await within(details).findByText('Enter your current password to change your email.')
+    ).toBeInTheDocument();
+    expect(api.callsTo('UpdateCurrentUser')).toHaveLength(0);
+
+    await user.type(within(details).getByLabelText('Current password'), 'wrong-one1');
+    await user.click(save);
+    expect(
+      await within(details).findByText('That isn’t your current password.')
+    ).toBeInTheDocument();
+
+    const password = within(details).getByLabelText('Current password');
+    await user.clear(password);
+    await user.type(password, DEFAULT_PASSWORD);
+    await user.click(save);
+
+    expect(await screen.findByText('Personal details saved')).toBeInTheDocument();
+    expect(api.callsTo('UpdateCurrentUser').at(-1)).toEqual({
+      input: { firstName: 'Test', surname: 'Account', email: 'new@example.com' },
+      currentPassword: DEFAULT_PASSWORD
+    });
+    expect(within(details).queryByLabelText('Current password')).not.toBeInTheDocument();
   });
 
   it('checks the current password before changing it', async () => {
@@ -231,17 +268,62 @@ describe('profile', () => {
     expect(api.callsTo('LogoutEverywhere')).toHaveLength(0);
   });
 
-  it('deletes the account after confirming, and signs out', async () => {
+  it('tells the user to refresh when the API says the password is required', async () => {
+    const { user, api } = renderProfile();
+    const details = await section('Personal details');
+    api.failNext('UpdateCurrentUser', {
+      code: 'CURRENT_PASSWORD_REQUIRED',
+      message: 'Enter your current password to do this. Refresh the page and try again'
+    });
+    const first = within(details).getByLabelText('First name');
+    await user.clear(first);
+    await user.type(first, 'Sam');
+    await user.click(within(details).getByRole('button', { name: 'Save changes' }));
+    expect(await within(details).findByText(/Refresh the page/)).toBeInTheDocument();
+
+    const account = await section('Account');
+    api.failNext('DeleteCurrentUser', {
+      code: 'CURRENT_PASSWORD_REQUIRED',
+      message: 'Enter your current password to do this. Refresh the page and try again'
+    });
+    await user.click(within(account).getByRole('button', { name: 'Delete account' }));
+    const dialog = screen.getByRole('dialog', { name: 'Delete your account?' });
+    await user.type(within(dialog).getByLabelText('Current password'), DEFAULT_PASSWORD);
+    await user.click(within(dialog).getByRole('button', { name: 'Delete everything' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Refresh the page');
+  });
+
+  it('deletes the account after confirming with the password, and signs out', async () => {
+    const { user, api } = renderProfile();
+    const account = await section('Account');
+
+    await user.click(within(account).getByRole('button', { name: 'Delete account' }));
+    const dialog = screen.getByRole('dialog', { name: 'Delete your account?' });
+    await user.type(within(dialog).getByLabelText('Current password'), DEFAULT_PASSWORD);
+    await user.click(within(dialog).getByRole('button', { name: 'Delete everything' }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Welcome back' })
+    ).toBeInTheDocument();
+    expect(api.callsTo('DeleteCurrentUser')).toEqual([{ currentPassword: DEFAULT_PASSWORD }]);
+  });
+
+  it('keeps the account and shows the error in the dialog when the password is missing or wrong', async () => {
     const { user, api } = renderProfile();
     const account = await section('Account');
 
     await user.click(within(account).getByRole('button', { name: 'Delete account' }));
     const dialog = screen.getByRole('dialog', { name: 'Delete your account?' });
     await user.click(within(dialog).getByRole('button', { name: 'Delete everything' }));
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('Enter your current password');
+    expect(api.callsTo('DeleteCurrentUser')).toHaveLength(0);
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Welcome back' })
-    ).toBeInTheDocument();
+    await user.type(within(dialog).getByLabelText('Current password'), 'wrong-one1');
+    await user.click(within(dialog).getByRole('button', { name: 'Delete everything' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'That isn’t your current password.'
+    );
+    expect(dialog).toBeInTheDocument();
     expect(api.callsTo('DeleteCurrentUser')).toHaveLength(1);
   });
 });

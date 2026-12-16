@@ -13,7 +13,8 @@ const dangerButton =
 /* Log out, signing out everywhere, and deleting the account */
 export const AccountSection = ({ email, onLogout }: { email: string; onLogout: () => void }) => {
   const remove = useConfirmedSignOut(DeleteCurrentUserDocument, {
-    failed: "Couldn't delete your account. Try again."
+    failed: "Couldn't delete your account. Try again.",
+    needsPassword: true
   });
   const everywhere = useConfirmedSignOut(LogoutEverywhereDocument, {
     failed: "Couldn't sign you out everywhere. Try again."
@@ -91,7 +92,7 @@ export const AccountSection = ({ email, onLogout }: { email: string; onLogout: (
       <ConfirmSignOutDialog
         confirmed={remove}
         title="Delete your account?"
-        body="This permanently deletes your account, payments and notes. You won’t be able to get them back."
+        body="This permanently deletes your account, payments and notes. You won’t be able to get them back. Enter your current password to confirm."
         keepLabel="Keep my account"
         action={{
           label: 'Delete everything',
