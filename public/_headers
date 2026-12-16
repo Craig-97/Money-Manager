@@ -1,0 +1,16 @@
+# Netlify applies these to every file it serves. Responses proxied to the API (/graphql, /cal) keep
+# the API's own headers.
+#
+# The Content-Security-Policy-Report-Only policy only reports what it would block, to the browser
+# console, until it has been watched in use and moved to Content-Security-Policy. frame-ancestors
+# is the one directive that works as a real header already, since report-only mode ignores it.
+#
+# The script-src hash is of the inline theme script in index.html. When that script changes, the
+# hash must change with it (src/app/securityHeaders.test.ts fails until it does).
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Content-Security-Policy: frame-ancestors 'none'
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'sha256-SVy5FfeyW4M3UNi5etRaGXfcZ6KD1Ws6I+LNVUCxZyQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://craigs-money-manager-api.onrender.com https://www.gov.uk; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'
