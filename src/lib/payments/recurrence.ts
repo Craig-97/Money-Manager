@@ -1,5 +1,5 @@
 import { PaymentFrequency } from '~/graphql/generated';
-import { addDays, dayInMonth } from '../dates';
+import { addDays, dayInMonth, daysBetween } from '../dates';
 import { DateMove, goesOutOn, MAX_MOVE_DAYS } from './nonWorkingDay';
 
 // The same schedule maths as the API (utils/dates/recurrence.ts), on local dates
@@ -45,16 +45,45 @@ export const occurrence = (
   });
 };
 
+/*
+ * Which occurrence, counting the first as 0, is the first on or after `from`, or MAX_OCCURRENCES
+ * when there isn't one that close. The count is worked out from the gap rather than by stepping
+ * through every date since the first, then nudged: a month-based date moved to the end of a shorter
+ * month can put the estimate one out either way.
+ */
+const firstOnOrAfter = (schedule: Pick<Schedule, 'firstPaymentDate' | 'frequency'>, from: Date) => {
+  const { firstPaymentDate: first, frequency } = schedule;
+  const days = DAYS_BETWEEN[frequency];
+  const estimate = days
+    ? Math.floor(daysBetween(first, from) / days)
+    : Math.floor(
+        ((from.getFullYear() - first.getFullYear()) * 12 + from.getMonth() - first.getMonth()) /
+          (MONTHS_BETWEEN[frequency] ?? 1)
+      );
+  // An invalid `from` is never reached, as no date is on or after it
+  if (!Number.isFinite(estimate)) return MAX_OCCURRENCES;
+
+  let k = Math.min(Math.max(estimate, 0), MAX_OCCURRENCES);
+  while (k > 0 && occurrence(schedule, k - 1) >= from) k--;
+  while (k < MAX_OCCURRENCES && occurrence(schedule, k) < from) k++;
+  return k;
+};
+
+/*
+ * The first occurrence that can go out on or after `from`. A date moved off a weekend or bank
+ * holiday goes out at most MAX_MOVE_DAYS later, so none before that many days back can.
+ */
+const firstThatCanReach = (schedule: Schedule, from: Date) =>
+  firstOnOrAfter(schedule, schedule.move ? addDays(from, -MAX_MOVE_DAYS) : from);
+
 /* Every date the payment goes out on from `from` to `to`, inclusive */
-export const occurrencesBetween = (
-  { firstPaymentDate, frequency, lastPaymentDate, move }: Schedule,
-  { from, to }: { from: Date; to: Date }
-) => {
+export const occurrencesBetween = (schedule: Schedule, { from, to }: { from: Date; to: Date }) => {
+  const { lastPaymentDate, move } = schedule;
   const dates: Date[] = [];
   // A date moved back off a weekend can come from just after `to`
   const last = move ? addDays(to, MAX_MOVE_DAYS) : to;
-  for (let k = 0; k < MAX_OCCURRENCES; k++) {
-    const scheduled = occurrence({ firstPaymentDate, frequency }, k);
+  for (let k = firstThatCanReach(schedule, from); k < MAX_OCCURRENCES; k++) {
+    const scheduled = occurrence(schedule, k);
     if (scheduled > last || (lastPaymentDate && scheduled > lastPaymentDate)) break;
     const date = goesOutOn(scheduled, move);
     if (date >= from && date <= to) dates.push(date);
@@ -64,11 +93,8 @@ export const occurrencesBetween = (
 
 /* The first date the payment goes out on that is on or after `from`, or null once it has ended */
 export const nextOccurrence = (schedule: Schedule, from: Date) => {
-  for (let k = 0; k < MAX_OCCURRENCES; k++) {
-    const scheduled = occurrence(
-      { firstPaymentDate: schedule.firstPaymentDate, frequency: schedule.frequency },
-      k
-    );
+  for (let k = firstThatCanReach(schedule, from); k < MAX_OCCURRENCES; k++) {
+    const scheduled = occurrence(schedule, k);
     if (schedule.lastPaymentDate && scheduled > schedule.lastPaymentDate) return null;
     const date = goesOutOn(scheduled, schedule.move);
     if (date >= from) return date;
