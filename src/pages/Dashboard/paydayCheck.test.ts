@@ -103,12 +103,29 @@ describe('the payday check', () => {
   it('says only what else happens: a debt paid down after interest, or when it’s next due', () => {
     const [netflix, card] = leftOver;
     expect(leftOverNote(netflix, { outcome: 'PAID', cycle, today })).toBeNull();
+    // Interest is worked out by the day, as the API records it: 30 days from 27 Sep to 27 Oct at
+    // 24.9% is £47.89, not a twelfth of the year (£48.56)
     expect(leftOverNote(card, { outcome: 'PAID', cycle, today })).toBe(
-      '£101.44 off what you owe, after £48.56 interest'
+      '£102.11 off what you owe, after £47.89 interest'
     );
     expect(leftOverNote(card, { outcome: 'SKIPPED', cycle, today })).toBe('Next due Fri 27 Nov');
     expect(leftOverNote(card, { outcome: 'DUE', cycle, today })).toBe(
       'Stays due, shown as overdue'
+    );
+  });
+
+  it('starts from the interest already built up, as the API does', () => {
+    const [, card] = leftOver;
+    const built = {
+      ...card,
+      payment: {
+        ...card.payment,
+        debt: { ...card.payment.debt!, accrued: 10, accruedTo: day('2026-10-17') }
+      }
+    };
+    // £10 built up, then 10 days at £1.59633 a day
+    expect(leftOverNote(built, { outcome: 'PAID', cycle, today })).toBe(
+      '£124.04 off what you owe, after £25.96 interest'
     );
   });
 

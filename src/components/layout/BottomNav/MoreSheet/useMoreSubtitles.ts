@@ -30,7 +30,7 @@ export const useMoreSubtitles = (): Partial<Record<PageName, string>> => {
       : 'Your current account and savings',
     debts: debts.length
       ? `${formatMoney(debtTotals(debts).left, { whole: true })} left` +
-        (months === null ? '' : ` · debt-free ${clearedText(months, today)}`)
+        (months === null ? '' : ` · debt-free about ${clearedText(months, today)}`)
       : 'Loans and cards you’re paying off',
     notes: notes ? plural(notes, 'note') : 'Nothing written yet',
     reminders: unread ? `${unread} new` : 'What’s due, renewing and coming up',

@@ -76,13 +76,13 @@ const noAccounts = { accountName: () => null, next: true };
 describe('paymentHistory for a debt', () => {
   it('leads with the next payment, estimating what it will leave', () => {
     const [next] = paymentHistory(card, { records: [], today: TODAY, ...noAccounts });
-    // £2,340 + a month's interest at 24.9% (£48.56) − £150
+    // £2,340 + 30 days' interest at 24.9% since 15 Sep (£47.89) − £150
     expect(next).toMatchObject({
       kind: 'due',
       label: 'Due',
       detail: 'Due in 13 days',
       amount: 150,
-      balanceAfter: 2238.56
+      balanceAfter: 2237.89
     });
   });
 

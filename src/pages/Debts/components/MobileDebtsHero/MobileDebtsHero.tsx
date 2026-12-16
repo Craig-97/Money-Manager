@@ -20,7 +20,7 @@ export const MobileDebtsHero = ({ debts: model }: { debts: Debts }) => {
         <span className="inline-flex items-center rounded-full bg-hero-chip px-[11px] py-[7px] text-xs font-bold">
           {base.months === null
             ? 'Not cleared yet'
-            : `Debt-free ${clearedText(base.months, today)}`}
+            : `Debt-free about ${clearedText(base.months, today)}`}
         </span>
       </div>
       <p className="relative num text-[56px] leading-none font-extrabold tracking-[-0.05em]">

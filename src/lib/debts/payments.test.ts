@@ -1,23 +1,79 @@
 import { describe, expect, it } from 'vitest';
 import { payTowardsDebt } from './payments';
+import { day } from '~/test/dates';
 
+const debt = ({
+  balance,
+  apr,
+  accrued = 0,
+  accruedTo = null
+}: {
+  balance: number;
+  apr: number;
+  accrued?: number;
+  accruedTo?: Date | null;
+}) => ({ balance, apr, accrued, accruedTo });
+
+/*
+ * Expected figures are the API's: its debts tests have £1,200 at 12% for 31 days costing £12.23,
+ * and £5,200 at 10% for 7 days £9.97.
+ */
 describe('payTowardsDebt', () => {
-  it('adds the interest first, so only the rest comes off', () => {
-    // £2,340 at 24.9%: £48.56 of the £150 is the month's interest
+  it('counts each day since interest was last counted, as the API does', () => {
     expect(
-      payTowardsDebt({ balance: 2340, apr: 24.9 }, { amount: 150, frequency: 'MONTHLY' })
-    ).toEqual({ interest: 48.56, reduction: 101.44, balanceAfter: 2238.56 });
+      payTowardsDebt(debt({ balance: 1200, apr: 12, accruedTo: day('2030-01-01') }), {
+        amount: 100,
+        dates: [day('2030-02-01')],
+        since: day('2030-01-01')
+      })
+    ).toEqual({ interest: 12.23, reduction: 87.77, balanceAfter: 1112.23 });
+    expect(
+      payTowardsDebt(debt({ balance: 5200, apr: 10, accruedTo: day('2030-01-17') }), {
+        amount: 50,
+        dates: [day('2030-01-24')],
+        since: day('2030-01-17')
+      })
+    ).toMatchObject({ interest: 9.97, balanceAfter: 5159.97 });
+  });
+
+  it('starts from what had already built up, then the days since at the balance now', () => {
+    // API: £10 built up, then 10 days at 50p on £1,825 at 10%
+    expect(
+      payTowardsDebt(debt({ balance: 1825, apr: 10, accrued: 10, accruedTo: day('2030-01-11') }), {
+        amount: 100,
+        dates: [day('2030-01-21')],
+        since: day('2029-12-01')
+      })
+    ).toMatchObject({ interest: 15, balanceAfter: 1825 + 15 - 100 });
+  });
+
+  it('counts from the given day when the debt has no day of its own', () => {
+    expect(
+      payTowardsDebt(debt({ balance: 1200, apr: 12 }), {
+        amount: 100,
+        dates: [day('2030-02-01')],
+        since: day('2030-01-01')
+      })
+    ).toMatchObject({ interest: 12.23 });
   });
 
   it('pays several dates in turn, each on the smaller balance', () => {
-    expect(
-      payTowardsDebt({ balance: 1000, apr: 12 }, { amount: 20, frequency: 'MONTHLY', times: 2 })
-    ).toEqual({ interest: 19.9, reduction: 20.1, balanceAfter: 979.9 });
+    const result = payTowardsDebt(debt({ balance: 1000, apr: 12, accruedTo: day('2030-01-01') }), {
+      amount: 20,
+      dates: [day('2030-01-31'), day('2030-03-02')],
+      since: day('2030-01-01')
+    });
+    // 30 days on £1,000 = £9.86, less £20, then 30 days on £989.86 = £9.76
+    expect(result).toEqual({ interest: 19.62, reduction: 20.38, balanceAfter: 979.62 });
   });
 
   it('never goes below nothing owed', () => {
     expect(
-      payTowardsDebt({ balance: 50, apr: 0 }, { amount: 80, frequency: 'MONTHLY' })
+      payTowardsDebt(debt({ balance: 50, apr: 0 }), {
+        amount: 80,
+        dates: [day('2030-02-01')],
+        since: day('2030-01-01')
+      })
     ).toMatchObject({ reduction: 50, balanceAfter: 0 });
   });
 });

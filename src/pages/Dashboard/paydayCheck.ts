@@ -1,7 +1,7 @@
 import { LeftOverOutcome } from '~/graphql/generated';
 import { Account, accountOf, isSpending, isStale, updatedText } from '~/lib/accounts';
 import { addDays, formatShortDate, fromApiDate, PaydayConfig } from '~/lib/dates';
-import { payTowardsDebt } from '~/lib/debts';
+import { debtInterestSince, isDebt, payTowardsDebt } from '~/lib/debts';
 import { formatMoney, joinNames, roundPence } from '~/lib/format';
 import { BankHolidays, countPaydays, PayCycle } from '~/lib/payday';
 import {
@@ -115,11 +115,11 @@ export const leftOverNote = (
       : `Next due ${formatShortDate(next, today)}`;
   }
   if (intoName) return `Adds ${formatMoney(payment.amount * dates.length)} to ${intoName}`;
-  if (!payment.debt) return null;
+  if (!isDebt(payment)) return null;
   const paidOff = payTowardsDebt(payment.debt, {
     amount: payment.amount,
-    frequency: payment.frequency,
-    times: dates.length
+    dates,
+    since: debtInterestSince(payment) ?? today
   });
   return `${formatMoney(paidOff.reduction)} off what you owe, after ${formatMoney(paidOff.interest)} interest`;
 };
