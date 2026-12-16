@@ -1,5 +1,6 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
@@ -66,9 +67,15 @@ export default async () => {
   };
   const replSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
   const uri = replSet.getUri();
+  // The test writes how far to move the API's clock into this file: see e2e/apiClock.cjs
+  const clockDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mm-e2e-'));
+  const clockFile = path.join(clockDir, 'offset');
+  fs.writeFileSync(clockFile, '0');
+  process.env.E2E_CLOCK_FILE = clockFile;
   const stopAll = async () => {
     for (const child of children) child.kill();
     await replSet.stop();
+    fs.rmSync(clockDir, { recursive: true, force: true });
   };
 
   try {
@@ -77,6 +84,8 @@ export default async () => {
       args: [path.join(apiDir, 'node_modules', 'tsx', 'dist', 'cli.mjs'), 'server.ts'],
       env: {
         NODE_ENV: 'development',
+        NODE_OPTIONS: `--require "${path.resolve('e2e/apiClock.cjs').replaceAll('\\', '/')}"`,
+        E2E_CLOCK_FILE: clockFile,
         PORT: String(API_PORT),
         // Both names, so whichever the API picks is the in-memory one
         MONGODB_DEV_CONNECTION_STRING: uri,

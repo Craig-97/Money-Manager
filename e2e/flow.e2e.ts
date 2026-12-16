@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { expect, type Page, test } from '@playwright/test';
 
@@ -26,6 +27,11 @@ const continueSetup = async (page: Page, heading: string) => {
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
 };
+
+// Whatever the test did to the API's clock, the next one starts on today
+test.afterEach(() => {
+  fs.writeFileSync(process.env.E2E_CLOCK_FILE!, '0');
+});
 
 test('sign up, set up, pay a bill and reach payday', async ({ page }) => {
   // A new account each run, with a password nobody else could guess
@@ -118,7 +124,10 @@ test('sign up, set up, pay a bill and reach payday', async ({ page }) => {
   await expectFigures({ bank: '£1,000\\.00', due: '£650\\.00', free: '£350.00' });
 
   // Payday: the browser's clock moves to the next one
-  await page.clock.setFixedTime(nextPayday());
+  // The API's clock moves with it: it refuses a payday that is still in its future
+  const payday = nextPayday();
+  fs.writeFileSync(process.env.E2E_CLOCK_FILE!, String(payday.getTime() - Date.now()));
+  await page.clock.setFixedTime(payday);
   await page.reload();
   const prompt = page.getByRole('dialog');
   await expect(prompt.getByRole('heading', { name: /payday/ })).toBeVisible();
