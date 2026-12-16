@@ -940,13 +940,9 @@ export const createFakeApi = ({
     // The refresh cookie is always good here
     refreshSession: authData,
     login: ({ email, password: attempt }: Args) => {
-      if (email !== db.user.email) {
-        throw apiError('USER_EMAIL_NOT_FOUND', {
-          message: "We couldn't find a user with that email address"
-        });
-      }
-      if (attempt !== db.password)
-        throw apiError('INVALID_CREDENTIALS', { message: 'Password is incorrect' });
+      // An unknown email and a wrong password are refused the same way
+      if (email !== db.user.email || attempt !== db.password)
+        throw apiError('INVALID_CREDENTIALS', { message: 'Email or password is incorrect' });
       return authData();
     },
     // Replaces the fake's one user with the new one, who has no budget until setup
