@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { charactersLeft, Note, toNotes } from '~/lib/notes';
+import { charactersLeft, fitNote, fitsNoteLimit, Note, toNotes } from '~/lib/notes';
 import { findNotes, noteMeta } from './notesModel';
 import { TODAY } from '~/test/dates';
 
@@ -93,6 +93,33 @@ describe('note text', () => {
       label: '1 character remaining',
       low: true
     });
+  });
+
+  it('says how far over the limit an older, longer note is', () => {
+    expect(charactersLeft('x'.repeat(250))).toEqual({
+      left: -50,
+      label: '50 characters over the limit',
+      low: true
+    });
+  });
+
+  it('keeps new text to the limit, but lets a longer note be cut down', () => {
+    const long = 'x'.repeat(250);
+    expect(fitNote('y'.repeat(300), '')).toHaveLength(200);
+    expect(fitNote('y'.repeat(200), 'y'.repeat(199))).toHaveLength(200);
+    // Already over: nothing more goes in, but deleting works
+    expect(fitNote(`${long}!`, long)).toBe(long);
+    expect(fitNote(long.slice(1), long)).toHaveLength(249);
+  });
+
+  it('allows saving a longer note only as it was', () => {
+    const long = 'x'.repeat(250);
+    expect(fitsNoteLimit('x'.repeat(200))).toBe(true);
+    expect(fitsNoteLimit('x'.repeat(201))).toBe(false);
+    expect(fitsNoteLimit(long, { saved: long })).toBe(true);
+    expect(fitsNoteLimit(long.slice(1), { saved: long })).toBe(false);
+    // Spaces round the text don't count as a change
+    expect(fitsNoteLimit(long, { saved: `${long}\n` })).toBe(true);
   });
 });
 

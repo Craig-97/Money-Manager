@@ -1,6 +1,8 @@
 import { NoteColor } from '~/graphql/generated';
 import { plural } from '../format';
 
+// The most a note can hold, the same limit the API keeps to. A note saved before the limit was
+// settled can be longer: it stays readable and can be shortened, but not made longer.
 export const NOTE_MAX_LENGTH = 200;
 // The counter turns red with this many characters left
 const NOTE_LOW_LENGTH = 20;
@@ -57,11 +59,25 @@ export const NOTE_COLORS: readonly NoteColorStyle[] = [
 export const noteColor = (value: NoteColor) =>
   NOTE_COLORS.find(color => color.value === value) ?? NOTE_COLORS[0];
 
+/* The text a note takes on when its box changes from `current` to `typed` */
+export const fitNote = (typed: string, current: string) => {
+  if (typed.length <= NOTE_MAX_LENGTH || typed.length < current.length) return typed;
+  // Already over the limit: nothing more can be added, but cutting it down is fine
+  return current.length > NOTE_MAX_LENGTH ? current : typed.slice(0, NOTE_MAX_LENGTH);
+};
+
+/* Whether a note can be saved as it is: it fits, or it's the long text it already had */
+export const fitsNoteLimit = (body: string, { saved }: { saved?: string } = {}) =>
+  body.trim().length <= NOTE_MAX_LENGTH || body.trim() === saved?.trim();
+
 export const charactersLeft = (text: string) => {
   const left = NOTE_MAX_LENGTH - text.length;
   return {
     left,
-    label: `${plural(left, 'character')} remaining`,
+    label:
+      left < 0
+        ? `${plural(-left, 'character')} over the limit`
+        : `${plural(left, 'character')} remaining`,
     low: left <= NOTE_LOW_LENGTH
   };
 };

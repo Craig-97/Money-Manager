@@ -3,6 +3,7 @@ import { formatLongDate } from '../dates';
 import { getInitials } from './initials';
 import { joinNames } from './joinNames';
 import {
+  amountProblem,
   formatBalance,
   formatMoney,
   formatMoneyInput,
@@ -70,11 +71,28 @@ describe('money', () => {
     expect(formatPayment(-750)).toBe('£750.00');
   });
 
+  it('says why an amount field is wrong', () => {
+    expect(amountProblem('5.555')).toBe('Amounts go to the penny: use up to two decimal places');
+    expect(amountProblem('£1,000.999')).toBe(
+      'Amounts go to the penny: use up to two decimal places'
+    );
+    expect(amountProblem('.001')).toBe('Amounts go to the penny: use up to two decimal places');
+    expect(amountProblem('0')).toBe('Enter an amount above £0');
+    expect(amountProblem('')).toBe('Enter an amount above £0');
+    expect(amountProblem('abc')).toBe('Enter an amount above £0');
+  });
+
   it('reads amounts typed into a field', () => {
     expect(parseMoney('£1,234.56')).toBe(1234.56);
     expect(parseMoney(' 20 ')).toBe(20);
     expect(parseMoney('.5')).toBe(0.5);
     expect(parseMoney('12.345')).toBeNull();
+    // The API takes whole pence only, so a third decimal place is never sent
+    expect(parseMoney('0.001')).toBeNull();
+    expect(parseMoney('1.005')).toBeNull();
+    expect(parseMoney('£1,000.999')).toBeNull();
+    expect(parseMoney('1.01')).toBe(1.01);
+    expect(parseMoney('1.10')).toBe(1.1);
     expect(parseMoney('abc')).toBeNull();
     expect(parseMoney('')).toBeNull();
     expect(parseMoney('-50')).toBeNull();

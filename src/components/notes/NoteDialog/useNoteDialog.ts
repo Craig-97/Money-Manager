@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { NoteActions } from '~/hooks/useNoteActions';
-import { BLANK_DRAFT, Note, sameDraft, toDraft } from '~/lib/notes';
+import { BLANK_DRAFT, fitsNoteLimit, Note, sameDraft, toDraft } from '~/lib/notes';
 import { useNoteDialogStore } from '~/state/noteDialog';
 import { useNoteDraft } from './useNoteDraft';
 
@@ -33,7 +33,11 @@ export const useNoteDialog = ({
     draft.reset(start);
   }
 
+  // An older note longer than the limit can be saved as it is, but not changed to another long text
+  const tooLong = !fitsNoteLimit(draft.body, { saved: note?.body });
+
   const save = async () => {
+    if (tooLong) return;
     const saved = await draft.save(changes =>
       note
         ? // Unchanged: nothing to send
@@ -51,6 +55,7 @@ export const useNoteDialog = ({
     // From what was opened, so it reads the same while closing, even once the note is deleted
     editing: dialog.view === 'edit',
     draft,
+    tooLong,
     close,
     save: () => void save(),
     remove: () => {

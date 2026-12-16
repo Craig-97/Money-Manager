@@ -56,7 +56,7 @@ export const NoteDialog = () => {
           confirm={{
             label: 'Save note',
             onClick: dialog.save,
-            disabled: draft.empty,
+            disabled: draft.empty || dialog.tooLong,
             loading: draft.saving
           }}
         />
@@ -68,7 +68,7 @@ export const NoteDialog = () => {
         <textarea
           id="note-text"
           rows={5}
-          maxLength={NOTE_MAX_LENGTH}
+          maxLength={draft.body.length > NOTE_MAX_LENGTH ? undefined : NOTE_MAX_LENGTH}
           placeholder="Start typing your note…"
           value={draft.body}
           onChange={event => draft.setBody(event.target.value)}

@@ -15,7 +15,7 @@ import {
 } from '~/graphql/generated';
 import { addDays, formatShortDate, formatShortDay, parseIsoDate, toIsoDate } from '~/lib/dates';
 import { getErrorCode } from '~/lib/errors';
-import { formatMoneyInput, parseMoney } from '~/lib/format';
+import { amountProblem, formatMoneyInput, parseMoney } from '~/lib/format';
 import { LOGO_INVALID, logoIconUrl, logoInputOf, logoSummary, readLogoInput } from '~/lib/icons';
 import {
   addYear,
@@ -614,7 +614,7 @@ export const usePaymentForm = ({
 
   const errors = {
     name: nameTaken ?? (touched.name && !nameOk ? 'Enter a name' : undefined),
-    amount: touched.amount && !amountOk ? 'Enter an amount above £0' : undefined,
+    amount: touched.amount && !amountOk ? amountProblem(values.amount) : undefined,
     end: endBad ? 'Choose a date on or after the first payment' : undefined,
     renewal: renewalBad ? 'Choose a date after the first payment' : undefined,
     balance: touched.balance && !balanceOk ? 'Enter what you owe now' : undefined,
