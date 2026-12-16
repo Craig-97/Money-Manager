@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { startOfToday } from '~/lib/dates';
+import { msUntilUkMidnight, startOfToday } from '~/lib/dates';
 
 // Just after midnight, so the new day has certainly started when the timer fires
 const MIDNIGHT_MARGIN_MS = 1000;
@@ -22,15 +22,10 @@ const notify = () => {
 
 const scheduleMidnight = () => {
   clearTimeout(timer);
-  const now = new Date();
-  const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  timer = setTimeout(
-    () => {
-      notify();
-      scheduleMidnight();
-    },
-    nextMidnight.getTime() - now.getTime() + MIDNIGHT_MARGIN_MS
-  );
+  timer = setTimeout(() => {
+    notify();
+    scheduleMidnight();
+  }, msUntilUkMidnight() + MIDNIGHT_MARGIN_MS);
 };
 
 // A sleeping laptop or a background tab delays timers, so coming back to the tab checks again
@@ -58,7 +53,7 @@ const subscribe = (listener: () => void) => {
 };
 
 /*
- * Today's date (midnight, the device's day). One shared source, so every component agrees on the day
+ * Today's date (midnight, the UK's day as the API counts it). One shared source, so every component agrees on the day
  * and an app left open overnight moves to the next day without a reload.
  */
 export const useToday = () => useSyncExternalStore(subscribe, getToday);
