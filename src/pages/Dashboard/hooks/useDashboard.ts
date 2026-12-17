@@ -5,6 +5,7 @@ import { Budget } from '~/hooks/useBudget';
 import { usePayCycle } from '~/hooks/usePayCycle';
 import { usePaymentActions } from '~/hooks/usePaymentActions';
 import { usePaymentSelection } from '~/hooks/usePaymentSelection';
+import { TABLE_SIZES, useTablePaging } from '~/hooks/useTablePaging';
 import { forFreeToSpend, paidIntoAccountOf, toAccounts } from '~/lib/accounts';
 import { notesByPayment, toNotes } from '~/lib/notes';
 import {
@@ -23,6 +24,9 @@ import { useAlerts } from './useAlerts';
 import { useBankBalanceDialog } from './useBankBalanceDialog';
 import { useMoneyEditor } from './useMoneyEditor';
 import { usePaydayOverride } from './usePaydayOverride';
+
+// The desktop payments table's title, which turning its page brings back into view
+export const PAYMENTS_TITLE_ID = 'payments-title';
 
 /* Everything the dashboard shows and does, worked out from the budget */
 export const useDashboard = (budget: Budget) => {
@@ -64,6 +68,7 @@ export const useDashboard = (budget: Budget) => {
   });
   const listed = paymentsForTab(payments, { tab, cycle, sort });
   const selection = usePaymentSelection(listed);
+  const table = useTablePaging(listed, { sizes: TABLE_SIZES, headingId: PAYMENTS_TITLE_ID });
 
   // With only the account pay lands in counting, the bank balance is its balance, edited in place.
   // Once more count, the pencil opens each one's balance instead.
@@ -111,10 +116,17 @@ export const useDashboard = (budget: Budget) => {
     setTab: (next: PaymentTab) => {
       setTab(next);
       selection.clear();
+      table.reset();
     },
     sort,
-    setSort,
+    // A new order starts again from the first page, keeping what's ticked
+    setSort: (next: PaymentSort) => {
+      setSort(next);
+      table.reset();
+    },
     listed,
+    // The desktop table's page of payments
+    table,
     // Upcoming counts every date before payday, though it lists each payment once. Recurring is a
     // monthly figure, with quarterly and yearly payments kept apart as the summary has them.
     listedNet:

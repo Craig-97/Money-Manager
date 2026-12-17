@@ -1,6 +1,6 @@
 import { ListFilter } from 'lucide-react';
 import { DEBT_SORTS, sortLabelOf } from '../../debtsModel';
-import { Debts } from '../../hooks';
+import { Debts, DEBTS_TITLE_ID } from '../../hooks';
 import { MobileDebtRow } from '../MobileDebtRow';
 
 /* Mobile: the debts as a list, each opening its own page. The sort button steps through the orders. */
@@ -10,9 +10,11 @@ export const MobileDebtList = ({ debts }: { debts: Debts }) => {
     DEBT_SORTS[(DEBT_SORTS.findIndex(s => s.value === sort) + 1) % DEBT_SORTS.length];
 
   return (
-    <section aria-labelledby="debts-title" className="flex flex-col gap-2">
+    <section aria-labelledby={DEBTS_TITLE_ID} className="flex flex-col gap-2">
       <div className="flex min-h-11 items-center justify-between gap-2 px-1">
-        <h2 id="debts-title" className="text-xs font-bold tracking-[0.06em] text-muted uppercase">
+        <h2
+          id={DEBTS_TITLE_ID}
+          className="text-xs font-bold tracking-[0.06em] text-muted uppercase">
           Your debts · {sorted.length}
         </h2>
         <button

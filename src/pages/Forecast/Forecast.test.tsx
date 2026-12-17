@@ -3,6 +3,7 @@ import { screen, within } from '@testing-library/react';
 import { apiDate } from '~/test/dates';
 import { freshBudget } from '~/test/fakeApi';
 import { renderApp } from '~/test/renderApp';
+import { setViewportWidth } from '~/test/viewport';
 
 // Nothing due before payday, so free to spend is the £1,000 balance; £2,500 income and a £750
 // mortgage that isn't due until well after payday
@@ -53,10 +54,36 @@ describe('forecast', () => {
 
     const table = await screen.findByRole('table', { name: 'Month by month' });
     expect(within(table).getAllByRole('row')).toHaveLength(7);
-    expect(screen.getByText('1–6 of 24')).toBeInTheDocument();
+    expect(screen.getByText('1–6 of 24 months')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    await user.click(screen.getByRole('button', { name: 'Next months' }));
 
-    expect(screen.getByText('7–12 of 24')).toBeInTheDocument();
+    expect(screen.getByText('7–12 of 24 months')).toBeInTheDocument();
+
+    // Before or after payday starts the table again from the first page
+    await user.click(screen.getByRole('radio', { name: 'After payday' }));
+    expect(screen.getByText('1–6 of 24 months')).toBeInTheDocument();
+  });
+
+  it('goes back to page 1 when the spend changes, offering 6, 12 and 24 rows', async () => {
+    const { user } = renderForecast();
+
+    await user.click(await screen.findByRole('button', { name: 'Next months' }));
+    expect(screen.getByText('7–12 of 24 months')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Recurring (£750)' }));
+    expect(screen.getByText('1–6 of 24 months')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('combobox', { name: 'Rows per page, 6' }));
+    const options = await screen.findAllByRole('option');
+    expect(options.map(option => option.textContent)).toEqual(['6', '12', '24']);
+  });
+
+  it('lists every month on a phone, with no pager', async () => {
+    setViewportWidth(375);
+    renderForecast();
+
+    const heading = await screen.findByRole('heading', { name: 'Month by month' });
+    expect(within(heading.closest('section')!).getAllByRole('listitem')).toHaveLength(24);
+    expect(screen.queryByRole('button', { name: 'Next months' })).not.toBeInTheDocument();
   });
 });

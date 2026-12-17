@@ -183,6 +183,33 @@ describe('debts on desktop', () => {
     expect(names).toEqual(['Family loan', 'Credit card', 'Car finance']);
   });
 
+  it('pages a long list, totalling every debt, and starts again from page 1 on a new sort', async () => {
+    const many = Array.from({ length: 9 }, (_, i) =>
+      debt({
+        id: `loan-${i}`,
+        name: `Loan ${i + 1}`,
+        amount: 50,
+        firstPaymentDate: '2026-01-20',
+        figures: { balance: 500, startingBalance: 1000, apr: 0 }
+      })
+    );
+    const { user } = renderDebts('/debts', [card(), car(), family(), ...many]);
+
+    const table = await screen.findByRole('table', { name: 'Debts' });
+    expect(within(table).getAllByRole('row')).toHaveLength(11);
+    expect(table).toHaveTextContent('1–10 of 12 debts');
+    // Still every debt's total, whichever page shows
+    expect(table).toHaveTextContent('Left to pay£14,500.00');
+
+    await user.click(screen.getByRole('button', { name: 'Next debts' }));
+    expect(table).toHaveTextContent('11–12 of 12 debts');
+    expect(within(table).getAllByRole('row')).toHaveLength(3);
+
+    await user.click(screen.getByRole('button', { name: 'Highest rate' }));
+    await user.click(screen.getByRole('menuitemradio', { name: 'Least left' }));
+    expect(table).toHaveTextContent('1–10 of 12 debts');
+  });
+
   it('shows a payoff plan, and applies the extra to the first debt in its order', async () => {
     const { user, api } = renderDebts();
 

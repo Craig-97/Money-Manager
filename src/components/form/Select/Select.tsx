@@ -17,8 +17,11 @@ interface SelectProps<T extends string> {
   onValueChange: (value: T) => void;
   options: SelectOption<T>[];
   placeholder?: string;
-  // field sits in forms like an input; pill is the small rounded picker used in toolbars
-  variant?: 'field' | 'pill';
+  // field sits in forms like an input; pill is the small rounded picker used in toolbars;
+  // compact is a 36px pill for a table's footer row
+  variant?: 'field' | 'pill' | 'compact';
+  // Where the list opens: below by default, or above for a picker at the foot of a table
+  side?: 'top' | 'bottom';
   invalid?: boolean;
   disabled?: boolean;
   id?: string;
@@ -30,7 +33,9 @@ interface SelectProps<T extends string> {
 
 const TRIGGERS = {
   field: 'justify-between gap-2 text-left',
-  pill: 'h-11 min-w-[76px] justify-between gap-2.5 rounded-full border border-border-strong bg-surface pr-3.5 pl-4 text-[13px] font-semibold text-text hover:bg-hover aria-expanded:bg-hover'
+  pill: 'h-11 min-w-[76px] justify-between gap-2.5 rounded-full border border-border-strong bg-surface pr-3.5 pl-4 text-[13px] font-semibold text-text hover:bg-hover aria-expanded:bg-hover',
+  compact:
+    'h-9 gap-2 rounded-full border border-border bg-surface pr-3 pl-3.5 text-[13px] font-semibold text-muted hover:border-border-strong hover:bg-hover hover:text-text aria-expanded:bg-hover aria-expanded:text-text'
 } as const;
 
 export const Select = <T extends string>({
@@ -39,6 +44,7 @@ export const Select = <T extends string>({
   options,
   placeholder = 'Choose…',
   variant = 'field',
+  side = 'bottom',
   invalid = false,
   disabled,
   id,
@@ -66,7 +72,7 @@ export const Select = <T extends string>({
       </span>
       <SelectPrimitive.Icon asChild>
         <ChevronDown
-          size={17}
+          size={variant === 'compact' ? 15 : 17}
           aria-hidden="true"
           className="shrink-0 text-muted transition-transform group-aria-expanded:rotate-180"
         />
@@ -76,6 +82,7 @@ export const Select = <T extends string>({
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
         position="popper"
+        side={side}
         sideOffset={8}
         collisionPadding={8}
         className={cn(

@@ -25,6 +25,15 @@ export const usePaymentSelection = (listed: Payment[]) => {
       }),
     selectAll: (all: boolean) =>
       setSelected(all ? new Set(listed.map(payment => payment.id)) : new Set()),
+    // Ticks or unticks some of them, such as one page of a table, leaving the rest as they are
+    setTicked: (payments: Payment[], ticked: boolean) =>
+      setSelected(current => {
+        const next = new Set(current);
+        payments.forEach(payment => (ticked ? next.add(payment.id) : next.delete(payment.id)));
+        return next;
+      }),
+    // Just these ticked, such as one page of a table
+    selectOnly: (payments: Payment[]) => setSelected(new Set(payments.map(payment => payment.id))),
     clear,
     selecting,
     toggleSelecting: () => {

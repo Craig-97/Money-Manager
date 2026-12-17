@@ -1,7 +1,16 @@
+import { TablePager } from '~/components/paging';
 import { ListTotal, PaymentListFoot } from '~/components/payments';
 import { formatShortDate } from '~/lib/dates';
 import { plural } from '~/lib/format';
 import { Recurring } from '../../hooks';
+import { RecurringTab } from '../../recurringModel';
+
+// What the pager's range counts on each tab: "1–10 of 34 recurring"
+const COUNTS: Record<RecurringTab, string> = {
+  all: 'recurring',
+  cycle: 'before payday',
+  renewals: 'renewing'
+};
 
 /*
  * Under the list: how many it shows and their total. Before payday it's what's still to pay,
@@ -14,7 +23,7 @@ export const ListFoot = ({
   recurring: Recurring;
   compact?: boolean;
 }) => {
-  const { tab, listed, listedTotals, cycle, today } = recurring;
+  const { tab, listed, table, listedTotals, cycle, today } = recurring;
   const count = plural(listed.length, 'payment');
   const label =
     tab === 'cycle'
@@ -25,7 +34,14 @@ export const ListFoot = ({
   const monthly = tab !== 'cycle';
 
   return (
-    <PaymentListFoot label={label} compact={compact}>
+    <PaymentListFoot
+      label={label}
+      pager={
+        compact || !table.showsPager ? null : (
+          <TablePager table={table} counts={COUNTS[tab]} of="payments" />
+        )
+      }
+      compact={compact}>
       <ListTotal
         net={monthly ? listedTotals.monthly : listedTotals.stillToPay}
         perMonth={monthly}

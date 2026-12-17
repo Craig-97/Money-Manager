@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { Budget } from '~/hooks/useBudget';
 import { usePayCycle } from '~/hooks/usePayCycle';
+import { useTablePaging } from '~/hooks/useTablePaging';
 import { forFreeToSpend } from '~/lib/accounts';
 import { daysBetween, formatLongMonthYear } from '~/lib/dates';
-import { pageOf } from '~/lib/paging';
 import { summarise, toPayments } from '~/lib/payments';
 import { defaultSpend, monthRows, project, spendLimit } from '../forecastModel';
 
-export const ROWS_PER_PAGE = [6, 12, 24] as const;
-export type RowsPerPage = (typeof ROWS_PER_PAGE)[number];
+const ROWS_PER_PAGE = [6, 12, 24];
+
+// The month table's title, which turning its page brings back into view
+export const MONTH_TABLE_TITLE_ID = 'month-table-title';
 
 /* The forecast from the budget: today's figures and where they're heading at a monthly spend */
 export const useForecast = (budget: Budget) => {
@@ -26,8 +28,6 @@ export const useForecast = (budget: Budget) => {
 
   const [spendChoice, setSpendChoice] = useState<number | null>(null);
   const [afterPayday, setAfterPayday] = useState(false);
-  const [page, setPage] = useState(0);
-  const [perPage, setPerPage] = useState<RowsPerPage>(6);
 
   // Spending more than comes in is allowed, to see how quickly the balance runs down
   const spend = Math.max(0, spendChoice ?? defaultSpend(recurring));
@@ -43,7 +43,7 @@ export const useForecast = (budget: Budget) => {
         holidays
       })
     : [];
-  const table = pageOf(rows, { size: perPage, page });
+  const table = useTablePaging(rows, { sizes: ROWS_PER_PAGE, headingId: MONTH_TABLE_TITLE_ID });
   const cycleDays = Math.max(1, daysBetween(cycle.start, cycle.end));
 
   const inAYear = new Date(today.getFullYear() + 1, today.getMonth(), 1);
@@ -63,21 +63,20 @@ export const useForecast = (budget: Budget) => {
     // A new spend goes back to the first page of the table
     setSpend: (amount: number) => {
       setSpendChoice(amount);
-      setPage(0);
+      table.reset();
     },
     projection,
     cycleProgress: Math.min(100, (daysBetween(cycle.start, today) / cycleDays) * 100),
     afterPayday,
-    setAfterPayday,
-    rows: table.items,
-    // Which rows are showing, and which way the table can page
-    paging: table,
-    setPage,
-    perPage,
-    setPerPage: (rows: RowsPerPage) => {
-      setPerPage(rows);
-      setPage(0);
-    }
+    // Before or after payday goes back to the first page of the table too
+    setAfterPayday: (after: boolean) => {
+      setAfterPayday(after);
+      table.reset();
+    },
+    // Every month, for the phone's list
+    rows,
+    // The desktop table's page of months
+    table
   };
 };
 

@@ -1,10 +1,10 @@
-import { Select } from '~/components/form';
-import { Pager, SegmentedControl, tileLift } from '~/components/ui';
+import { TablePager } from '~/components/paging';
+import { SegmentedControl, tileLift } from '~/components/ui';
 import { cn } from '~/lib/cn';
 import { formatShortDay } from '~/lib/dates';
 import { formatBalance, formatMoney } from '~/lib/format';
 import { signedMoney, TABLE_MONTHS } from '../../../forecastModel';
-import { Forecast, ROWS_PER_PAGE, RowsPerPage } from '../../../hooks';
+import { Forecast, MONTH_TABLE_TITLE_ID } from '../../../hooks';
 import { BankHolidayTag } from '../BankHolidayTag';
 import { ChangeTag } from '../ChangeTag';
 import { NowTag } from '../NowTag';
@@ -25,7 +25,7 @@ export const MonthTable = ({
   forecast: Forecast;
   compact?: boolean;
 }) => {
-  const { rows, afterPayday, setAfterPayday, spend, perPage, setPerPage, net } = {
+  const { rows, table, afterPayday, setAfterPayday, spend, net } = {
     ...forecast,
     net: forecast.projection.net
   };
@@ -53,7 +53,9 @@ export const MonthTable = ({
           compact ? 'items-baseline' : 'flex-wrap items-center pb-2'
         )}>
         <div>
-          <h2 className="text-[17px] font-extrabold tracking-[-0.02em] md:text-lg">
+          <h2
+            id={MONTH_TABLE_TITLE_ID}
+            className="scroll-mt-6 text-[17px] font-extrabold tracking-[-0.02em] md:text-lg">
             Month by month
           </h2>
           {compact ? null : (
@@ -73,11 +75,12 @@ export const MonthTable = ({
       {compact ? timing : null}
 
       {compact ? (
-        <ul className="px-1">
-          {rows.map((row, index) => (
+        // As the other phone lists: rounded rows, 2px apart, with no lines between them
+        <ul className="flex flex-col gap-0.5">
+          {rows.map(row => (
             <li
               key={row.month}
-              className={cn('flex items-center gap-3 py-3', index > 0 && 'border-t border-border')}>
+              className="flex min-h-[68px] items-center gap-3 rounded-[18px] px-2.5">
               <div className="flex min-w-0 grow flex-col gap-0.5">
                 <span className="flex items-center gap-1.5 text-[15px] font-bold">
                   {row.month}
@@ -101,7 +104,7 @@ export const MonthTable = ({
             role="row"
             className={cn(
               gridClasses,
-              'min-h-10 text-xs font-bold tracking-[0.04em] text-faint uppercase'
+              'min-h-[52px] text-xs font-bold tracking-[0.04em] text-muted uppercase'
             )}>
             <span role="columnheader">Month</span>
             <span role="columnheader">Payday</span>
@@ -112,56 +115,39 @@ export const MonthTable = ({
               Growth
             </span>
           </div>
-          {rows.map(row => (
-            <div
-              key={row.month}
-              role="row"
-              className={cn(
-                gridClasses,
-                'min-h-16 border-t border-border transition-colors hover:bg-hover'
-              )}>
-              <span role="cell" className="flex min-w-0 items-center gap-2 text-[15px] font-bold">
-                {row.month}
-                {row.isNow ? <NowTag className="px-2 py-[3px] text-[11px]" /> : null}
-              </span>
-              <span
-                role="cell"
-                className="flex min-w-0 flex-wrap items-center gap-2 text-sm font-semibold text-muted">
-                {row.payday ? formatShortDay(row.payday) : '—'}
-                <BankHolidayTag row={row} className="h-[22px] px-[9px] text-[11px]" />
-              </span>
-              <span role="cell" className="text-right num text-[15px] font-extrabold">
-                {formatBalance(row.balance)}
-              </span>
-              <span role="cell" className="text-right">
-                <ChangeTag row={row} className="px-2.5 py-1 text-xs" />
-              </span>
+          {/* As the payment and debt tables: one line under the headings, rounded rows */}
+          <div className="flex flex-col gap-0.5 border-t border-border pt-1.5">
+            {table.rows.map(row => (
+              <div
+                key={row.month}
+                role="row"
+                className={cn(gridClasses, 'min-h-[66px] transition-colors hover:bg-hover')}>
+                <span role="cell" className="flex min-w-0 items-center gap-2 text-[15px] font-bold">
+                  {row.month}
+                  {row.isNow ? <NowTag className="px-2 py-[3px] text-[11px]" /> : null}
+                </span>
+                <span
+                  role="cell"
+                  className="flex min-w-0 flex-wrap items-center gap-2 text-sm font-semibold text-muted">
+                  {row.payday ? formatShortDay(row.payday) : '—'}
+                  <BankHolidayTag row={row} className="h-[22px] px-[9px] text-[11px]" />
+                </span>
+                <span role="cell" className="text-right num text-[15px] font-extrabold">
+                  {formatBalance(row.balance)}
+                </span>
+                <span role="cell" className="text-right">
+                  <ChangeTag row={row} className="px-2.5 py-1 text-xs" />
+                </span>
+              </div>
+            ))}
+          </div>
+          {table.showsPager ? (
+            <div className="mt-2.5 flex items-center border-t border-border px-4 pt-4 pb-1 pl-5">
+              <TablePager table={table} counts="months" of="months" />
             </div>
-          ))}
+          ) : null}
         </div>
       )}
-
-      <div
-        className={cn(
-          'flex items-center justify-between gap-4 border-t border-border',
-          compact ? 'px-1 pt-3' : 'flex-wrap px-1 pt-4'
-        )}>
-        {compact ? null : (
-          <div className="flex items-center gap-2.5">
-            <label htmlFor="forecast-rows" className="text-[13px] font-semibold text-muted">
-              Rows per page
-            </label>
-            <Select
-              id="forecast-rows"
-              variant="pill"
-              value={String(perPage)}
-              onValueChange={value => setPerPage(Number(value) as RowsPerPage)}
-              options={ROWS_PER_PAGE.map(n => ({ value: String(n), label: String(n) }))}
-            />
-          </div>
-        )}
-        <Pager paging={forecast.paging} onPage={forecast.setPage} />
-      </div>
       <span className="sr-only">Each month changes by {signedMoney(net)}</span>
     </section>
   );

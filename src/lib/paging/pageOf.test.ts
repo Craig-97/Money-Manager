@@ -9,6 +9,7 @@ describe('pageOf', () => {
       items: [0, 1, 2, 3, 4, 5, 6, 7],
       page: 0,
       paged: true,
+      total: 11,
       label: '1–8 of 11',
       hasPrev: false,
       hasNext: true

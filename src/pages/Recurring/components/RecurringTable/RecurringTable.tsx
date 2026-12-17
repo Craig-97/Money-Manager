@@ -10,7 +10,7 @@ import { RecurringRow, rowClasses } from '../RecurringRow';
 
 /* Desktop: every recurring payment, with tabs, search, category, sorting and bulk actions */
 export const RecurringTable = ({ recurring }: { recurring: Recurring }) => {
-  const { tab, setTab, counts, listed, sort, setSort } = recurring;
+  const { tab, setTab, counts, listed, table, sort, setSort } = recurring;
   const openAdd = usePaymentDialogStore(s => s.openAdd);
 
   return (
@@ -32,7 +32,11 @@ export const RecurringTable = ({ recurring }: { recurring: Recurring }) => {
 
       <div role="table" aria-label="Recurring payments">
         {listed.length || recurring.selection.selectedPayments.length ? (
-          <PaymentTableHead id="recurring-select-all" list={recurring} rowClassName={rowClasses}>
+          <PaymentTableHead
+            id="recurring-select-all"
+            list={recurring}
+            table={table}
+            rowClassName={rowClasses}>
             <span role="columnheader" className="hidden min-[82.5625rem]:block">
               Frequency
             </span>
@@ -46,7 +50,7 @@ export const RecurringTable = ({ recurring }: { recurring: Recurring }) => {
         {listed.length ? (
           <>
             <div className="flex flex-col gap-0.5 border-t border-border pt-1.5">
-              {listed.map(payment => (
+              {table.rows.map(payment => (
                 <RecurringRow key={payment.id} payment={payment} recurring={recurring} />
               ))}
             </div>
