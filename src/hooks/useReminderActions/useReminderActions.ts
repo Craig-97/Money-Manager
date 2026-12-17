@@ -13,9 +13,6 @@ import { Payment, ReminderSettings, ReminderTiming } from '~/lib/payments';
 import { canClear, laterUntil, Reminder, ReminderStates } from '~/lib/reminders';
 import { showErrorToast, showToast } from '~/state/toast';
 
-// A day as the API sends it back: midnight UTC in epoch milliseconds
-const apiDay = (date: Date) => String(Date.parse(`${toIsoDate(date)}T00:00:00Z`));
-
 /* What an action changes in a reminder's state, as it will be once saved */
 const changeOf = (action: ReminderAction, { until }: { until?: Date }) => {
   switch (action) {
@@ -24,7 +21,7 @@ const changeOf = (action: ReminderAction, { until }: { until?: Date }) => {
     case 'CLEAR':
       return { cleared: true };
     case 'LATER':
-      return { read: false, snoozedUntil: apiDay(until!) };
+      return { read: false, snoozedUntil: toIsoDate(until!) };
     case 'RESTORE':
       return { cleared: false, snoozedUntil: null };
   }
@@ -57,7 +54,7 @@ export const useReminderActions = ({ budgetId, states, today }: Options) => {
       const before = {
         read: state?.read ?? false,
         cleared: state?.cleared ?? false,
-        snoozedUntil: state?.snoozedUntil ? apiDay(state.snoozedUntil) : null
+        snoozedUntil: state?.snoozedUntil ? toIsoDate(state.snoozedUntil) : null
       };
       return {
         __typename: 'ReminderState' as const,
