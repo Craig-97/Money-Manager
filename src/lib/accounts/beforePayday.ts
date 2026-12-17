@@ -1,4 +1,5 @@
 import { isSameDay } from '../dates';
+import { amountsDue } from '../debts/payments';
 import { roundPence } from '../format';
 import { PayCycle } from '../payday';
 import { datesDue, Payment } from '../payments';
@@ -41,7 +42,7 @@ const movement = (
 
 export const beforePaydayByAccount = (
   accounts: readonly Account[],
-  { payments, cycle }: { payments: readonly Payment[]; cycle: PayCycle }
+  { payments, cycle, today }: { payments: readonly Payment[]; cycle: PayCycle; today: Date }
 ): AccountBeforePayday[] => {
   const moves = new Map(accounts.map(account => [account.id, [] as Movement[]]));
   const onPayday = new Map(accounts.map(account => [account.id, [] as Movement[]]));
@@ -52,14 +53,21 @@ export const beforePaydayByAccount = (
       payment.kind === 'recurring' && payment.paysInto
         ? (accounts.find(account => account.id === payment.paysInto) ?? null)
         : null;
-    for (const date of datesDue(payment, cycle)) {
+    const dates = datesDue(payment, cycle);
+    // A debt's last payment takes what's left rather than its full amount
+    const amounts = amountsDue(payment, { dates, today });
+    dates.forEach((date, index) => {
+      const amount = amounts[index];
       if (from)
-        moves
-          .get(from.id)!
-          .push(movement(payment, { date, amount: payment.signedAmount, other: into }));
-      if (into)
-        moves.get(into.id)!.push(movement(payment, { date, amount: payment.amount, other: from }));
-    }
+        moves.get(from.id)!.push(
+          movement(payment, {
+            date,
+            amount: payment.type === 'INCOME' ? amount : -amount,
+            other: into
+          })
+        );
+      if (into) moves.get(into.id)!.push(movement(payment, { date, amount, other: from }));
+    });
     // A transfer on payday itself, like a top-up when pay lands
     if (into && from && payment.dueDate && isSameDay(payment.dueDate, cycle.end)) {
       const date = payment.dueDate;

@@ -1,6 +1,7 @@
-import { daysBetween } from '../dates';
+import { daysBetween, startOfToday } from '../dates';
 import { roundPence } from '../format';
-import { Debt } from '../payments';
+import { Debt, Payment, scheduledFor } from '../payments';
+import { debtInterestSince, isDebt } from './debts';
 
 interface PaidOff {
   interest: number;
@@ -38,3 +39,43 @@ export const payTowardsDebt = (
     balanceAfter: balance
   };
 };
+
+/*
+ * What each of a payment's dates will take from the bank when marked paid, in order and never
+ * negative. A payment takes its amount, except a debt's, which takes less on the date its balance
+ * and interest come to less than that (see payTowardsDebt). `today` is where interest counts from
+ * when the debt hasn't said.
+ */
+export const amountsDue = (
+  payment: Payment,
+  { dates, today }: { dates: readonly Date[]; today: Date }
+): number[] => {
+  if (!isDebt(payment)) return dates.map(() => payment.amount);
+  // The API counts the interest to each date as scheduled, before any move off a weekend
+  const scheduled = dates.map(date => scheduledFor(payment, date));
+  const since = debtInterestSince(payment) ?? today;
+  // Each date is paid after the ones before it, so its amount is what the dates up to it took
+  // beyond what the earlier ones did
+  let before = 0;
+  return scheduled.map((_, index) => {
+    const paidOff = payTowardsDebt(payment.debt, {
+      amount: payment.amount,
+      dates: scheduled.slice(0, index + 1),
+      since
+    });
+    const total = paidOff.interest + paidOff.reduction;
+    const amount = roundPence(total - before);
+    before = total;
+    return amount;
+  });
+};
+
+/* What its dates will take from the bank in all: a debt's last payment takes less than its amount */
+export const totalDue = (
+  payment: Payment,
+  { dates, today = startOfToday() }: { dates: readonly Date[]; today?: Date }
+) => roundPence(amountsDue(payment, { dates, today }).reduce((total, amount) => total + amount, 0));
+
+/* What its next payment will take from the bank: its amount, or less for a debt's last payment */
+export const nextAmountDue = (payment: Payment, today = startOfToday()) =>
+  payment.dueDate ? totalDue(payment, { dates: [payment.dueDate], today }) : payment.amount;

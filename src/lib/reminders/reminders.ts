@@ -1,5 +1,6 @@
 import { Account, AccountInterest, balanceAge, nextInterestPayment, STALE_DAYS } from '../accounts';
 import { addDays, daysBetween, formatShortDate, fromApiDate, inDays, toIsoDate } from '../dates';
+import { amountsDue } from '../debts/payments';
 import { formatMoney } from '../format';
 import { Note, noteDateFrom, noteHeading, remindText, repeatText } from '../notes';
 import { PayCycle } from '../payday';
@@ -181,14 +182,16 @@ const paymentEvents = ({ payments, notes, today }: ReminderSources) =>
   payments.flatMap((payment): Omit<Reminder, 'read'>[] => {
     if (!payment.dueDate || !isStillDue(payment)) return [];
     const due = payment.dueDate;
+    // What it will take, which is less than its amount on a debt's last payment
+    const [taken] = amountsDue(payment, { dates: [due], today });
     const base = {
       date: due,
-      amount: payment.signedAmount,
+      amount: payment.type === 'INCOME' ? taken : -taken,
       payment,
       note: null,
       paymentNote: notes.find(note => note.paymentId === payment.id) ?? null
     };
-    const money = formatMoney(payment.amount);
+    const money = formatMoney(taken);
 
     if (due < today) {
       return [

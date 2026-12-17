@@ -1,4 +1,5 @@
 import { Checkbox, CheckboxHitArea } from '~/components/form';
+import { totalDue } from '~/lib/debts';
 import { formatMoney } from '~/lib/format';
 import { PaydayPrompt } from '../../../hooks/usePaydayPrompt';
 
@@ -15,7 +16,7 @@ export const DueSinceRow = ({ item }: { item: PaydayPrompt['dueSince'][number] }
         <span className="mt-0.5 block text-xs font-medium text-muted">{item.detail}</span>
       </label>
       <span className="shrink-0 num text-[15px] font-extrabold whitespace-nowrap text-expense">
-        {formatMoney(item.payment.amount * item.dates.length)}
+        {formatMoney(totalDue(item.payment, { dates: item.dates }))}
       </span>
     </div>
   );

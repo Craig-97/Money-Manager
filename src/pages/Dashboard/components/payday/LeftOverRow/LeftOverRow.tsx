@@ -1,5 +1,6 @@
 import { SegmentedControl } from '~/components/ui';
 import { LeftOverOutcome } from '~/graphql/generated';
+import { totalDue } from '~/lib/debts';
 import { formatMoney } from '~/lib/format';
 import { PaydayPrompt } from '../../../hooks/usePaydayPrompt';
 
@@ -20,7 +21,7 @@ export const LeftOverRow = ({ item }: { item: PaydayPrompt['leftOver'][number] }
           <span className="mt-0.5 block text-xs font-medium text-muted">{item.detail}</span>
         </span>
         <span className="shrink-0 num text-[15px] font-extrabold whitespace-nowrap text-expense">
-          {formatMoney(payment.amount * dates.length)}
+          {formatMoney(totalDue(payment, { dates }))}
         </span>
       </div>
       <SegmentedControl

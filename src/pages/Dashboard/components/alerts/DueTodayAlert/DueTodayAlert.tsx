@@ -1,5 +1,6 @@
 import { Bell, Check } from 'lucide-react';
 import { Alert } from '~/components/alerts';
+import { nextAmountDue } from '~/lib/debts';
 import { formatMoney } from '~/lib/format';
 import { categoryLabel, FREQUENCY_LABELS, Payment } from '~/lib/payments';
 
@@ -30,7 +31,8 @@ export const DueTodayAlert = ({ payment, onLater, onPay, paying, onClear }: DueT
     tone="expense"
     title={
       <>
-        {payment.name} · <span className="num">{formatMoney(payment.amount)}</span> is due today
+        {payment.name} · <span className="num">{formatMoney(nextAmountDue(payment))}</span> is due
+        today
       </>
     }
     subline={subline(payment)}
