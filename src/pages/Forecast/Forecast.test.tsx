@@ -65,6 +65,19 @@ describe('forecast', () => {
     expect(screen.getByText('1–6 of 24 months')).toBeInTheDocument();
   });
 
+  it('goes back to page 1 when the spend changes, offering 6, 12 and 24 rows', async () => {
+    const { user } = renderForecast();
+
+    await user.click(await screen.findByRole('button', { name: 'Next months' }));
+    expect(screen.getByText('7–12 of 24 months')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Recurring (£750)' }));
+    expect(screen.getByText('1–6 of 24 months')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('combobox', { name: 'Rows per page, 6' }));
+    const options = await screen.findAllByRole('option');
+    expect(options.map(option => option.textContent)).toEqual(['6', '12', '24']);
+  });
+
   it('lists every month on a phone, with no pager', async () => {
     setViewportWidth(375);
     renderForecast();

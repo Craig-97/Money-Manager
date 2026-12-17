@@ -595,6 +595,19 @@ describe('recurring table paging', () => {
     expect(screen.queryByText(/selected/)).not.toBeInTheDocument();
   });
 
+  it('moves back a page when the last page is emptied', async () => {
+    const data = many();
+    data.recurringPayments = data.recurringPayments.slice(0, 11);
+    const { user } = renderRecurring(data);
+
+    await user.click(await screen.findByRole('button', { name: 'Next payments' }));
+    expect(screen.getByText('11–11 of 11 recurring')).toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: 'Select all payments on this page' }));
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(await screen.findByText('10 payments · recurring')).toBeInTheDocument();
+    expect(rowCount()).toBe(10);
+  });
+
   it('shows no pager with ten payments or fewer', async () => {
     const data = many();
     data.recurringPayments = data.recurringPayments.slice(0, 10);
