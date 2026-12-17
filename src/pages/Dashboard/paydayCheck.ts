@@ -1,7 +1,7 @@
 import { LeftOverOutcome } from '~/graphql/generated';
 import { Account, accountOf, isSpending, isStale, updatedText } from '~/lib/accounts';
 import { addDays, formatShortDate, fromApiDate, PaydayConfig } from '~/lib/dates';
-import { debtInterestSince, isDebt, payTowardsDebt } from '~/lib/debts';
+import { debtInterestSince, isDebt, payTowardsDebt, totalDue } from '~/lib/debts';
 import { formatMoney, joinNames, roundPence } from '~/lib/format';
 import { BankHolidays, countPaydays, PayCycle } from '~/lib/payday';
 import {
@@ -66,9 +66,9 @@ export const dueSinceOf = (
     return dates.length ? [{ key: `recurring:${payment.id}`, payment, dates }] : [];
   });
 
-/* What its dates add to the balance: negative for money out */
+/* What its dates add to the balance: negative for money out, and less for a debt's last payment */
 const signedTotal = ({ payment, dates }: { payment: Payment; dates: Date[] }) =>
-  payment.signedAmount * dates.length;
+  Math.sign(payment.signedAmount) * totalDue(payment, { dates });
 
 /*
  * What the bank should show now: the balance as last confirmed, plus the income, less what has

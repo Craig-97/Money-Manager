@@ -82,6 +82,24 @@ describe('the payday check', () => {
     ).toEqual(['Gym']);
   });
 
+  it('takes only what a debt’s last payment needs off the suggested balance', () => {
+    const [, card] = leftOver;
+    // £40 left on the card at 24.9% since 27 Sep: £40.82 with a month's interest, not £150
+    const lastPayment = {
+      ...card,
+      payment: { ...card.payment, debt: { ...card.payment.debt!, balance: 40 } }
+    };
+    expect(
+      suggestedBalance({
+        bankBalance: 1000,
+        income: 0,
+        leftOver: [lastPayment],
+        outcomes: {},
+        goneOut: []
+      })
+    ).toBe(959.18);
+  });
+
   it('suggests the balance less what went out, adding back what didn’t', () => {
     const gym = dueSinceOf(payments, { cycle, today, stillDue: new Set() });
     // £1,000 + £3,600, less Netflix (£20), the card (£150) and the gym (£35)

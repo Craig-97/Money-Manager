@@ -1,4 +1,4 @@
-import { daysBetween } from '../dates';
+import { daysBetween, startOfToday } from '../dates';
 import { roundPence } from '../format';
 import { Debt, Payment, scheduledFor } from '../payments';
 import { debtInterestSince, isDebt } from './debts';
@@ -69,3 +69,13 @@ export const amountsDue = (
     return amount;
   });
 };
+
+/* What its dates will take from the bank in all: a debt's last payment takes less than its amount */
+export const totalDue = (
+  payment: Payment,
+  { dates, today = startOfToday() }: { dates: readonly Date[]; today?: Date }
+) => roundPence(amountsDue(payment, { dates, today }).reduce((total, amount) => total + amount, 0));
+
+/* What its next payment will take from the bank: its amount, or less for a debt's last payment */
+export const nextAmountDue = (payment: Payment, today = startOfToday()) =>
+  payment.dueDate ? totalDue(payment, { dates: [payment.dueDate], today }) : payment.amount;

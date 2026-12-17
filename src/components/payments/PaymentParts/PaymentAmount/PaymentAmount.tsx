@@ -1,4 +1,5 @@
 import { cn } from '~/lib/cn';
+import { nextAmountDue } from '~/lib/debts';
 import { formatPayment } from '~/lib/format';
 import { movesTo, Payment } from '~/lib/payments';
 import { Tooltip } from '../../../ui';
@@ -28,7 +29,8 @@ export const PaymentAmount = ({ payment, className, hint = true }: PaymentAmount
             : 'text-income',
         className
       )}>
-      {formatPayment(payment.signedAmount)}
+      {/* What the next payment takes: a debt's last one is less than its usual amount */}
+      {formatPayment(Math.sign(payment.signedAmount) * nextAmountDue(payment))}
     </span>
   );
   if (!into || !hint) return amount;

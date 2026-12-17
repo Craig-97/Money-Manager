@@ -1,6 +1,7 @@
 import { Check, CircleAlert } from 'lucide-react';
 import { Alert } from '~/components/alerts';
 import { daysBetween, formatShortDate } from '~/lib/dates';
+import { totalDue } from '~/lib/debts';
 import { formatMoney, plural } from '~/lib/format';
 import { Payment } from '~/lib/payments';
 
@@ -34,8 +35,9 @@ export const OverdueAlert = ({
       tone="expense"
       title={
         <>
-          {payment.name} · <span className="num">{formatMoney(payment.amount)}</span> was due{' '}
-          {formatShortDate(due, today)}
+          {payment.name} ·{' '}
+          <span className="num">{formatMoney(totalDue(payment, { dates: [due], today }))}</span> was
+          due {formatShortDate(due, today)}
         </>
       }
       subline={
