@@ -47,4 +47,4 @@ export const useTablePaging = <T>(rows: T[], { sizes, headingId }: Options) => {
   };
 };
 
-export type TablePaging = ReturnType<typeof useTablePaging<unknown>>;
+export type TablePaging<T = unknown> = ReturnType<typeof useTablePaging<T>>;

@@ -354,6 +354,34 @@ describe('dashboard', () => {
   });
 });
 
+describe('dashboard table paging', () => {
+  // 15 recurring payments due today, so with the one-off refund, 16 fall before payday
+  const many = () =>
+    budget({
+      recurringPayments: Array.from({ length: 15 }, (_, i) => ({
+        ...budget().recurringPayments[0],
+        id: `bill-${i}`,
+        name: `Bill ${i + 1}`
+      }))
+    });
+
+  it('names what each tab counts, and starts a new tab from page 1', async () => {
+    const { user } = renderDashboard(many());
+
+    expect(await screen.findByText('1–10 of 16 before payday')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next payments' }));
+    expect(screen.getByText('11–16 of 16 before payday')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: /^Recurring/ }));
+    expect(screen.getByText('1–10 of 15 recurring')).toBeInTheDocument();
+
+    // One one-off payment: no pager, and the footer as before
+    await user.click(screen.getByRole('radio', { name: /^One-off/ }));
+    expect(screen.getByText('1 payment · one-off')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Next payments' })).not.toBeInTheDocument();
+  });
+});
+
 describe('a payment due more than once before payday', () => {
   // Wednesday 7 October 2026; payday is the last working day, Friday 30 October. Only Date is faked.
   beforeEach(() => {

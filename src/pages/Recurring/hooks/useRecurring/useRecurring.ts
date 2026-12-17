@@ -3,6 +3,7 @@ import { Budget } from '~/hooks/useBudget';
 import { usePayCycle } from '~/hooks/usePayCycle';
 import { usePaymentActions } from '~/hooks/usePaymentActions';
 import { usePaymentSelection } from '~/hooks/usePaymentSelection';
+import { TABLE_SIZES, useTablePaging } from '~/hooks/useTablePaging';
 import { isDebt } from '~/lib/debts';
 import { notesByPayment, toNotes } from '~/lib/notes';
 import { canPay, DEFAULT_SORT, isRecurring, PaymentSort, toPayments } from '~/lib/payments';
@@ -36,13 +37,16 @@ export const useRecurring = (budget: Budget) => {
   const paymentNotes = notesByPayment(toNotes(budget.notes));
   const listed = filterPayments(payments, { tab, query, category, cycle, today, sort });
   const selection = usePaymentSelection(listed);
+  const table = useTablePaging(listed, { sizes: TABLE_SIZES, headingId: PAYMENTS_HEADING_ID });
 
-  // Changing what's listed clears the ticks, so nothing out of sight gets acted on
+  // Changing what's listed clears the ticks, so nothing out of sight gets acted on, and starts
+  // again from the first page
   const narrow =
     <T>(set: (value: T) => void) =>
     (value: T) => {
       set(value);
       selection.clear();
+      table.reset();
     };
 
   return {
@@ -72,8 +76,14 @@ export const useRecurring = (budget: Budget) => {
     category,
     setCategory: narrow(setCategory),
     sort,
-    setSort,
+    // A new order starts again from the first page, keeping what's ticked
+    setSort: (next: PaymentSort) => {
+      setSort(next);
+      table.reset();
+    },
     listed,
+    // The desktop table's page of payments
+    table,
     listedTotals: listTotals(listed, { cycle, today }),
     selection,
     // Payments with nothing left this cycle are left out, so they aren't paid ahead
@@ -85,6 +95,7 @@ export const useRecurring = (budget: Budget) => {
       setQuery('');
       setCategory(ALL_CATEGORIES);
       selection.clear();
+      table.reset();
       document
         .getElementById(PAYMENTS_HEADING_ID)
         ?.scrollIntoView({ behavior: 'smooth', block: 'start' });

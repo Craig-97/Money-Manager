@@ -507,6 +507,104 @@ const withHistory = (): FakeBudget => {
   };
 };
 
+describe('recurring table paging', () => {
+  // 34 monthly payments, Bill 01 to Bill 34, due across the month
+  const many = (): FakeBudget =>
+    freshBudget({
+      cycleStartedOn: apiDate('2026-09-30'),
+      oneOffPayments: [],
+      recurringPayments: Array.from({ length: 34 }, (_, i) =>
+        fakeRecurring({
+          id: `bill-${i}`,
+          name: `Bill ${String(i + 1).padStart(2, '0')}`,
+          amount: 10,
+          category: 'BILLS',
+          firstPaymentDate: apiDate(`2025-10-${String((i % 28) + 1).padStart(2, '0')}`)
+        })
+      )
+    });
+  const rowCount = () =>
+    within(screen.getByRole('table', { name: 'Recurring payments' })).getAllByRole('row').length -
+    1;
+
+  it('shows a page at a time, counting every payment in the footer', async () => {
+    const { user } = renderRecurring(many());
+
+    expect(await screen.findByText('1–10 of 34 recurring')).toBeInTheDocument();
+    expect(rowCount()).toBe(10);
+    expect(screen.getByRole('button', { name: 'Previous payments' })).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: 'Next payments' }));
+    expect(screen.getByText('11–20 of 34 recurring')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('combobox', { name: 'Rows per page, 10' }));
+    await user.click(await screen.findByRole('option', { name: '50' }));
+    expect(screen.getByText('1–34 of 34 recurring')).toBeInTheDocument();
+    expect(rowCount()).toBe(34);
+  });
+
+  it('ticks the page first, then every payment, then back to the page', async () => {
+    const { user } = renderRecurring(many());
+
+    await user.click(
+      await screen.findByRole('checkbox', { name: 'Select all payments on this page' })
+    );
+    expect(screen.getByText('10 selected')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Select all 34 payments' }));
+    expect(screen.getByText('All 34 selected')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Select this page only' }));
+    expect(screen.getByText('10 selected')).toBeInTheDocument();
+  });
+
+  it('keeps ticks on other pages and says so, and acts on them all', async () => {
+    const { user, api } = renderRecurring(many());
+
+    await user.click(
+      await screen.findByRole('checkbox', { name: 'Select all payments on this page' })
+    );
+    await user.click(screen.getByRole('button', { name: 'Next payments' }));
+    expect(screen.getByText('10 selected')).toHaveTextContent('10 selected · 10 on other pages');
+    const box = screen.getByRole<HTMLInputElement>('checkbox', {
+      name: 'Select all payments on this page'
+    });
+    expect(box.indeterminate).toBe(true);
+
+    await user.click(box);
+    expect(screen.getByText(/^20 selected/)).toHaveTextContent('20 selected · 10 on other pages');
+
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    await vi.waitFor(() => expect(api.callsTo('BatchDeleteRecurringPayments')).toHaveLength(1));
+    expect(api.callsTo('BatchDeleteRecurringPayments')[0].ids).toHaveLength(20);
+  });
+
+  it('starts again from page 1: clearing ticks for a search, keeping them for a sort', async () => {
+    const { user } = renderRecurring(many());
+
+    await user.click(await screen.findByRole('button', { name: 'Next payments' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Select all payments on this page' }));
+    await user.click(screen.getByRole('button', { name: /^Sort:/ }));
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Name' }));
+    expect(screen.getByText('1–10 of 34 recurring')).toBeInTheDocument();
+    expect(screen.getByText(/^10 selected/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Next payments' }));
+    await user.type(screen.getByRole('searchbox', { name: 'Search payments' }), 'Bill');
+    expect(screen.getByText('1–10 of 34 recurring')).toBeInTheDocument();
+    expect(screen.queryByText(/selected/)).not.toBeInTheDocument();
+  });
+
+  it('shows no pager with ten payments or fewer', async () => {
+    const data = many();
+    data.recurringPayments = data.recurringPayments.slice(0, 10);
+    renderRecurring(data);
+
+    expect(await screen.findByText('10 payments · recurring')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Next payments' })).not.toBeInTheDocument();
+  });
+});
+
 describe("a payment's history", () => {
   it("opens from the row's menu: a year of pays and skips, where the price went up and the total", async () => {
     const { user } = renderRecurring(withHistory());

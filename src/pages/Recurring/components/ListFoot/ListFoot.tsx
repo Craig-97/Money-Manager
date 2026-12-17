@@ -1,3 +1,4 @@
+import { TablePager } from '~/components/paging';
 import { ListTotal, PaymentListFoot } from '~/components/payments';
 import { formatShortDate } from '~/lib/dates';
 import { plural } from '~/lib/format';
@@ -14,7 +15,7 @@ export const ListFoot = ({
   recurring: Recurring;
   compact?: boolean;
 }) => {
-  const { tab, listed, listedTotals, cycle, today } = recurring;
+  const { tab, listed, table, listedTotals, cycle, today } = recurring;
   const count = plural(listed.length, 'payment');
   const label =
     tab === 'cycle'
@@ -23,9 +24,18 @@ export const ListFoot = ({
         ? `${count} · renewing`
         : `${count} · recurring`;
   const monthly = tab !== 'cycle';
+  // What the pager's range counts: "1–10 of 34 recurring"
+  const counts = tab === 'cycle' ? 'before payday' : tab === 'renewals' ? 'renewing' : 'recurring';
 
   return (
-    <PaymentListFoot label={label} compact={compact}>
+    <PaymentListFoot
+      label={label}
+      pager={
+        compact || !table.showsPager ? null : (
+          <TablePager table={table} counts={counts} of="payments" />
+        )
+      }
+      compact={compact}>
       <ListTotal
         net={monthly ? listedTotals.monthly : listedTotals.stillToPay}
         perMonth={monthly}
