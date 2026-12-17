@@ -103,7 +103,7 @@ export const MonthTable = ({
             role="row"
             className={cn(
               gridClasses,
-              'min-h-10 text-xs font-bold tracking-[0.04em] text-faint uppercase'
+              'min-h-[52px] text-xs font-bold tracking-[0.04em] text-muted uppercase'
             )}>
             <span role="columnheader">Month</span>
             <span role="columnheader">Payday</span>
@@ -114,38 +114,37 @@ export const MonthTable = ({
               Growth
             </span>
           </div>
-          {table.rows.map(row => (
-            <div
-              key={row.month}
-              role="row"
-              className={cn(
-                gridClasses,
-                'min-h-16 border-t border-border transition-colors hover:bg-hover'
-              )}>
-              <span role="cell" className="flex min-w-0 items-center gap-2 text-[15px] font-bold">
-                {row.month}
-                {row.isNow ? <NowTag className="px-2 py-[3px] text-[11px]" /> : null}
-              </span>
-              <span
-                role="cell"
-                className="flex min-w-0 flex-wrap items-center gap-2 text-sm font-semibold text-muted">
-                {row.payday ? formatShortDay(row.payday) : '—'}
-                <BankHolidayTag row={row} className="h-[22px] px-[9px] text-[11px]" />
-              </span>
-              <span role="cell" className="text-right num text-[15px] font-extrabold">
-                {formatBalance(row.balance)}
-              </span>
-              <span role="cell" className="text-right">
-                <ChangeTag row={row} className="px-2.5 py-1 text-xs" />
-              </span>
+          {/* As the payment and debt tables: one line under the headings, rounded rows */}
+          <div className="flex flex-col gap-0.5 border-t border-border pt-1.5">
+            {table.rows.map(row => (
+              <div
+                key={row.month}
+                role="row"
+                className={cn(gridClasses, 'min-h-[66px] transition-colors hover:bg-hover')}>
+                <span role="cell" className="flex min-w-0 items-center gap-2 text-[15px] font-bold">
+                  {row.month}
+                  {row.isNow ? <NowTag className="px-2 py-[3px] text-[11px]" /> : null}
+                </span>
+                <span
+                  role="cell"
+                  className="flex min-w-0 flex-wrap items-center gap-2 text-sm font-semibold text-muted">
+                  {row.payday ? formatShortDay(row.payday) : '—'}
+                  <BankHolidayTag row={row} className="h-[22px] px-[9px] text-[11px]" />
+                </span>
+                <span role="cell" className="text-right num text-[15px] font-extrabold">
+                  {formatBalance(row.balance)}
+                </span>
+                <span role="cell" className="text-right">
+                  <ChangeTag row={row} className="px-2.5 py-1 text-xs" />
+                </span>
+              </div>
+            ))}
+          </div>
+          {table.showsPager ? (
+            <div className="mt-2.5 flex items-center border-t border-border px-4 pt-4 pb-1 pl-5">
+              <TablePager table={table} counts="months" of="months" />
             </div>
-          ))}
-        </div>
-      )}
-
-      {compact || !table.showsPager ? null : (
-        <div className="flex items-center border-t border-border px-1 pt-4">
-          <TablePager table={table} counts="months" of="months" />
+          ) : null}
         </div>
       )}
       <span className="sr-only">Each month changes by {signedMoney(net)}</span>
