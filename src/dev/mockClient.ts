@@ -30,6 +30,8 @@ import {
  *              loan from family
  *   reminders - the design's reminders: Spotify overdue, renewals, dated notes
  *   interest - away for three months: three interest payments added at once, and the debts
+ *   many     - long lists, so the desktop tables page: 12 debts and 30 or more payments on every
+ *              Dashboard and Recurring tab
  *   duetoday - Spotify gone by unpaid, Netflix due today with its reminder cleared the day before,
  *              and broadband due today as well
  *   signedout - nobody signed in, so / shows the landing page
@@ -413,6 +415,18 @@ const demoBudget = (scenario: string | null): FakeBudget => {
   if (scenario === 'debts' || scenario === 'interest') {
     return { ...budget, recurringPayments: [...budget.recurringPayments, ...demoDebts()] };
   }
+  if (scenario === 'many') {
+    return {
+      ...budget,
+      recurringPayments: [
+        ...budget.recurringPayments,
+        ...demoDebts(),
+        ...demoManyDebts(),
+        ...demoManyBills()
+      ],
+      oneOffPayments: [...budget.oneOffPayments, ...demoManyOneOffs()]
+    };
+  }
   if (scenario === 'accounts') {
     return {
       ...budget,
@@ -594,6 +608,96 @@ const pastPayments = ({
     return record;
   });
 };
+
+// The many scenario's lists. Twelve of the bills fall due in the next three days, so the
+// before payday tabs page too.
+const MANY_BILLS: [string, number, string][] = [
+  ['Gym', 35, 'PERSONAL_CARE'],
+  ['Phone', 22, 'BILLS'],
+  ['Broadband', 30, 'BILLS'],
+  ['Council tax', 160, 'BILLS'],
+  ['Gas', 64, 'BILLS'],
+  ['Electricity', 71, 'BILLS'],
+  ['Car insurance', 48, 'TRANSPORT'],
+  ['Home insurance', 19, 'BILLS'],
+  ['Pet insurance', 26, 'FAMILY'],
+  ['Disney+', 8, 'SUBSCRIPTIONS'],
+  ['Apple Music', 11, 'SUBSCRIPTIONS'],
+  ['iCloud', 3, 'SUBSCRIPTIONS'],
+  ['YouTube Premium', 13, 'SUBSCRIPTIONS'],
+  ['Audible', 8, 'SUBSCRIPTIONS'],
+  ['Window cleaner', 15, 'BILLS'],
+  ['Childcare', 420, 'FAMILY'],
+  ['Pension top-up', 100, 'SAVINGS'],
+  ['Rainy day pot', 50, 'SAVINGS'],
+  ['Charity', 10, 'GENERAL'],
+  ['Train pass', 120, 'TRANSPORT'],
+  ['Parking permit', 9, 'TRANSPORT'],
+  ['Veg box', 24, 'GROCERIES'],
+  ['Newspaper', 12, 'SUBSCRIPTIONS'],
+  ['Cloud backup', 6, 'SUBSCRIPTIONS'],
+  ['Dentist plan', 17, 'PERSONAL_CARE'],
+  ['Football club', 20, 'ENTERTAINMENT']
+];
+
+const demoManyBills = () =>
+  MANY_BILLS.map(([name, amount, category], i) =>
+    mockPayment({
+      id: `many-bill-${i}`,
+      name,
+      amount,
+      category: category as FakeRecurringPayment['category'],
+      dueInDays: i < 12 ? i % 3 : 8 + i
+    })
+  );
+
+const MANY_DEBTS: [string, number, number, number, number][] = [
+  ['Overdraft', 50, 350, 600, 39.9],
+  ['Store card', 40, 420, 900, 29.9],
+  ['Travel card', 75, 1150, 2000, 21.9],
+  ['Personal loan', 210, 4200, 7500, 8.9],
+  ['Laptop finance', 50, 600, 1200, 0],
+  ['Sofa finance', 65, 780, 1400, 0],
+  ['Phone contract', 40, 540, 960, 0],
+  ['Klarna', 60, 180, 360, 0]
+];
+
+const demoManyDebts = () =>
+  MANY_DEBTS.map(([name, amount, balance, startingBalance, apr], i) =>
+    mockPayment({
+      id: `many-debt-${i}`,
+      name,
+      amount,
+      category: 'FINANCES',
+      dueInDays: 10 + i,
+      debt: { balance, startingBalance, apr }
+    })
+  );
+
+const MANY_ONE_OFFS: [string, number][] = [
+  ['Concert tickets', 85],
+  ['Car service', 180],
+  ['Wedding gift', 60],
+  ['New tyres', 240],
+  ['Course fee', 150],
+  ['Boiler repair', 120],
+  ['School trip', 45],
+  ['Glasses', 130],
+  ['Train to Leeds', 64],
+  ['Hairdresser', 40],
+  ['Festival ticket', 210],
+  ['Vet visit', 75]
+];
+
+const demoManyOneOffs = (): FakeOneOffPayment[] =>
+  MANY_ONE_OFFS.map(([name, amount], i) => ({
+    id: `many-one-off-${i}`,
+    name,
+    amount,
+    dueDate: fromToday(4 + i * 3),
+    type: 'EXPENSE',
+    category: 'GENERAL'
+  }));
 
 const demoDebts = () => [
   // Its fixed rate ends in two months, inside its 3 month reminder

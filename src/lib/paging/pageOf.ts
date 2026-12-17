@@ -8,6 +8,7 @@ export const pageOf = <T>(items: T[], { size, page }: { size: number; page: numb
     items: items.slice(from, to),
     page: current,
     paged: pages > 1,
+    total: items.length,
     label: `${from + 1}–${to} of ${items.length}`,
     hasPrev: current > 0,
     hasNext: current < pages - 1
