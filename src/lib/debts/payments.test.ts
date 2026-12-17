@@ -15,39 +15,8 @@ const debt = ({
   accruedTo?: Date | null;
 }) => ({ balance, apr, accrued, accruedTo });
 
-/*
- * Expected figures are the API's: its debts tests have £1,200 at 12% for 31 days costing £12.23,
- * and £5,200 at 10% for 7 days £9.97.
- */
+// The API's figures for paying towards a debt are in the shared fixture (moneyRules.test.ts)
 describe('payTowardsDebt', () => {
-  it('counts each day since interest was last counted, as the API does', () => {
-    expect(
-      payTowardsDebt(debt({ balance: 1200, apr: 12, accruedTo: day('2030-01-01') }), {
-        amount: 100,
-        dates: [day('2030-02-01')],
-        since: day('2030-01-01')
-      })
-    ).toEqual({ interest: 12.23, reduction: 87.77, balanceAfter: 1112.23 });
-    expect(
-      payTowardsDebt(debt({ balance: 5200, apr: 10, accruedTo: day('2030-01-17') }), {
-        amount: 50,
-        dates: [day('2030-01-24')],
-        since: day('2030-01-17')
-      })
-    ).toMatchObject({ interest: 9.97, balanceAfter: 5159.97 });
-  });
-
-  it('starts from what had already built up, then the days since at the balance now', () => {
-    // API: £10 built up, then 10 days at 50p on £1,825 at 10%
-    expect(
-      payTowardsDebt(debt({ balance: 1825, apr: 10, accrued: 10, accruedTo: day('2030-01-11') }), {
-        amount: 100,
-        dates: [day('2030-01-21')],
-        since: day('2029-12-01')
-      })
-    ).toMatchObject({ interest: 15, balanceAfter: 1825 + 15 - 100 });
-  });
-
   it('counts from the given day when the debt has no day of its own', () => {
     expect(
       payTowardsDebt(debt({ balance: 1200, apr: 12 }), {
@@ -56,26 +25,6 @@ describe('payTowardsDebt', () => {
         since: day('2030-01-01')
       })
     ).toMatchObject({ interest: 12.23 });
-  });
-
-  it('pays several dates in turn, each on the smaller balance', () => {
-    const result = payTowardsDebt(debt({ balance: 1000, apr: 12, accruedTo: day('2030-01-01') }), {
-      amount: 20,
-      dates: [day('2030-01-31'), day('2030-03-02')],
-      since: day('2030-01-01')
-    });
-    // 30 days on £1,000 = £9.86, less £20, then 30 days on £989.86 = £9.76
-    expect(result).toEqual({ interest: 19.62, reduction: 20.38, balanceAfter: 979.62 });
-  });
-
-  it('never goes below nothing owed', () => {
-    expect(
-      payTowardsDebt(debt({ balance: 50, apr: 0 }), {
-        amount: 80,
-        dates: [day('2030-02-01')],
-        since: day('2030-01-01')
-      })
-    ).toMatchObject({ reduction: 50, balanceAfter: 0 });
   });
 });
 

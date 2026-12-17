@@ -1,3 +1,4 @@
+import { useToday } from '~/hooks/useToday';
 import { cn } from '~/lib/cn';
 import { nextAmountDue } from '~/lib/debts';
 import { formatPayment } from '~/lib/format';
@@ -16,6 +17,7 @@ interface PaymentAmountProps {
  * isn't spent, so it's grey, and hover or focus says why it isn't in the totals.
  */
 export const PaymentAmount = ({ payment, className, hint = true }: PaymentAmountProps) => {
+  const today = useToday();
   const into = movesTo(payment);
   const amount = (
     <span
@@ -30,7 +32,7 @@ export const PaymentAmount = ({ payment, className, hint = true }: PaymentAmount
         className
       )}>
       {/* What the next payment takes: a debt's last one is less than its usual amount */}
-      {formatPayment(Math.sign(payment.signedAmount) * nextAmountDue(payment))}
+      {formatPayment(Math.sign(payment.signedAmount) * nextAmountDue(payment, today))}
     </span>
   );
   if (!into || !hint) return amount;

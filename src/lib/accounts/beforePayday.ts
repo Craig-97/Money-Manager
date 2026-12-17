@@ -2,7 +2,7 @@ import { isSameDay } from '../dates';
 import { amountsDue } from '../debts/payments';
 import { roundPence } from '../format';
 import { PayCycle } from '../payday';
-import { datesDue, Payment } from '../payments';
+import { datesDue, Payment, signed } from '../payments';
 import { Account, accountOf } from './accounts';
 
 /*
@@ -62,7 +62,7 @@ export const beforePaydayByAccount = (
         moves.get(from.id)!.push(
           movement(payment, {
             date,
-            amount: payment.type === 'INCOME' ? amount : -amount,
+            amount: signed(amount, payment.type),
             other: into
           })
         );

@@ -98,7 +98,7 @@ export const occurrencesBetween = (schedule: Schedule, { from, to }: { from: Dat
  */
 export const scheduledFor = (schedule: Schedule, goesOut: Date) => {
   const last = addDays(goesOut, MAX_MOVE_DAYS);
-  for (let k = 0; k < MAX_OCCURRENCES; k++) {
+  for (let k = firstThatCanReach(schedule, goesOut); k < MAX_OCCURRENCES; k++) {
     const scheduled = occurrence(schedule, k);
     if (scheduled > last) break;
     if (goesOutOn(scheduled, schedule.move).getTime() === goesOut.getTime()) return scheduled;

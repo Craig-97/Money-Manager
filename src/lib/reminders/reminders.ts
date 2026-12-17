@@ -6,6 +6,7 @@ import { Note, noteDateFrom, noteHeading, remindText, repeatText } from '../note
 import { PayCycle } from '../payday';
 import {
   Payment,
+  signed,
   RateEnd,
   rateEndHeading,
   rateEndOf,
@@ -186,7 +187,7 @@ const paymentEvents = ({ payments, notes, today }: ReminderSources) =>
     const [taken] = amountsDue(payment, { dates: [due], today });
     const base = {
       date: due,
-      amount: payment.type === 'INCOME' ? taken : -taken,
+      amount: signed(taken, payment.type),
       payment,
       note: null,
       paymentNote: notes.find(note => note.paymentId === payment.id) ?? null
