@@ -80,7 +80,7 @@ None on the API. App only:
 ## Stages
 
 1. **Paging pieces** (app): `pageOf` gains `total`; `useTablePaging` in `src/hooks/`;
-   `TablePager` in `src/components/ui/` built on `IconButton` and `Select` (a small size for
+   `TablePager` in `src/components/paging/` (not `ui`, which mustn't import `form`) built on `IconButton` and `Select` (a small size for
    each, and `Select` gains a side for its menu); the `many` mock scenario. Unit tests.
 2. **Forecast** (app): `useForecast` uses `useTablePaging`; `MonthTable` desktop footer becomes
    `TablePager` with "months"; the compact list shows every month with no pager.

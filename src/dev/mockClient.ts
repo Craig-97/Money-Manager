@@ -659,7 +659,8 @@ const MANY_DEBTS: [string, number, number, number, number][] = [
   ['Laptop finance', 50, 600, 1200, 0],
   ['Sofa finance', 65, 780, 1400, 0],
   ['Phone contract', 40, 540, 960, 0],
-  ['Klarna', 60, 180, 360, 0]
+  ['Klarna', 60, 180, 360, 0],
+  ['Braces finance', 75, 900, 1800, 0]
 ];
 
 const demoManyDebts = () =>
