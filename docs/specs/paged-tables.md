@@ -1,6 +1,6 @@
 # Paged desktop tables
 
-Status: Approved
+Status: Built
 Branch: `feature/paged-tables` (app) · no API changes
 
 ## Why

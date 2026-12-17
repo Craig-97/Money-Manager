@@ -1,0 +1,18 @@
+{
+  "out": "docs/specs/paged-tables/screenshots",
+  "mode": "mock",
+  "shots": [
+    {"name":"dashboard-paged-desktop","path":"/dashboard","mock":"many","viewport":"desktop","theme":"dark","fullPage":true},
+    {"name":"dashboard-select-all-desktop","path":"/dashboard","mock":"many","viewport":"desktop","theme":"dark","fullPage":true,"steps":[{"click":"role=checkbox[name='Select all payments on this page']"},{"wait":300}]},
+    {"name":"recurring-paged-desktop","path":"/recurring","mock":"many","viewport":"desktop","theme":"dark","fullPage":true},
+    {"name":"recurring-page-2-desktop-light","path":"/recurring","mock":"many","viewport":"desktop","theme":"light","fullPage":true,"steps":[{"click":"role=button[name='Next payments']"},{"wait":500}]},
+    {"name":"recurring-rows-menu-desktop","path":"/recurring","mock":"many","viewport":"desktop","theme":"dark","fullPage":true,"steps":[{"click":"role=combobox[name='Rows per page, 10']"},{"wait":400}]},
+    {"name":"debts-paged-desktop","path":"/debts","mock":"many","viewport":"desktop","theme":"dark","fullPage":true},
+    {"name":"debts-unpaged-desktop","path":"/debts","mock":"debts","viewport":"desktop","theme":"dark","fullPage":true},
+    {"name":"forecast-paged-desktop","path":"/forecast","viewport":"desktop","theme":"dark","fullPage":true},
+    {"name":"forecast-mobile","path":"/forecast","viewport":"mobile","theme":"dark","fullPage":true},
+    {"name":"dashboard-paged-mobile","path":"/dashboard","mock":"many","viewport":"mobile","theme":"dark","fullPage":true},
+    {"name":"recurring-paged-1024","path":"/recurring","mock":"many","viewport":{"width":1024,"height":800},"theme":"dark","fullPage":true},
+    {"name":"recurring-focus-desktop","path":"/recurring","mock":"many","viewport":"desktop","theme":"dark","fullPage":true,"steps":[{"click":"role=button[name='Next payments']"},{"press":"Shift+Tab"},{"wait":200}]}
+  ]
+}
