@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { payTowardsDebt } from './payments';
+import { amountsDue, payTowardsDebt } from './payments';
+import { recurringPayment } from '~/test/builders';
 import { day } from '~/test/dates';
 
 const debt = ({
@@ -75,5 +76,38 @@ describe('payTowardsDebt', () => {
         since: day('2030-01-01')
       })
     ).toMatchObject({ reduction: 50, balanceAfter: 0 });
+  });
+});
+
+describe('amountsDue', () => {
+  const weeklyCard = (balance: number) =>
+    recurringPayment({
+      id: 'Card',
+      amount: 100,
+      frequency: 'WEEKLY',
+      dueDate: day('2026-10-02'),
+      debt: {
+        balance,
+        startingBalance: null,
+        apr: 0,
+        balanceUpdatedAt: day('2026-09-01'),
+        paidOffThisCycle: 0,
+        accrued: 0,
+        accruedTo: day('2026-09-25'),
+        rateEndsOn: null
+      }
+    });
+  const dates = [day('2026-10-02'), day('2026-10-09'), day('2026-10-16')];
+  const today = day('2026-10-01');
+
+  it('takes the amount of an ordinary payment on every date', () => {
+    expect(amountsDue(recurringPayment({ id: 'Gym', amount: 20 }), { dates, today })).toEqual([
+      20, 20, 20
+    ]);
+  });
+
+  it('takes the amount until a debt runs out, then what is left, then nothing', () => {
+    expect(amountsDue(weeklyCard(250), { dates, today })).toEqual([100, 100, 50]);
+    expect(amountsDue(weeklyCard(150), { dates, today })).toEqual([100, 50, 0]);
   });
 });

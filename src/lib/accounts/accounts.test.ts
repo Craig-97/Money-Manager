@@ -184,7 +184,11 @@ describe('before payday by account', () => {
     oneOff({ id: 'Hotel deposit', amount: 220, dueDate: day('2026-10-23'), account: 'holiday' })
   ];
 
-  const rows = beforePaydayByAccount([current, joint, holiday, isa], { payments, cycle });
+  const rows = beforePaydayByAccount([current, joint, holiday, isa], {
+    payments,
+    cycle,
+    today: TODAY
+  });
   const rowOf = (id: string) => rows.find(row => row.account.id === id)!;
 
   it('takes each payment off its own account, and adds money moved into another', () => {

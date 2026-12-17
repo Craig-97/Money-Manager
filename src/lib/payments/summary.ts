@@ -1,4 +1,5 @@
 import { addDays, daysBetween, isSameDay, toIsoDate } from '../dates';
+import { amountsDue } from '../debts/payments';
 import { roundPence } from '../format';
 import { PayCycle } from '../payday';
 import { datesDue, isInCycle } from './cycle';
@@ -16,10 +17,17 @@ interface SummaryInput {
 /* The dashboard's figures, worked out the way the design does */
 export const summarise = ({ payments, bankBalance, monthlyIncome, cycle, today }: SummaryInput) => {
   const inCycle = payments.filter(payment => isInCycle(payment, cycle));
-  // Every date still to pay counts, so a weekly payment counts each week before payday
+  // Every date still to pay counts, so a weekly payment counts each week before payday. A debt's
+  // last payment counts for what it will take, which can be less than its amount.
   const dueCount = (payment: Payment) => datesDue(payment, cycle).length;
   const upcomingNet = roundPence(
-    inCycle.reduce((total, p) => total + p.signedAmount * dueCount(p), 0)
+    inCycle.reduce((total, p) => {
+      const taken = amountsDue(p, { dates: datesDue(p, cycle), today }).reduce(
+        (sum, amount) => sum + amount,
+        0
+      );
+      return total + (p.type === 'INCOME' ? taken : -taken);
+    }, 0)
   );
   // Recurring money out that is still running. Weekly, fortnightly and monthly payments make the
   // monthly total; quarterly, 6-monthly and yearly ones are kept apart as a yearly total.

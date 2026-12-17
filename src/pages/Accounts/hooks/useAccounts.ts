@@ -26,7 +26,7 @@ export const useAccounts = (budget: Budget) => {
   const totals = accountTotals(accounts, { owed: debtTotals(debts).left });
   const several = hasSeveralSpending(accounts);
 
-  const byAccount = beforePaydayByAccount(accounts, { payments, cycle });
+  const byAccount = beforePaydayByAccount(accounts, { payments, cycle, today });
   const spendingRows = byAccount.filter(row => isSpending(row.account));
   const savingsRows = byAccount.filter(row => !isSpending(row.account));
   // The hero adds up the spending accounts that count in free to spend, as the board does

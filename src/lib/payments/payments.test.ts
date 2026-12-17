@@ -7,7 +7,7 @@ import { scheduleText } from './labels';
 import { RecurringPayment, toPayments } from './payments';
 import { nextOccurrence, occurrence, occurrencesBetween } from './recurrence';
 import { cycleDays, summarise } from './summary';
-import { oneOffFields, recurringFields } from '~/test/builders';
+import { oneOffFields, recurringFields, recurringPayment } from '~/test/builders';
 import { apiDate, day, TODAY } from '~/test/dates';
 
 const NO_HOLIDAYS = new Set<string>();
@@ -160,6 +160,43 @@ describe('dates on a weekend or bank holiday', () => {
       )
     ).toEqual(['2026-10-09', '2026-10-16']);
     expect(toIsoDate(nextOccurrence(schedule, day('2026-10-10'))!)).toBe('2026-10-16');
+  });
+});
+
+describe('summarise with a debt in its last cycle', () => {
+  // £100 a month on a card with £30 left at 12%, due on the 20th: the interest is £0.30 for the
+  // month, so the payment takes £30.30, not £100
+  const card = (balance: number) =>
+    recurringPayment({
+      id: 'Card',
+      amount: 100,
+      dueDate: day('2026-10-20'),
+      debt: {
+        balance,
+        startingBalance: 1000,
+        apr: 12,
+        balanceUpdatedAt: day('2026-09-20'),
+        paidOffThisCycle: 0,
+        accrued: 0,
+        accruedTo: day('2026-09-20'),
+        rateEndsOn: null
+      }
+    });
+  const net = (balance: number) =>
+    summarise({
+      payments: [card(balance)],
+      bankBalance: 1000,
+      monthlyIncome: 0,
+      cycle,
+      today: TODAY
+    }).upcomingNet;
+
+  it('counts what the payment will take rather than its full amount', () => {
+    expect(net(30)).toBe(-30.3);
+  });
+
+  it('still counts the full amount while more than that is owed', () => {
+    expect(net(500)).toBe(-100);
   });
 });
 

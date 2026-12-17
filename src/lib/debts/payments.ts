@@ -1,6 +1,7 @@
 import { daysBetween } from '../dates';
 import { roundPence } from '../format';
-import { Debt } from '../payments';
+import { Debt, Payment, scheduledFor } from '../payments';
+import { debtInterestSince, isDebt } from './debts';
 
 interface PaidOff {
   interest: number;
@@ -37,4 +38,34 @@ export const payTowardsDebt = (
     reduction: roundPence(debt.balance - balance),
     balanceAfter: balance
   };
+};
+
+/*
+ * What each of a payment's dates will take from the bank when marked paid, in order and never
+ * negative. A payment takes its amount, except a debt's, which takes less on the date its balance
+ * and interest come to less than that (see payTowardsDebt). `today` is where interest counts from
+ * when the debt hasn't said.
+ */
+export const amountsDue = (
+  payment: Payment,
+  { dates, today }: { dates: readonly Date[]; today: Date }
+): number[] => {
+  if (!isDebt(payment)) return dates.map(() => payment.amount);
+  // The API counts the interest to each date as scheduled, before any move off a weekend
+  const scheduled = dates.map(date => scheduledFor(payment, date));
+  const since = debtInterestSince(payment) ?? today;
+  // Each date is paid after the ones before it, so its amount is what the dates up to it took
+  // beyond what the earlier ones did
+  let before = 0;
+  return scheduled.map((_, index) => {
+    const paidOff = payTowardsDebt(payment.debt, {
+      amount: payment.amount,
+      dates: scheduled.slice(0, index + 1),
+      since
+    });
+    const total = paidOff.interest + paidOff.reduction;
+    const amount = roundPence(total - before);
+    before = total;
+    return amount;
+  });
 };

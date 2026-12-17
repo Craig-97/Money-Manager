@@ -1,5 +1,6 @@
 import { cn } from '~/lib/cn';
 import { formatShortDate } from '~/lib/dates';
+import { amountsDue } from '~/lib/debts';
 import { formatPayment } from '~/lib/format';
 import { PayCycle } from '~/lib/payday';
 import { datesDue, Payment } from '~/lib/payments';
@@ -29,17 +30,20 @@ export const TimesDue = ({ payment, cycle, today, hint = true }: TimesDueProps) 
       <span className="sr-only">, due {dates.length} times before payday</span>
     </span>
   );
+  // A debt's last payment takes less than its amount
+  const amounts = amountsDue(payment, { dates, today });
   const label = (
     <>
       <span className="font-bold">Due {dates.length} times before payday</span>
-      {dates.map(date => (
+      {dates.map((date, index) => (
         <span
           key={date.getTime()}
           className={cn(
             'num font-bold',
             payment.signedAmount < 0 ? 'text-expense' : 'text-income'
           )}>
-          {formatShortDate(date, today)} {formatPayment(payment.signedAmount)}
+          {formatShortDate(date, today)}{' '}
+          {formatPayment(payment.type === 'INCOME' ? amounts[index] : -amounts[index])}
         </span>
       ))}
     </>

@@ -792,7 +792,8 @@ export const createFakeApi = ({
   // As the API: a rate end the input leaves out stays as it was, and null clears it
   const debtFrom = (input: Args, before?: FakeDebt | null): FakeDebt => ({
     balance: input.balance,
-    startingBalance: input.startingBalance ?? null,
+    startingBalance:
+      input.startingBalance ?? before?.startingBalance ?? before?.balance ?? input.balance,
     apr: input.apr,
     balanceUpdatedAt: String(Date.now()),
     rateEndsOn:
