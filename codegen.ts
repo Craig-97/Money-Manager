@@ -17,6 +17,8 @@ const config: CodegenConfig = {
         // Nullable fields are `T | null`, nullable inputs can be left out
         avoidOptionals: { field: true, inputValue: false },
         defaultScalarType: 'unknown',
+        // The API's dates come as text: Date is YYYY-MM-DD, DateTime an ISO 8601 timestamp
+        scalars: { Date: 'string', DateTime: 'string' },
         nonOptionalTypename: true,
         skipTypeNameForRoot: true
       }
@@ -31,6 +33,8 @@ const config: CodegenConfig = {
         useTypeImports: true,
         avoidOptionals: { field: true, inputValue: false },
         defaultScalarType: 'unknown',
+        // The API's dates come as text: Date is YYYY-MM-DD, DateTime an ISO 8601 timestamp
+        scalars: { Date: 'string', DateTime: 'string' },
         nonOptionalTypename: true,
         skipTypeNameForRoot: true
       }
