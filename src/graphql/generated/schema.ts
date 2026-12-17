@@ -386,11 +386,6 @@ export type MarkPaymentsPaidInput = {
   budgetId: Scalars['ID']['input'];
   /** Marked paid; they stay until the next payday, so paying can be undone */
   oneOffPaymentIds: Array<Scalars['ID']['input']>;
-  /**
-   * Each has its next date paid, whichever that is by then. Kept for apps opened before
-   * recurringPayments, which says which date is being paid and is safe to send again.
-   */
-  recurringPaymentIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   /** Each has the date given paid, if it hasn't been already, and moves on to the date after */
   recurringPayments?: InputMaybe<Array<PayRecurringPaymentInput>>;
 };
