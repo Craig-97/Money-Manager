@@ -7,6 +7,10 @@ export type Scalars = {
   Boolean: { input: boolean; output: boolean };
   Int: { input: number; output: number };
   Float: { input: number; output: number };
+  /** A calendar day as YYYY-MM-DD, with no time or time zone */
+  Date: { input: string; output: string };
+  /** A moment in time as an ISO 8601 timestamp in UTC, like 2026-06-30T09:15:00.000Z */
+  DateTime: { input: string; output: string };
 };
 
 /**
@@ -17,7 +21,7 @@ export type Account = {
   __typename: 'Account';
   balance: Scalars['Float']['output'];
   /** When the balance was last typed in */
-  balanceUpdatedAt: Scalars['String']['output'];
+  balanceUpdatedAt: Scalars['DateTime']['output'];
   /** Part of free to spend. Where pay lands always counts; other accounts can be switched in or out. */
   counts: Scalars['Boolean']['output'];
   /** What moved its balance since its history started, newest first */
@@ -65,7 +69,7 @@ export type AccountChange = {
   /** How far it moved the balance: negative for money out; the whole balance for OPENING */
   change: Scalars['Float']['output'];
   /** The day it happened */
-  date: Scalars['String']['output'];
+  date: Scalars['Date']['output'];
   id: Scalars['ID']['output'];
   kind: AccountChangeKind;
   /** The payment's name for PAYMENT; the other account for MOVE_IN and MOVE_OUT */
@@ -86,7 +90,7 @@ export type AccountInterest = {
    * balance up to the start of accruedTo. The app adds the days since at the balance it has now.
    */
   accrued: Scalars['Float']['output'];
-  accruedTo: Maybe<Scalars['String']['output']>;
+  accruedTo: Maybe<Scalars['Date']['output']>;
   /**
    * Payments the app added since the balance was last typed in, oldest first, to check against
    * the bank
@@ -96,7 +100,7 @@ export type AccountInterest = {
   day: Maybe<Scalars['Int']['output']>;
   frequency: Maybe<InterestFrequency>;
   /** When it's next paid. None once a fixed-term account has matured. */
-  nextDate: Maybe<Scalars['String']['output']>;
+  nextDate: Maybe<Scalars['Date']['output']>;
   /** AER, as a percentage */
   rate: Scalars['Float']['output'];
 };
@@ -155,7 +159,7 @@ export type Budget = {
   bankBalance: Scalars['Float']['output'];
   calendarFeed: CalendarFeed;
   /** The payday the current cycle was started on */
-  cycleStartedOn: Maybe<Scalars['String']['output']>;
+  cycleStartedOn: Maybe<Scalars['Date']['output']>;
   id: Scalars['ID']['output'];
   monthlyIncome: Scalars['Float']['output'];
   /**
@@ -186,6 +190,13 @@ export type BudgetAccountInput = {
 export type BudgetResponse = {
   __typename: 'BudgetResponse';
   budget: Maybe<Budget>;
+  /** The one-off payments the request named, as they are now; empty unless the request named some */
+  changedOneOffPayments: Array<OneOffPayment>;
+  /**
+   * The recurring payments the request named, as they are now, for the app to update just those.
+   * Empty for mutations that don't name payments.
+   */
+  changedRecurringPayments: Array<RecurringPayment>;
   success: Scalars['Boolean']['output'];
 };
 
@@ -298,17 +309,17 @@ export type Debt = {
    * up to the start of accruedTo. It's added when the next payment is marked paid.
    */
   accrued: Scalars['Float']['output'];
-  accruedTo: Maybe<Scalars['String']['output']>;
+  accruedTo: Maybe<Scalars['Date']['output']>;
   /** Yearly interest rate as a percentage, e.g. 24.9 */
   apr: Scalars['Float']['output'];
   /** What's left to pay */
   balance: Scalars['Float']['output'];
   /** When the balance was last set by hand, e.g. from a statement */
-  balanceUpdatedAt: Maybe<Scalars['String']['output']>;
+  balanceUpdatedAt: Maybe<Scalars['DateTime']['output']>;
   /** How much less it owes since payday, from payments marked paid and overpayments */
   paidOffThisCycle: Scalars['Float']['output'];
   /** When a fixed or offer rate ends, e.g. a mortgage fix. Its reminder is renewalReminder. */
-  rateEndsOn: Maybe<Scalars['String']['output']>;
+  rateEndsOn: Maybe<Scalars['Date']['output']>;
   /** What was borrowed, if known */
   startingBalance: Maybe<Scalars['Float']['output']>;
 };
@@ -337,7 +348,7 @@ export type InterestAdded = {
   __typename: 'InterestAdded';
   amount: Scalars['Float']['output'];
   balanceAfter: Scalars['Float']['output'];
-  date: Scalars['String']['output'];
+  date: Scalars['Date']['output'];
 };
 
 export type InterestFrequency = 'MATURITY' | 'MONTHLY' | 'QUARTERLY' | 'YEARLY';
@@ -361,6 +372,11 @@ export type LogDebtOverpaymentInput = {
 export type LogDebtOverpaymentResponse = {
   __typename: 'LogDebtOverpaymentResponse';
   budget: Maybe<Budget>;
+  /**
+   * The recurring payments the request named, as they are now, for the app to update just those.
+   * Empty for mutations that don't name payments.
+   */
+  changedRecurringPayments: Array<RecurringPayment>;
   /** The record of the overpayment just made, which undoDebtOverpayment takes back */
   recordId: Maybe<Scalars['ID']['output']>;
   success: Scalars['Boolean']['output'];
@@ -645,9 +661,9 @@ export type Note = {
   body: Scalars['String']['output'];
   budget: Scalars['ID']['output'];
   color: NoteColor;
-  createdAt: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
   /** A day the note is about, e.g. an MOT */
-  date: Maybe<Scalars['String']['output']>;
+  date: Maybe<Scalars['Date']['output']>;
   id: Scalars['ID']['output'];
   /** The recurring payment it's about, on the same budget */
   payment: Maybe<Scalars['ID']['output']>;
@@ -658,7 +674,7 @@ export type Note = {
    * the note's own.
    */
   repeat: NoteRepeat;
-  updatedAt: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
 };
 
 export type NoteColor = 'AMBER' | 'BLUE' | 'GREEN' | 'ROSE' | 'VIOLET';
@@ -679,7 +695,7 @@ export type OneOffPayment = {
   amount: Scalars['Float']['output'];
   budget: Scalars['ID']['output'];
   category: PaymentCategory;
-  dueDate: Scalars['String']['output'];
+  dueDate: Scalars['Date']['output'];
   /** When the reminder before it's due goes off */
   dueReminder: ReminderTiming;
   /** A logo shown in place of its letter: a link to an image. Null: the letter. */
@@ -690,7 +706,7 @@ export type OneOffPayment = {
    * When it was marked paid. A paid one-off stays until the next payday, so it can be undone with
    * markPaymentsUnpaid; payday clears it away.
    */
-  paidAt: Maybe<Scalars['String']['output']>;
+  paidAt: Maybe<Scalars['DateTime']['output']>;
   type: PaymentType;
 };
 
@@ -744,7 +760,7 @@ export type Payday = {
    * A payday, YYYY-MM-DD, that pay every few weeks counts from; quarterly and longer count from
    * its month
    */
-  firstPayDate: Maybe<Scalars['String']['output']>;
+  firstPayDate: Maybe<Scalars['Date']['output']>;
   frequency: PayFrequency;
   id: Scalars['ID']['output'];
   /** Paydays moved for one date only, soonest first */
@@ -775,7 +791,7 @@ export type PaydayInput = {
 export type PaydayOverride = {
   __typename: 'PaydayOverride';
   /** When pay lands instead, YYYY-MM-DD */
-  date: Scalars['String']['output'];
+  date: Scalars['Date']['output'];
   /** The payday as the schedule gives it, YYYY-MM-DD */
   for: Scalars['String']['output'];
 };
@@ -827,9 +843,9 @@ export type PaymentRecord = {
   account: Maybe<Scalars['ID']['output']>;
   /** What it did to the bank balance: negative for money out */
   balanceChange: Scalars['Float']['output'];
-  createdAt: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
   /** The due dates it covers; the day it happened for an overpayment or a balance change */
-  dates: Array<Scalars['String']['output']>;
+  dates: Array<Scalars['Date']['output']>;
   /** What it did to a debt, when the payment is one */
   debt: Maybe<PaymentRecordDebt>;
   id: Scalars['ID']['output'];
@@ -903,7 +919,7 @@ export type RecurringPayment = {
   debt: Maybe<Debt>;
   /** When the reminder before each due date goes off */
   dueReminder: ReminderTiming;
-  firstPaymentDate: Scalars['String']['output'];
+  firstPaymentDate: Scalars['Date']['output'];
   frequency: PaymentFrequency;
   /**
    * Everything that's happened to it, newest first: pays, skips, overpayments and debt balances
@@ -915,13 +931,13 @@ export type RecurringPayment = {
   /** A logo shown in place of its letter: a link to an image. Null: the letter. */
   iconUrl: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
-  lastPaymentDate: Maybe<Scalars['String']['output']>;
+  lastPaymentDate: Maybe<Scalars['Date']['output']>;
   name: Scalars['String']['output'];
   /**
    * The next date still to pay or skip, worked out from the schedule. Null once it has ended.
    * Dates are as the schedule gives them, before moving off weekends and bank holidays.
    */
-  nextDueDate: Maybe<Scalars['String']['output']>;
+  nextDueDate: Maybe<Scalars['Date']['output']>;
   /** When a date on a weekend or bank holiday goes out. Null: the budget's nonWorkingDay. */
   nonWorkingDay: Maybe<NonWorkingDay>;
   /**
@@ -933,7 +949,7 @@ export type RecurringPayment = {
    * When a policy or contract renews; the payments carry on past it. Never set on yearly
    * payments, which renew with each payment.
    */
-  renewalDate: Maybe<Scalars['String']['output']>;
+  renewalDate: Maybe<Scalars['Date']['output']>;
   /**
    * When the reminder before it renews goes off. A yearly payment counts back from each payment.
    * A debt has no renewal, so for it this is when the reminder before its rate ends goes off, and
@@ -1013,7 +1029,7 @@ export type ReminderState = {
   /** Seen, so it no longer counts towards the bell's number */
   read: Scalars['Boolean']['output'];
   /** Put away until this day, when it goes off again */
-  snoozedUntil: Maybe<Scalars['String']['output']>;
+  snoozedUntil: Maybe<Scalars['Date']['output']>;
 };
 
 export type ReminderStatesResponse = {

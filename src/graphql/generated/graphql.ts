@@ -1096,44 +1096,44 @@ export type LogDebtOverpaymentMutation = {
           }>;
         } | null;
       }>;
-      recurringPayments: Array<{
-        __typename: 'RecurringPayment';
-        id: string;
-        name: string;
-        amount: number;
-        category: Types.PaymentCategory;
-        frequency: Types.PaymentFrequency;
-        type: Types.PaymentType;
-        firstPaymentDate: string;
-        lastPaymentDate: string | null;
-        nextDueDate: string | null;
-        renewalDate: string | null;
-        account: string | null;
-        paysInto: string | null;
-        nonWorkingDay: Types.NonWorkingDay | null;
-        iconUrl: string | null;
-        dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
-        renewalReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
-        thisCycle: Array<{
-          __typename: 'PaymentRecord';
-          id: string;
-          kind: Types.PaymentRecordKind;
-          dates: Array<string>;
-          balanceChange: number;
-        }>;
-        debt: {
-          __typename: 'Debt';
-          balance: number;
-          startingBalance: number | null;
-          apr: number;
-          balanceUpdatedAt: string | null;
-          paidOffThisCycle: number;
-          accrued: number;
-          accruedTo: string | null;
-          rateEndsOn: string | null;
-        } | null;
-      }>;
     } | null;
+    changedRecurringPayments: Array<{
+      __typename: 'RecurringPayment';
+      id: string;
+      name: string;
+      amount: number;
+      category: Types.PaymentCategory;
+      frequency: Types.PaymentFrequency;
+      type: Types.PaymentType;
+      firstPaymentDate: string;
+      lastPaymentDate: string | null;
+      nextDueDate: string | null;
+      renewalDate: string | null;
+      account: string | null;
+      paysInto: string | null;
+      nonWorkingDay: Types.NonWorkingDay | null;
+      iconUrl: string | null;
+      dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
+      renewalReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
+      thisCycle: Array<{
+        __typename: 'PaymentRecord';
+        id: string;
+        kind: Types.PaymentRecordKind;
+        dates: Array<string>;
+        balanceChange: number;
+      }>;
+      debt: {
+        __typename: 'Debt';
+        balance: number;
+        startingBalance: number | null;
+        apr: number;
+        balanceUpdatedAt: string | null;
+        paidOffThisCycle: number;
+        accrued: number;
+        accruedTo: string | null;
+        rateEndsOn: string | null;
+      } | null;
+    }>;
   };
 };
 
@@ -1254,57 +1254,57 @@ export type MarkPaymentsPaidMutation = {
           }>;
         } | null;
       }>;
-      recurringPayments: Array<{
-        __typename: 'RecurringPayment';
-        id: string;
-        name: string;
-        amount: number;
-        category: Types.PaymentCategory;
-        frequency: Types.PaymentFrequency;
-        type: Types.PaymentType;
-        firstPaymentDate: string;
-        lastPaymentDate: string | null;
-        nextDueDate: string | null;
-        renewalDate: string | null;
-        account: string | null;
-        paysInto: string | null;
-        nonWorkingDay: Types.NonWorkingDay | null;
-        iconUrl: string | null;
-        dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
-        renewalReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
-        thisCycle: Array<{
-          __typename: 'PaymentRecord';
-          id: string;
-          kind: Types.PaymentRecordKind;
-          dates: Array<string>;
-          balanceChange: number;
-        }>;
-        debt: {
-          __typename: 'Debt';
-          balance: number;
-          startingBalance: number | null;
-          apr: number;
-          balanceUpdatedAt: string | null;
-          paidOffThisCycle: number;
-          accrued: number;
-          accruedTo: string | null;
-          rateEndsOn: string | null;
-        } | null;
-      }>;
-      oneOffPayments: Array<{
-        __typename: 'OneOffPayment';
-        id: string;
-        name: string;
-        amount: number;
-        dueDate: string;
-        type: Types.PaymentType;
-        category: Types.PaymentCategory;
-        paidAt: string | null;
-        account: string | null;
-        iconUrl: string | null;
-        dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
-      }>;
     } | null;
+    changedRecurringPayments: Array<{
+      __typename: 'RecurringPayment';
+      id: string;
+      name: string;
+      amount: number;
+      category: Types.PaymentCategory;
+      frequency: Types.PaymentFrequency;
+      type: Types.PaymentType;
+      firstPaymentDate: string;
+      lastPaymentDate: string | null;
+      nextDueDate: string | null;
+      renewalDate: string | null;
+      account: string | null;
+      paysInto: string | null;
+      nonWorkingDay: Types.NonWorkingDay | null;
+      iconUrl: string | null;
+      dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
+      renewalReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
+      thisCycle: Array<{
+        __typename: 'PaymentRecord';
+        id: string;
+        kind: Types.PaymentRecordKind;
+        dates: Array<string>;
+        balanceChange: number;
+      }>;
+      debt: {
+        __typename: 'Debt';
+        balance: number;
+        startingBalance: number | null;
+        apr: number;
+        balanceUpdatedAt: string | null;
+        paidOffThisCycle: number;
+        accrued: number;
+        accruedTo: string | null;
+        rateEndsOn: string | null;
+      } | null;
+    }>;
+    changedOneOffPayments: Array<{
+      __typename: 'OneOffPayment';
+      id: string;
+      name: string;
+      amount: number;
+      dueDate: string;
+      type: Types.PaymentType;
+      category: Types.PaymentCategory;
+      paidAt: string | null;
+      account: string | null;
+      iconUrl: string | null;
+      dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
+    }>;
   };
 };
 
@@ -1346,57 +1346,57 @@ export type MarkPaymentsUnpaidMutation = {
           }>;
         } | null;
       }>;
-      recurringPayments: Array<{
-        __typename: 'RecurringPayment';
-        id: string;
-        name: string;
-        amount: number;
-        category: Types.PaymentCategory;
-        frequency: Types.PaymentFrequency;
-        type: Types.PaymentType;
-        firstPaymentDate: string;
-        lastPaymentDate: string | null;
-        nextDueDate: string | null;
-        renewalDate: string | null;
-        account: string | null;
-        paysInto: string | null;
-        nonWorkingDay: Types.NonWorkingDay | null;
-        iconUrl: string | null;
-        dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
-        renewalReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
-        thisCycle: Array<{
-          __typename: 'PaymentRecord';
-          id: string;
-          kind: Types.PaymentRecordKind;
-          dates: Array<string>;
-          balanceChange: number;
-        }>;
-        debt: {
-          __typename: 'Debt';
-          balance: number;
-          startingBalance: number | null;
-          apr: number;
-          balanceUpdatedAt: string | null;
-          paidOffThisCycle: number;
-          accrued: number;
-          accruedTo: string | null;
-          rateEndsOn: string | null;
-        } | null;
-      }>;
-      oneOffPayments: Array<{
-        __typename: 'OneOffPayment';
-        id: string;
-        name: string;
-        amount: number;
-        dueDate: string;
-        type: Types.PaymentType;
-        category: Types.PaymentCategory;
-        paidAt: string | null;
-        account: string | null;
-        iconUrl: string | null;
-        dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
-      }>;
     } | null;
+    changedRecurringPayments: Array<{
+      __typename: 'RecurringPayment';
+      id: string;
+      name: string;
+      amount: number;
+      category: Types.PaymentCategory;
+      frequency: Types.PaymentFrequency;
+      type: Types.PaymentType;
+      firstPaymentDate: string;
+      lastPaymentDate: string | null;
+      nextDueDate: string | null;
+      renewalDate: string | null;
+      account: string | null;
+      paysInto: string | null;
+      nonWorkingDay: Types.NonWorkingDay | null;
+      iconUrl: string | null;
+      dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
+      renewalReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
+      thisCycle: Array<{
+        __typename: 'PaymentRecord';
+        id: string;
+        kind: Types.PaymentRecordKind;
+        dates: Array<string>;
+        balanceChange: number;
+      }>;
+      debt: {
+        __typename: 'Debt';
+        balance: number;
+        startingBalance: number | null;
+        apr: number;
+        balanceUpdatedAt: string | null;
+        paidOffThisCycle: number;
+        accrued: number;
+        accruedTo: string | null;
+        rateEndsOn: string | null;
+      } | null;
+    }>;
+    changedOneOffPayments: Array<{
+      __typename: 'OneOffPayment';
+      id: string;
+      name: string;
+      amount: number;
+      dueDate: string;
+      type: Types.PaymentType;
+      category: Types.PaymentCategory;
+      paidAt: string | null;
+      account: string | null;
+      iconUrl: string | null;
+      dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
+    }>;
   };
 };
 
@@ -1407,47 +1407,43 @@ export type SkipRecurringPaymentsMutationVariables = Exact<{
 export type SkipRecurringPaymentsMutation = {
   skipRecurringPayments: {
     __typename: 'BudgetResponse';
-    budget: {
-      __typename: 'Budget';
+    changedRecurringPayments: Array<{
+      __typename: 'RecurringPayment';
       id: string;
-      recurringPayments: Array<{
-        __typename: 'RecurringPayment';
+      name: string;
+      amount: number;
+      category: Types.PaymentCategory;
+      frequency: Types.PaymentFrequency;
+      type: Types.PaymentType;
+      firstPaymentDate: string;
+      lastPaymentDate: string | null;
+      nextDueDate: string | null;
+      renewalDate: string | null;
+      account: string | null;
+      paysInto: string | null;
+      nonWorkingDay: Types.NonWorkingDay | null;
+      iconUrl: string | null;
+      dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
+      renewalReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
+      thisCycle: Array<{
+        __typename: 'PaymentRecord';
         id: string;
-        name: string;
-        amount: number;
-        category: Types.PaymentCategory;
-        frequency: Types.PaymentFrequency;
-        type: Types.PaymentType;
-        firstPaymentDate: string;
-        lastPaymentDate: string | null;
-        nextDueDate: string | null;
-        renewalDate: string | null;
-        account: string | null;
-        paysInto: string | null;
-        nonWorkingDay: Types.NonWorkingDay | null;
-        iconUrl: string | null;
-        dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
-        renewalReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
-        thisCycle: Array<{
-          __typename: 'PaymentRecord';
-          id: string;
-          kind: Types.PaymentRecordKind;
-          dates: Array<string>;
-          balanceChange: number;
-        }>;
-        debt: {
-          __typename: 'Debt';
-          balance: number;
-          startingBalance: number | null;
-          apr: number;
-          balanceUpdatedAt: string | null;
-          paidOffThisCycle: number;
-          accrued: number;
-          accruedTo: string | null;
-          rateEndsOn: string | null;
-        } | null;
+        kind: Types.PaymentRecordKind;
+        dates: Array<string>;
+        balanceChange: number;
       }>;
-    } | null;
+      debt: {
+        __typename: 'Debt';
+        balance: number;
+        startingBalance: number | null;
+        apr: number;
+        balanceUpdatedAt: string | null;
+        paidOffThisCycle: number;
+        accrued: number;
+        accruedTo: string | null;
+        rateEndsOn: string | null;
+      } | null;
+    }>;
   };
 };
 
@@ -1582,44 +1578,44 @@ export type UndoDebtOverpaymentMutation = {
           }>;
         } | null;
       }>;
-      recurringPayments: Array<{
-        __typename: 'RecurringPayment';
-        id: string;
-        name: string;
-        amount: number;
-        category: Types.PaymentCategory;
-        frequency: Types.PaymentFrequency;
-        type: Types.PaymentType;
-        firstPaymentDate: string;
-        lastPaymentDate: string | null;
-        nextDueDate: string | null;
-        renewalDate: string | null;
-        account: string | null;
-        paysInto: string | null;
-        nonWorkingDay: Types.NonWorkingDay | null;
-        iconUrl: string | null;
-        dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
-        renewalReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
-        thisCycle: Array<{
-          __typename: 'PaymentRecord';
-          id: string;
-          kind: Types.PaymentRecordKind;
-          dates: Array<string>;
-          balanceChange: number;
-        }>;
-        debt: {
-          __typename: 'Debt';
-          balance: number;
-          startingBalance: number | null;
-          apr: number;
-          balanceUpdatedAt: string | null;
-          paidOffThisCycle: number;
-          accrued: number;
-          accruedTo: string | null;
-          rateEndsOn: string | null;
-        } | null;
-      }>;
     } | null;
+    changedRecurringPayments: Array<{
+      __typename: 'RecurringPayment';
+      id: string;
+      name: string;
+      amount: number;
+      category: Types.PaymentCategory;
+      frequency: Types.PaymentFrequency;
+      type: Types.PaymentType;
+      firstPaymentDate: string;
+      lastPaymentDate: string | null;
+      nextDueDate: string | null;
+      renewalDate: string | null;
+      account: string | null;
+      paysInto: string | null;
+      nonWorkingDay: Types.NonWorkingDay | null;
+      iconUrl: string | null;
+      dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
+      renewalReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
+      thisCycle: Array<{
+        __typename: 'PaymentRecord';
+        id: string;
+        kind: Types.PaymentRecordKind;
+        dates: Array<string>;
+        balanceChange: number;
+      }>;
+      debt: {
+        __typename: 'Debt';
+        balance: number;
+        startingBalance: number | null;
+        apr: number;
+        balanceUpdatedAt: string | null;
+        paidOffThisCycle: number;
+        accrued: number;
+        accruedTo: string | null;
+        rateEndsOn: string | null;
+      } | null;
+    }>;
   };
 };
 
@@ -5297,19 +5293,19 @@ export const LogDebtOverpaymentDocument = {
                             }
                           ]
                         }
-                      },
+                      }
+                    ]
+                  }
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'changedRecurringPayments' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
                       {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'recurringPayments' },
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'FragmentSpread',
-                              name: { kind: 'Name', value: 'RecurringPaymentFields' }
-                            }
-                          ]
-                        }
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'RecurringPaymentFields' }
                       }
                     ]
                   }
@@ -5700,32 +5696,32 @@ export const MarkPaymentsPaidDocument = {
                             }
                           ]
                         }
-                      },
+                      }
+                    ]
+                  }
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'changedRecurringPayments' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
                       {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'recurringPayments' },
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'FragmentSpread',
-                              name: { kind: 'Name', value: 'RecurringPaymentFields' }
-                            }
-                          ]
-                        }
-                      },
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'RecurringPaymentFields' }
+                      }
+                    ]
+                  }
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'changedOneOffPayments' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
                       {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'oneOffPayments' },
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'FragmentSpread',
-                              name: { kind: 'Name', value: 'OneOffPaymentFields' }
-                            }
-                          ]
-                        }
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'OneOffPaymentFields' }
                       }
                     ]
                   }
@@ -5943,32 +5939,32 @@ export const MarkPaymentsUnpaidDocument = {
                             }
                           ]
                         }
-                      },
+                      }
+                    ]
+                  }
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'changedRecurringPayments' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
                       {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'recurringPayments' },
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'FragmentSpread',
-                              name: { kind: 'Name', value: 'RecurringPaymentFields' }
-                            }
-                          ]
-                        }
-                      },
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'RecurringPaymentFields' }
+                      }
+                    ]
+                  }
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'changedOneOffPayments' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
                       {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'oneOffPayments' },
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'FragmentSpread',
-                              name: { kind: 'Name', value: 'OneOffPaymentFields' }
-                            }
-                          ]
-                        }
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'OneOffPaymentFields' }
                       }
                     ]
                   }
@@ -6168,23 +6164,13 @@ export const SkipRecurringPaymentsDocument = {
               selections: [
                 {
                   kind: 'Field',
-                  name: { kind: 'Name', value: 'budget' },
+                  name: { kind: 'Name', value: 'changedRecurringPayments' },
                   selectionSet: {
                     kind: 'SelectionSet',
                     selections: [
-                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
                       {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'recurringPayments' },
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'FragmentSpread',
-                              name: { kind: 'Name', value: 'RecurringPaymentFields' }
-                            }
-                          ]
-                        }
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'RecurringPaymentFields' }
                       }
                     ]
                   }
@@ -6570,19 +6556,19 @@ export const UndoDebtOverpaymentDocument = {
                             }
                           ]
                         }
-                      },
+                      }
+                    ]
+                  }
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'changedRecurringPayments' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
                       {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'recurringPayments' },
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'FragmentSpread',
-                              name: { kind: 'Name', value: 'RecurringPaymentFields' }
-                            }
-                          ]
-                        }
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'RecurringPaymentFields' }
                       }
                     ]
                   }

@@ -1,3 +1,11 @@
+"""A calendar day as YYYY-MM-DD, with no time or time zone"""
+scalar Date
+
+"""
+A moment in time as an ISO 8601 timestamp in UTC, like 2026-06-30T09:15:00.000Z
+"""
+scalar DateTime
+
 """For operations with nothing to give back but whether they worked"""
 type SuccessResponse {
   success: Boolean!
@@ -257,7 +265,7 @@ type Budget {
   payday: Payday
 
   """The payday the current cycle was started on"""
-  cycleStartedOn: String
+  cycleStartedOn: Date
 
   """
   When a payment that falls on a weekend or bank holiday goes out, unless it has its own
@@ -420,6 +428,17 @@ input StartPaydayCycleInput {
 type BudgetResponse {
   budget: Budget
   success: Boolean!
+
+  """
+  The recurring payments the request named, as they are now, for the app to update just those.
+  Empty for mutations that don't name payments.
+  """
+  changedRecurringPayments: [RecurringPayment!]!
+
+  """
+  The one-off payments the request named, as they are now; empty unless the request named some
+  """
+  changedOneOffPayments: [OneOffPayment!]!
 }
 
 type LogDebtOverpaymentResponse {
@@ -430,6 +449,12 @@ type LogDebtOverpaymentResponse {
   The record of the overpayment just made, which undoDebtOverpayment takes back
   """
   recordId: ID
+
+  """
+  The recurring payments the request named, as they are now, for the app to update just those.
+  Empty for mutations that don't name payments.
+  """
+  changedRecurringPayments: [RecurringPayment!]!
 }
 
 enum AccountKind {
@@ -466,14 +491,14 @@ type AccountInterest {
   day: Int
 
   """When it's next paid. None once a fixed-term account has matured."""
-  nextDate: String
+  nextDate: Date
 
   """
   Interest built up since it was last paid, unrounded, worked out on each day's closing
   balance up to the start of accruedTo. The app adds the days since at the balance it has now.
   """
   accrued: Float!
-  accruedTo: String
+  accruedTo: Date
 
   """
   Payments the app added since the balance was last typed in, oldest first, to check against
@@ -483,7 +508,7 @@ type AccountInterest {
 }
 
 type InterestAdded {
-  date: String!
+  date: Date!
   amount: Float!
   balanceAfter: Float!
 }
@@ -536,7 +561,7 @@ type Account {
   iconUrl: String
 
   """When the balance was last typed in"""
-  balanceUpdatedAt: String!
+  balanceUpdatedAt: DateTime!
 
   """What moved its balance since its history started, newest first"""
   history(
@@ -562,7 +587,7 @@ type AccountChange {
   kind: AccountChangeKind!
 
   """The day it happened"""
-  date: String!
+  date: Date!
 
   """
   How far it moved the balance: negative for money out; the whole balance for OPENING
@@ -653,7 +678,7 @@ type OneOffPayment {
   budget: ID!
   name: String!
   amount: Float!
-  dueDate: String!
+  dueDate: Date!
   type: PaymentType!
   category: PaymentCategory!
 
@@ -661,7 +686,7 @@ type OneOffPayment {
   When it was marked paid. A paid one-off stays until the next payday, so it can be undone with
   markPaymentsUnpaid; payday clears it away.
   """
-  paidAt: String
+  paidAt: DateTime
 
   """When the reminder before it's due goes off"""
   dueReminder: ReminderTiming!
@@ -788,14 +813,14 @@ type RecurringPayment {
   category: PaymentCategory!
   frequency: PaymentFrequency!
   type: PaymentType!
-  firstPaymentDate: String!
-  lastPaymentDate: String
+  firstPaymentDate: Date!
+  lastPaymentDate: Date
 
   """
   The next date still to pay or skip, worked out from the schedule. Null once it has ended.
   Dates are as the schedule gives them, before moving off weekends and bank holidays.
   """
-  nextDueDate: String
+  nextDueDate: Date
 
   """
   Its pays and skips since the cycle started, oldest first: what the dashboard shows as paid or
@@ -824,7 +849,7 @@ type RecurringPayment {
   When a policy or contract renews; the payments carry on past it. Never set on yearly
   payments, which renew with each payment.
   """
-  renewalDate: String
+  renewalDate: Date
 
   """When the reminder before each due date goes off"""
   dueReminder: ReminderTiming!
@@ -876,7 +901,7 @@ type Debt {
   apr: Float!
 
   """When the balance was last set by hand, e.g. from a statement"""
-  balanceUpdatedAt: String
+  balanceUpdatedAt: DateTime
 
   """
   How much less it owes since payday, from payments marked paid and overpayments
@@ -888,12 +913,12 @@ type Debt {
   up to the start of accruedTo. It's added when the next payment is marked paid.
   """
   accrued: Float!
-  accruedTo: String
+  accruedTo: Date
 
   """
   When a fixed or offer rate ends, e.g. a mortgage fix. Its reminder is renewalReminder.
   """
-  rateEndsOn: String
+  rateEndsOn: Date
 }
 
 """Tracks a payment as a debt. On an update, null stops tracking it."""
@@ -917,7 +942,7 @@ type PaymentRecord {
   """
   The due dates it covers; the day it happened for an overpayment or a balance change
   """
-  dates: [String!]!
+  dates: [Date!]!
 
   """What it did to the bank balance: negative for money out"""
   balanceChange: Float!
@@ -939,7 +964,7 @@ type PaymentRecord {
   markPaymentsUnpaid, an overpayment with undoDebtOverpayment
   """
   open: Boolean!
-  createdAt: String!
+  createdAt: DateTime!
 }
 
 type PaymentRecordTransfer {
@@ -1072,7 +1097,7 @@ type Note {
   color: NoteColor!
 
   """A day the note is about, e.g. an MOT"""
-  date: String
+  date: Date
 
   """
   Days before the date to remind, e.g. [30, 7]: 0, 1, 7, 14 or 30. Only used with a date.
@@ -1087,8 +1112,8 @@ type Note {
 
   """The recurring payment it's about, on the same budget"""
   payment: ID
-  createdAt: String!
-  updatedAt: String!
+  createdAt: DateTime!
+  updatedAt: DateTime!
 }
 
 input CreateNoteInput {
@@ -1157,7 +1182,7 @@ type PaydayOverride {
   for: String!
 
   """When pay lands instead, YYYY-MM-DD"""
-  date: String!
+  date: Date!
 }
 
 type Payday {
@@ -1176,7 +1201,7 @@ type Payday {
   A payday, YYYY-MM-DD, that pay every few weeks counts from; quarterly and longer count from
   its month
   """
-  firstPayDate: String
+  firstPayDate: Date
 
   """Whose bank holidays a payday moves back off, along with weekends"""
   bankHolidayRegion: BankHolidayRegion
@@ -1263,7 +1288,7 @@ type ReminderState {
   cleared: Boolean!
 
   """Put away until this day, when it goes off again"""
-  snoozedUntil: String
+  snoozedUntil: Date
 }
 
 """

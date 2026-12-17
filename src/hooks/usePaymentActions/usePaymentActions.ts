@@ -88,7 +88,7 @@ export const usePaymentActions = (budgetId: string) => {
         }
       });
       // A debt that payment cleared offers to go, as there's nothing left to pay
-      const after = data?.markPaymentsPaid.budget?.recurringPayments ?? [];
+      const after = data?.markPaymentsPaid.changedRecurringPayments ?? [];
       const cleared = payments.filter(
         payment =>
           payment.kind === 'recurring' &&

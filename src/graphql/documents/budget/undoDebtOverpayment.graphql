@@ -7,9 +7,9 @@ mutation UndoDebtOverpayment($input: UndoDebtOverpaymentInput!) {
       accounts {
         ...AccountFields
       }
-      recurringPayments {
-        ...RecurringPaymentFields
-      }
+    }
+    changedRecurringPayments {
+      ...RecurringPaymentFields
     }
   }
 }

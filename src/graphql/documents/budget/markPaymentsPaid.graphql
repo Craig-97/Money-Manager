@@ -1,5 +1,6 @@
 # Takes the payments off the bank balance: recurring ones have their next date paid, and one-offs
-# are marked paid until payday. The budget comes back with its new balance and lists.
+# are marked paid until payday. The reply has the payments named, as they are now, and the new
+# balances: not every payment in the budget.
 mutation MarkPaymentsPaid($input: MarkPaymentsPaidInput!) {
   markPaymentsPaid(input: $input) {
     budget {
@@ -8,12 +9,12 @@ mutation MarkPaymentsPaid($input: MarkPaymentsPaidInput!) {
       accounts {
         ...AccountFields
       }
-      recurringPayments {
-        ...RecurringPaymentFields
-      }
-      oneOffPayments {
-        ...OneOffPaymentFields
-      }
+    }
+    changedRecurringPayments {
+      ...RecurringPaymentFields
+    }
+    changedOneOffPayments {
+      ...OneOffPaymentFields
     }
   }
 }

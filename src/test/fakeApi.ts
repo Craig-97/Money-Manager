@@ -1347,7 +1347,12 @@ export const createFakeApi = ({
         oneOffPaid.set(id, { amount: change(payment), account });
         payment.paidAt = String(Date.now());
       }
-      return { budget: current, success: true };
+      return {
+        budget: current,
+        success: true,
+        changedRecurringPayments: [...dates.keys()].map(findRecurring),
+        changedOneOffPayments: input.oneOffPaymentIds.map(findOneOff)
+      };
     },
     // As the API: undoes the latest pay or skip this cycle, bringing its dates back, and makes
     // paid one-offs unpaid, putting back exactly what paying did
@@ -1376,7 +1381,12 @@ export const createFakeApi = ({
         oneOffPaid.delete(id);
         payment.paidAt = null;
       }
-      return { budget: current, success: true };
+      return {
+        budget: current,
+        success: true,
+        changedRecurringPayments: input.recurringPaymentIds.map(findRecurring),
+        changedOneOffPayments: (input.oneOffPaymentIds ?? []).map(findOneOff)
+      };
     },
     // As the API: extra off a debt and off the bank balance
     logDebtOverpayment: ({ input }: Args) => {
@@ -1410,7 +1420,12 @@ export const createFakeApi = ({
         }
       });
       addRecord(payment, record);
-      return { budget: current, success: true, recordId: record.id };
+      return {
+        budget: current,
+        success: true,
+        recordId: record.id,
+        changedRecurringPayments: [payment]
+      };
     },
     undoDebtOverpayment: ({ input }: Args) => {
       const current = requireBudget();
@@ -1424,7 +1439,7 @@ export const createFakeApi = ({
         if (payment.debt && record.debt) {
           payment.debt.balance = roundPence(payment.debt.balance + record.debt.reduction);
         }
-        return { budget: current, success: true };
+        return { budget: current, success: true, changedRecurringPayments: [payment] };
       }
       throw apiError('PAYMENT_RECORD_NOT_FOUND', {
         message: `No payment record '${input.recordId}'`
@@ -1442,7 +1457,11 @@ export const createFakeApi = ({
           : [next];
         handle(payment, { kind: 'SKIPPED', dates });
       }
-      return { budget: current, success: true };
+      return {
+        budget: current,
+        success: true,
+        changedRecurringPayments: input.recurringPaymentIds.map(findRecurring)
+      };
     },
     updatePayday: ({ input }: Args) => {
       const current = requireBudget();
