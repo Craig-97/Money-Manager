@@ -2,9 +2,13 @@ import { useState } from 'react';
 import { Budget } from '~/hooks/useBudget';
 import { useDebtActions } from '~/hooks/useDebtActions';
 import { usePayCycle } from '~/hooks/usePayCycle';
+import { TABLE_SIZES, useTablePaging } from '~/hooks/useTablePaging';
 import { debtTotals, isDebt, monthlyInterest, paidOffThisCycle, simulatePayoff } from '~/lib/debts';
 import { datesDue, toPayments } from '~/lib/payments';
 import { DebtSort, sortDebts } from '../../debtsModel';
+
+// The desktop table's title, which turning its page brings back into view
+export const DEBTS_TITLE_ID = 'debts-title';
 
 /* The budget's debts, what they add up to, and when they'd be paid off as things are */
 export const useDebts = (budget: Budget) => {
@@ -18,14 +22,22 @@ export const useDebts = (budget: Budget) => {
   const dueBeforePayday = debts
     .filter(debt => datesDue(debt, cycle).length > 0)
     .toSorted((a, b) => a.dueDate!.getTime() - b.dueDate!.getTime());
+  const sorted = sortDebts(debts, { sort, clearedIn: base.clearedIn });
+  const table = useTablePaging(sorted, { sizes: TABLE_SIZES, headingId: DEBTS_TITLE_ID });
 
   return {
     today,
     cycle,
     debts,
-    sorted: sortDebts(debts, { sort, clearedIn: base.clearedIn }),
+    sorted,
+    // The desktop table's page of debts
+    table,
     sort,
-    setSort,
+    // A new order starts the table again from the first page
+    setSort: (next: DebtSort) => {
+      setSort(next);
+      table.reset();
+    },
     totals: debtTotals(debts),
     base,
     interest: monthlyInterest(debts),

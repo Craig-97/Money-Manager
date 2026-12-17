@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { pageOf } from '~/lib/paging';
 
+// Rows per page for the payment and debt tables
+export const TABLE_SIZES = [10, 25, 50];
+
 interface Options {
   // The rows-per-page choices, smallest first. The first is where it starts.
   sizes: readonly number[];
