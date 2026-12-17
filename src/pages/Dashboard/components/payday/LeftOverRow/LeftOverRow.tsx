@@ -1,5 +1,6 @@
 import { SegmentedControl } from '~/components/ui';
 import { LeftOverOutcome } from '~/graphql/generated';
+import { useToday } from '~/hooks/useToday';
 import { totalDue } from '~/lib/debts';
 import { formatMoney } from '~/lib/format';
 import { PaydayPrompt } from '../../../hooks/usePaydayPrompt';
@@ -12,6 +13,7 @@ const OPTIONS: { value: LeftOverOutcome; label: string }[] = [
 
 /* A payment from last cycle never marked paid or skipped, and what happened to it */
 export const LeftOverRow = ({ item }: { item: PaydayPrompt['leftOver'][number] }) => {
+  const today = useToday();
   const { payment, dates } = item;
   return (
     <div className="flex flex-col gap-2.5 border-t border-border px-4 py-3.5 first:border-t-0">
@@ -21,7 +23,7 @@ export const LeftOverRow = ({ item }: { item: PaydayPrompt['leftOver'][number] }
           <span className="mt-0.5 block text-xs font-medium text-muted">{item.detail}</span>
         </span>
         <span className="shrink-0 num text-[15px] font-extrabold whitespace-nowrap text-expense">
-          {formatMoney(totalDue(payment, { dates }))}
+          {formatMoney(totalDue(payment, { dates, today }))}
         </span>
       </div>
       <SegmentedControl

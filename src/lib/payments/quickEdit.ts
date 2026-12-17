@@ -1,6 +1,6 @@
 import { addDays } from '../dates';
 import { scheduleText } from './labels';
-import { Payment } from './payments';
+import { Payment, signed } from './payments';
 import { nextOccurrence } from './recurrence';
 
 export type QuickEditMode = 'amount' | 'date';
@@ -32,7 +32,7 @@ export const earliestNewDate = (payment: Payment, today: Date) => {
 export const withAmount = (payment: Payment, amount: number): Payment => ({
   ...payment,
   amount,
-  signedAmount: payment.type === 'INCOME' ? amount : -amount
+  signedAmount: signed(amount, payment.type)
 });
 
 /*

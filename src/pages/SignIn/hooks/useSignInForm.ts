@@ -36,8 +36,7 @@ export const useSignInForm = () => {
     } catch (error) {
       switch (getErrorCode(error)) {
         // An unknown email gets the same answer as a wrong password, so the form can't be used to
-        // find out who has an account. The old code is read the same way for an API not yet updated.
-        case ERRORS.USER_EMAIL_NOT_FOUND:
+        // find out who has an account.
         case ERRORS.INVALID_CREDENTIALS:
           setValue('password', '');
           setError(

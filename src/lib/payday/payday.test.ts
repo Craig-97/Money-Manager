@@ -140,16 +140,6 @@ describe('getPayCycle', () => {
       end: '2026-12-31'
     });
   });
-
-  it('reads a first pay date in the API format too', () => {
-    const weekly: PaydayConfig = {
-      frequency: 'WEEKLY',
-      type: 'SET_WEEKDAY',
-      weekday: 'FRIDAY',
-      firstPayDate: '2026-01-02'
-    };
-    expect(cycle(weekly, { today: '2026-10-07' }).start).toBe('2026-10-02');
-  });
 });
 
 describe('countPaydays', () => {

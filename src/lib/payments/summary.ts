@@ -1,9 +1,9 @@
 import { addDays, daysBetween, isSameDay, toIsoDate } from '../dates';
-import { amountsDue } from '../debts/payments';
+import { totalDue } from '../debts/payments';
 import { roundPence } from '../format';
 import { PayCycle } from '../payday';
 import { datesDue, isInCycle } from './cycle';
-import { movesTo, Payment } from './payments';
+import { movesTo, Payment, signed } from './payments';
 import { isYearly, PER_MONTH, PER_YEAR } from './recurrence';
 
 interface SummaryInput {
@@ -22,11 +22,7 @@ export const summarise = ({ payments, bankBalance, monthlyIncome, cycle, today }
   const dueCount = (payment: Payment) => datesDue(payment, cycle).length;
   const upcomingNet = roundPence(
     inCycle.reduce((total, p) => {
-      const taken = amountsDue(p, { dates: datesDue(p, cycle), today }).reduce(
-        (sum, amount) => sum + amount,
-        0
-      );
-      return total + (p.type === 'INCOME' ? taken : -taken);
+      return total + signed(totalDue(p, { dates: datesDue(p, cycle), today }), p.type);
     }, 0)
   );
   // Recurring money out that is still running. Weekly, fortnightly and monthly payments make the

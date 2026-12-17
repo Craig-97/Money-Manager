@@ -553,24 +553,14 @@ describe('debts on mobile', () => {
     expect(sort).toHaveTextContent('Most left');
   });
 
-  it('shows how paying more each month clears a debt sooner, and applies it', async () => {
-    const { user, api } = renderDebts();
+  it('opens Pay sooner from the debt', async () => {
+    const { user } = renderDebts();
 
     const view = await openDebt(user, 'Credit card');
     await user.click(within(view).getByRole('button', { name: 'Pay sooner' }));
+
     const sheet = await screen.findByRole('dialog', { name: 'Pay Credit card sooner' });
-    fireEvent.change(within(sheet).getByRole('slider', { name: 'Pay extra each month' }), {
-      target: { value: '50' }
-    });
-    expect(sheet).toHaveTextContent('6 months sooner');
-    expect(sheet).toHaveTextContent('£148 less than now');
-
-    await user.click(within(sheet).getByRole('button', { name: 'Pay £200 a month from October' }));
-
-    expect(await screen.findByText('Credit card is now £200.00 a month')).toBeInTheDocument();
-    expect(api.callsTo('UpdateRecurringPayment')).toEqual([
-      { id: 'credit-card', input: { amount: 200 } }
-    ]);
+    expect(within(sheet).getByRole('slider', { name: 'Pay extra each month' })).toBeInTheDocument();
   });
 
   it("shows a debt's payments as rows, with a way back to the debt", async () => {

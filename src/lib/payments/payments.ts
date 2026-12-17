@@ -113,7 +113,8 @@ export interface OneOffPayment extends BasePayment {
 
 export type Payment = RecurringPayment | OneOffPayment;
 
-const signed = (amount: number, type: PaymentType) => (type === 'INCOME' ? amount : -amount);
+/* An amount as it moves the balance: up for income, down for an expense */
+export const signed = (amount: number, type: PaymentType) => (type === 'INCOME' ? amount : -amount);
 
 const CYCLE_KINDS = { PAID: 'paid', SKIPPED: 'skipped' } as const;
 

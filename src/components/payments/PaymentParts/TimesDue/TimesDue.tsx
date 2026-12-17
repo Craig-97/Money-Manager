@@ -3,7 +3,7 @@ import { formatShortDate } from '~/lib/dates';
 import { amountsDue } from '~/lib/debts';
 import { formatPayment } from '~/lib/format';
 import { PayCycle } from '~/lib/payday';
-import { datesDue, Payment } from '~/lib/payments';
+import { datesDue, Payment, signed } from '~/lib/payments';
 import { Tooltip } from '../../../ui';
 import { tagClasses } from '../tagClasses';
 
@@ -42,8 +42,7 @@ export const TimesDue = ({ payment, cycle, today, hint = true }: TimesDueProps) 
             'num font-bold',
             payment.signedAmount < 0 ? 'text-expense' : 'text-income'
           )}>
-          {formatShortDate(date, today)}{' '}
-          {formatPayment(payment.type === 'INCOME' ? amounts[index] : -amounts[index])}
+          {formatShortDate(date, today)} {formatPayment(signed(amounts[index], payment.type))}
         </span>
       ))}
     </>

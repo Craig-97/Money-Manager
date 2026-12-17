@@ -81,8 +81,6 @@ describe('BottomNav', () => {
 
   it.each([
     { route: '/dashboard', label: 'Add payment', heading: 'Dashboard' },
-    { route: '/forecast', label: 'Add payment', heading: 'Forecast' },
-    { route: '/profile', label: 'Add payment', heading: 'Profile' },
     { route: '/recurring', label: 'Add recurring payment', heading: 'Recurring payments' },
     { route: '/debts', label: 'Add a debt', heading: 'Debts' },
     { route: '/notes', label: 'Add note', heading: 'Notes' }

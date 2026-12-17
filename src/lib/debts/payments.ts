@@ -1,4 +1,4 @@
-import { daysBetween, startOfToday } from '../dates';
+import { daysBetween } from '../dates';
 import { roundPence } from '../format';
 import { Debt, Payment, scheduledFor } from '../payments';
 import { debtInterestSince, isDebt } from './debts';
@@ -17,14 +17,19 @@ interface PaidOff {
  * what's owed. Several dates are paid in turn. `since` is where counting starts when the debt
  * hasn't said (see debtInterestSince).
  */
-export const payTowardsDebt = (
+const payDates = (
   debt: Pick<Debt, 'balance' | 'apr' | 'accrued' | 'accruedTo'>,
   { amount, dates, since }: { amount: number; dates: readonly Date[]; since: Date }
-): PaidOff => {
+): PaidOff & {
+  // What each date takes from the bank (its interest and reduction), in order
+  amounts: number[];
+} => {
   let balance = debt.balance;
   let accrued = debt.accrued;
   let countedTo = debt.accruedTo ?? since;
   let interest = 0;
+  let before = 0;
+  const amounts: number[] = [];
   for (const date of dates) {
     const days = Math.max(0, daysBetween(countedTo, date));
     const added = roundPence(accrued + ((Math.max(0, balance) * debt.apr) / 100 / 365) * days);
@@ -32,12 +37,26 @@ export const payTowardsDebt = (
     balance = Math.max(0, roundPence(balance + added - amount));
     accrued = 0;
     if (date > countedTo) countedTo = date;
+    // This date takes what the dates up to it did, beyond what the earlier ones did
+    const total = roundPence(interest) + roundPence(debt.balance - balance);
+    amounts.push(roundPence(total - before));
+    before = total;
   }
   return {
     interest: roundPence(interest),
     reduction: roundPence(debt.balance - balance),
-    balanceAfter: balance
+    balanceAfter: balance,
+    amounts
   };
+};
+
+/* The totals of payDates: what the dates add up to */
+export const payTowardsDebt = (
+  debt: Pick<Debt, 'balance' | 'apr' | 'accrued' | 'accruedTo'>,
+  options: { amount: number; dates: readonly Date[]; since: Date }
+): PaidOff => {
+  const { interest, reduction, balanceAfter } = payDates(debt, options);
+  return { interest, reduction, balanceAfter };
 };
 
 /*
@@ -54,28 +73,15 @@ export const amountsDue = (
   // The API counts the interest to each date as scheduled, before any move off a weekend
   const scheduled = dates.map(date => scheduledFor(payment, date));
   const since = debtInterestSince(payment) ?? today;
-  // Each date is paid after the ones before it, so its amount is what the dates up to it took
-  // beyond what the earlier ones did
-  let before = 0;
-  return scheduled.map((_, index) => {
-    const paidOff = payTowardsDebt(payment.debt, {
-      amount: payment.amount,
-      dates: scheduled.slice(0, index + 1),
-      since
-    });
-    const total = paidOff.interest + paidOff.reduction;
-    const amount = roundPence(total - before);
-    before = total;
-    return amount;
-  });
+  return payDates(payment.debt, { amount: payment.amount, dates: scheduled, since }).amounts;
 };
 
 /* What its dates will take from the bank in all: a debt's last payment takes less than its amount */
 export const totalDue = (
   payment: Payment,
-  { dates, today = startOfToday() }: { dates: readonly Date[]; today?: Date }
+  { dates, today }: { dates: readonly Date[]; today: Date }
 ) => roundPence(amountsDue(payment, { dates, today }).reduce((total, amount) => total + amount, 0));
 
 /* What its next payment will take from the bank: its amount, or less for a debt's last payment */
-export const nextAmountDue = (payment: Payment, today = startOfToday()) =>
+export const nextAmountDue = (payment: Payment, today: Date) =>
   payment.dueDate ? totalDue(payment, { dates: [payment.dueDate], today }) : payment.amount;
