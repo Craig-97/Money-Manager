@@ -1,10 +1,10 @@
-import { Select } from '~/components/form';
-import { Pager, SegmentedControl, tileLift } from '~/components/ui';
+import { TablePager } from '~/components/paging';
+import { SegmentedControl, tileLift } from '~/components/ui';
 import { cn } from '~/lib/cn';
 import { formatShortDay } from '~/lib/dates';
 import { formatBalance, formatMoney } from '~/lib/format';
 import { signedMoney, TABLE_MONTHS } from '../../../forecastModel';
-import { Forecast, ROWS_PER_PAGE, RowsPerPage } from '../../../hooks';
+import { Forecast, MONTH_TABLE_TITLE_ID } from '../../../hooks';
 import { BankHolidayTag } from '../BankHolidayTag';
 import { ChangeTag } from '../ChangeTag';
 import { NowTag } from '../NowTag';
@@ -25,7 +25,7 @@ export const MonthTable = ({
   forecast: Forecast;
   compact?: boolean;
 }) => {
-  const { rows, afterPayday, setAfterPayday, spend, perPage, setPerPage, net } = {
+  const { rows, table, afterPayday, setAfterPayday, spend, net } = {
     ...forecast,
     net: forecast.projection.net
   };
@@ -53,7 +53,9 @@ export const MonthTable = ({
           compact ? 'items-baseline' : 'flex-wrap items-center pb-2'
         )}>
         <div>
-          <h2 className="text-[17px] font-extrabold tracking-[-0.02em] md:text-lg">
+          <h2
+            id={MONTH_TABLE_TITLE_ID}
+            className="scroll-mt-6 text-[17px] font-extrabold tracking-[-0.02em] md:text-lg">
             Month by month
           </h2>
           {compact ? null : (
@@ -112,7 +114,7 @@ export const MonthTable = ({
               Growth
             </span>
           </div>
-          {rows.map(row => (
+          {table.rows.map(row => (
             <div
               key={row.month}
               role="row"
@@ -141,27 +143,11 @@ export const MonthTable = ({
         </div>
       )}
 
-      <div
-        className={cn(
-          'flex items-center justify-between gap-4 border-t border-border',
-          compact ? 'px-1 pt-3' : 'flex-wrap px-1 pt-4'
-        )}>
-        {compact ? null : (
-          <div className="flex items-center gap-2.5">
-            <label htmlFor="forecast-rows" className="text-[13px] font-semibold text-muted">
-              Rows per page
-            </label>
-            <Select
-              id="forecast-rows"
-              variant="pill"
-              value={String(perPage)}
-              onValueChange={value => setPerPage(Number(value) as RowsPerPage)}
-              options={ROWS_PER_PAGE.map(n => ({ value: String(n), label: String(n) }))}
-            />
-          </div>
-        )}
-        <Pager paging={forecast.paging} onPage={forecast.setPage} />
-      </div>
+      {compact || !table.showsPager ? null : (
+        <div className="flex items-center border-t border-border px-1 pt-4">
+          <TablePager table={table} counts="months" of="months" />
+        </div>
+      )}
       <span className="sr-only">Each month changes by {signedMoney(net)}</span>
     </section>
   );
