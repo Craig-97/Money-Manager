@@ -46,6 +46,6 @@ app's CLAUDE.md covers the rest.
 ## Done when
 
 In `../Money-Manager-API`: `npm run typecheck`, `npm run lint`, `npm test`, and
-`npx prettier --check` on the files you changed pass. If the schema changed, run `npm run schema:export` and `npm run codegen`
-in the app, and `npm run typecheck` still passes there. Note schema changes and migrations: the
+`npx prettier --check` on the files you changed pass. If the schema changed, run
+`npm run schema:export` and `npm run codegen` in the app, and `npm run typecheck` still passes there. Note schema changes and migrations: the
 PR's deploy notes need them.
