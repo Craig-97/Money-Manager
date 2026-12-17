@@ -305,7 +305,7 @@ describe('dashboard', () => {
             counts: true,
             interest: { rate: 4.1, frequency: null, day: null, nextDate: null },
             purpose: null,
-            balanceUpdatedAt: String(Date.now())
+            balanceUpdatedAt: new Date().toISOString()
           }
         ]
       })
@@ -687,7 +687,7 @@ describe('payday prompt', () => {
         counts: false,
         interest: { rate: 4.5, frequency: null, day: null, nextDate: null },
         purpose: null,
-        balanceUpdatedAt: String(Date.now() - 40 * 86_400_000)
+        balanceUpdatedAt: new Date(Date.now() - 40 * 86_400_000).toISOString()
       }
     ];
     data.recurringPayments[0] = {

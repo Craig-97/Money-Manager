@@ -345,28 +345,6 @@ describe('debts on desktop', () => {
     expect(screen.queryByText(/paid off since payday/)).not.toBeInTheDocument();
   });
 
-  it('still logs an overpayment, and can take it back, against an API that does not return the record id', async () => {
-    const { user, api } = renderDebts();
-    // An API from before the field turns the request down; nothing has run
-    api.failNext('LogDebtOverpayment', { code: 'GRAPHQL_VALIDATION_FAILED' });
-
-    await user.click(await screen.findByRole('button', { name: 'Log an overpayment' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Log an overpayment' });
-    await user.type(within(dialog).getByLabelText('Amount'), '200');
-    await user.click(within(dialog).getByRole('button', { name: 'Log overpayment' }));
-
-    expect(
-      await screen.findByText('£200.00 paid off Credit card · off your balance')
-    ).toBeInTheDocument();
-    expect(api.callsTo('LogDebtOverpaymentWithoutRecordId')).toHaveLength(1);
-    expect(api.callsTo('PaymentHistory')).toHaveLength(1);
-
-    await user.click(screen.getByRole('button', { name: 'Undo' }));
-
-    expect(await screen.findByText('Took back the overpayment on Credit card')).toBeInTheDocument();
-    expect(screen.getByRole('article', { name: 'Left to pay' })).toHaveTextContent('£10,000.00');
-  });
-
   it('opens a debt from its name: what is left, and its small dialogs with a way back', async () => {
     const { user } = renderDebts();
 

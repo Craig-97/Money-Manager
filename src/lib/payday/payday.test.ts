@@ -146,7 +146,7 @@ describe('getPayCycle', () => {
       frequency: 'WEEKLY',
       type: 'SET_WEEKDAY',
       weekday: 'FRIDAY',
-      firstPayDate: String(Date.UTC(2026, 0, 2))
+      firstPayDate: '2026-01-02'
     };
     expect(cycle(weekly, { today: '2026-10-07' }).start).toBe('2026-10-02');
   });

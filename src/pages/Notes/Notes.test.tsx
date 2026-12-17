@@ -5,7 +5,7 @@ import { FakeBudget, freshBudget } from '~/test/fakeApi';
 import { renderApp } from '~/test/renderApp';
 import { resetViewport, setViewportWidth } from '~/test/viewport';
 
-const NOTE_TIME = String(Date.parse('2024-12-09T10:00:00'));
+const NOTE_TIME = new Date('2024-12-09T10:00:00').toISOString();
 
 const budget = (overrides: Partial<FakeBudget> = {}): FakeBudget =>
   freshBudget({
@@ -15,8 +15,8 @@ const budget = (overrides: Partial<FakeBudget> = {}): FakeBudget =>
         id: 'plumber',
         body: 'Pay the plumber',
         color: 'ROSE',
-        createdAt: String(Number(NOTE_TIME) + 60_000),
-        updatedAt: String(Number(NOTE_TIME) + 60_000)
+        createdAt: new Date(Date.parse(NOTE_TIME) + 60_000).toISOString(),
+        updatedAt: new Date(Date.parse(NOTE_TIME) + 60_000).toISOString()
       }
     ],
     ...overrides

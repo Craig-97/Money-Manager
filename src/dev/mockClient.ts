@@ -385,7 +385,7 @@ const demoBudget = (scenario: string | null): FakeBudget => {
       ['I am a long note\nI am a long note\nI am a long note\nI am a long note', 'ROSE', 4]
     ]
       .map(([body, color, age], index): FakeNote => {
-        const at = String(Date.now() - Number(age) * 3_600_000);
+        const at = new Date(Date.now() - Number(age) * 3_600_000).toISOString();
         return {
           id: `note-${index + 1}`,
           body: String(body),
@@ -400,8 +400,8 @@ const demoBudget = (scenario: string | null): FakeBudget => {
           id: 'note-cleaner',
           body: 'Sarah. Cash or a bank transfer. Skip the weeks we are away in December.',
           color: 'AMBER',
-          createdAt: String(Date.now() - 86_400_000),
-          updatedAt: String(Date.now() - 86_400_000),
+          createdAt: new Date(Date.now() - 86_400_000).toISOString(),
+          updatedAt: new Date(Date.now() - 86_400_000).toISOString(),
           payment: 'cleaner'
         }
       ])
@@ -553,7 +553,11 @@ const demoDatedNotes = () =>
       repeat: 'YEARLY' as const,
       payment: null
     }
-  ].map(note => ({ ...note, createdAt: String(Date.now()), updatedAt: String(Date.now()) }));
+  ].map(note => ({
+    ...note,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  }));
 
 /*
  * Its last few monthly payments, newest first, from before this cycle so they can't be undone,

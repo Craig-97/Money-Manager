@@ -124,14 +124,14 @@ describe('note text', () => {
 });
 
 describe('toNotes', () => {
-  it('reads epoch and ISO timestamps from the API', () => {
+  it('reads ISO timestamps from the API', () => {
     const [note] = toNotes([
       {
         __typename: 'Note',
         id: 'n',
         body: 'Hi',
         color: 'AMBER',
-        createdAt: '1733738400000',
+        createdAt: '2024-12-09T10:00:00.000Z',
         updatedAt: '2024-12-09T10:00:00.000Z',
         date: null,
         remind: [],
@@ -139,7 +139,7 @@ describe('toNotes', () => {
         payment: null
       }
     ]);
-    expect(note.created).toBe(1733738400000);
+    expect(note.created).toBe(Date.parse('2024-12-09T10:00:00.000Z'));
     expect(note.updated).toBe(Date.parse('2024-12-09T10:00:00.000Z'));
   });
 });

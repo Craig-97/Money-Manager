@@ -295,7 +295,7 @@ const accountsOf = (budget: FakeBudget) =>
       paidInto: !(budget.accounts ?? []).some(account => account.paidInto),
       interest: null,
       purpose: budget.currentAccount?.purpose ?? null,
-      balanceUpdatedAt: budget.currentAccount?.balanceUpdatedAt ?? String(Date.now())
+      balanceUpdatedAt: budget.currentAccount?.balanceUpdatedAt ?? new Date().toISOString()
     },
     ...(budget.accounts ?? []).map(account => ({ ...account, paidInto: !!account.paidInto }))
   ].toSorted((a, b) => listOrder(a) - listOrder(b));
@@ -407,7 +407,7 @@ export const fakeRecord = (
   account,
   debt,
   open: true,
-  createdAt: String(Date.now())
+  createdAt: new Date().toISOString()
 });
 
 const PAYMENTS_PER_YEAR: Record<string, number> = {
@@ -421,7 +421,7 @@ const PAYMENTS_PER_YEAR: Record<string, number> = {
 
 // As the API: the year a record shows under, by the last date it covers
 const recordYear = (record: FakeRecord) =>
-  new Date(Number(record.dates.at(-1) ?? record.createdAt)).getUTCFullYear();
+  new Date(record.dates.at(-1) ?? record.createdAt).getUTCFullYear();
 
 // As the API: a record goes on the payment's history, and its pays and skips on thisCycle
 const addRecord = (payment: FakeRecurringPayment, record: FakeRecord) => {
@@ -517,8 +517,8 @@ export const DEFAULT_BUDGET: FakeBudget = {
       id: 'note-1',
       body: 'Buy milk',
       color: 'BLUE',
-      createdAt: String(Date.parse('2024-01-01T10:00:00Z')),
-      updatedAt: String(Date.parse('2024-01-01T10:00:00Z'))
+      createdAt: new Date('2024-01-01T10:00:00Z').toISOString(),
+      updatedAt: new Date('2024-01-01T10:00:00Z').toISOString()
     }
   ],
   payday: {
@@ -579,6 +579,9 @@ type Args = Record<string, any>; // eslint-disable-line @typescript-eslint/no-ex
 // An in-memory GraphQL API behind an ApolloLink. It executes operations with the real graphql
 // engine so selection sets, variables and __typename behave like the real server.
 
+// Milliseconds at UTC midnight -> the API's Date format, YYYY-MM-DD
+const toApiDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+
 /* The given day in a month, or its last day when it's shorter, as milliseconds at UTC midnight */
 const utcDayInMonth = ({ year, month, day }: { year: number; month: number; day: number }) => {
   const last = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
@@ -607,7 +610,8 @@ const fakeInterestOf = (
   if (!frequency) return { rate: input.rate, frequency: null, day: null, nextDate: null };
   const now = startOfToday();
   const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  const pending = input.pending == null ? {} : { accrued: input.pending, accruedTo: String(today) };
+  const pending =
+    input.pending == null ? {} : { accrued: input.pending, accruedTo: toApiDay(today) };
   if (frequency === 'MONTHLY') {
     const day = input.day!;
     const thisMonth = utcDayInMonth({ year: now.getFullYear(), month: now.getMonth(), day: day });
@@ -615,14 +619,14 @@ const fakeInterestOf = (
       thisMonth > today
         ? thisMonth
         : utcDayInMonth({ year: now.getFullYear(), month: now.getMonth() + 1, day: day });
-    return { rate: input.rate, frequency, day, nextDate: String(next), ...pending };
+    return { rate: input.rate, frequency, day, nextDate: toApiDay(next), ...pending };
   }
   const next = Date.parse(`${input.nextDate!.slice(0, 10)}T00:00:00Z`);
   return {
     rate: input.rate,
     frequency,
     day: new Date(next).getUTCDate(),
-    nextDate: String(next),
+    nextDate: toApiDay(next),
     ...pending
   };
 };
@@ -795,7 +799,7 @@ export const createFakeApi = ({
     startingBalance:
       input.startingBalance ?? before?.startingBalance ?? before?.balance ?? input.balance,
     apr: input.apr,
-    balanceUpdatedAt: String(Date.now()),
+    balanceUpdatedAt: new Date().toISOString(),
     rateEndsOn:
       input.rateEndsOn === undefined
         ? (before?.rateEndsOn ?? null)
@@ -873,12 +877,15 @@ export const createFakeApi = ({
     const current = requireBudget();
     if (isCurrent(id)) {
       current.bankBalance = balance;
-      current.currentAccount = { ...current.currentAccount, balanceUpdatedAt: String(Date.now()) };
+      current.currentAccount = {
+        ...current.currentAccount,
+        balanceUpdatedAt: new Date().toISOString()
+      };
       return;
     }
     const account = findSavings(id);
     account.balance = balance;
-    account.balanceUpdatedAt = String(Date.now());
+    account.balanceUpdatedAt = new Date().toISOString();
     // Checked against the bank, so interest added to check has been too
     if (account.interest) account.interest.added = [];
   };
@@ -927,7 +934,7 @@ export const createFakeApi = ({
           name: null
         }
       ];
-      const yearOf = (item: FakeAccountChange) => new Date(Number(item.date)).getUTCFullYear();
+      const yearOf = (item: FakeAccountChange) => new Date(item.date).getUTCFullYear();
       return {
         ...account,
         history: ({ limit, year }: Args) =>
@@ -1053,7 +1060,7 @@ export const createFakeApi = ({
           paidInto: false,
           interest: fakeInterestOf(account.interest, spending),
           purpose: account.purpose ?? null,
-          balanceUpdatedAt: String(Date.now())
+          balanceUpdatedAt: new Date().toISOString()
         };
       });
       const idOf = (key: string | null | undefined) => (key ? (ids.get(key) ?? null) : null);
@@ -1098,7 +1105,7 @@ export const createFakeApi = ({
         interest: fakeInterestOf(input.interest, spending),
         purpose: input.purpose?.trim() || null,
         iconUrl: input.iconUrl ?? null,
-        balanceUpdatedAt: String(Date.now())
+        balanceUpdatedAt: new Date().toISOString()
       };
       current.accounts = [...(current.accounts ?? []), account];
       recordPaymentAccounts();
@@ -1184,7 +1191,7 @@ export const createFakeApi = ({
       const today = Date.parse(`${toIsoDate(startOfToday())}T00:00:00Z`);
       for (const account of current.accounts ?? []) {
         const interest = account.interest;
-        while (interest?.frequency && interest.nextDate && Number(interest.nextDate) <= today) {
+        while (interest?.frequency && interest.nextDate && Date.parse(interest.nextDate) <= today) {
           const perYear = { MONTHLY: 12, QUARTERLY: 4, YEARLY: 1, MATURITY: 1 }[interest.frequency];
           const amount = roundPence(
             account.balance * ((1 + interest.rate / 100) ** (1 / perYear) - 1)
@@ -1197,9 +1204,9 @@ export const createFakeApi = ({
           interest.accrued = 0;
           interest.accruedTo = interest.nextDate;
           const months = { MONTHLY: 1, QUARTERLY: 3, YEARLY: 12, MATURITY: 0 }[interest.frequency];
-          const next = new Date(Number(interest.nextDate));
+          const next = new Date(Date.parse(interest.nextDate));
           interest.nextDate = months
-            ? String(
+            ? toApiDay(
                 utcDayInMonth({
                   year: next.getUTCFullYear(),
                   month: next.getUTCMonth() + months,
@@ -1345,7 +1352,7 @@ export const createFakeApi = ({
         const account = accountFor(payment.account);
         moveInto(account, change(payment));
         oneOffPaid.set(id, { amount: change(payment), account });
-        payment.paidAt = String(Date.now());
+        payment.paidAt = new Date().toISOString();
       }
       return {
         budget: current,
@@ -1533,7 +1540,7 @@ export const createFakeApi = ({
       if (current.notes.some(note => note.body === input.body)) {
         throw apiError('NOTE_EXISTS', { message: 'A note with that text already exists' });
       }
-      const now = String(Date.now());
+      const now = new Date().toISOString();
       const note: FakeNote = {
         id: newId('note'),
         body: input.body,
@@ -1553,7 +1560,7 @@ export const createFakeApi = ({
       if (!note) throw apiError('NOTE_NOT_FOUND', { message: `No note '${id}'` });
       Object.assign(note, input, {
         ...('date' in input ? { date: input.date ? fromInput(input.date) : null } : {}),
-        updatedAt: String(Date.now())
+        updatedAt: new Date().toISOString()
       });
       return { note, success: true };
     },
