@@ -37,6 +37,8 @@ manual memoisation unnecessary. Don't flag choices the repo has already made.
 4. Consistency: a second way of doing something the app already does, a look-alike instead of the
    existing component, a different label for the same action, unused exports or leftovers.
 5. Tests: changed behaviour without a test, tests that can't fail, brittle selectors.
+6. Upkeep: fallbacks for older API or app versions (not wanted), and any `package.json` or
+   lockfile change that downgrades a package or adds a version published under 7 days ago.
 
 For each candidate, open the code and confirm it. Drop anything you can't back with a concrete
 failing input or a rule it breaks. Style nits that Prettier or ESLint already cover don't count.

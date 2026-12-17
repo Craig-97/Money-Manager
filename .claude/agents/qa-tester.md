@@ -21,7 +21,8 @@ existing tests.
    touches the API).
 2. For each acceptance criterion, find the test that proves it. If none does, write one (only
    test files: `*.test.ts(x)` in the app, `tests/` in the API). Use the app's test helpers in
-   `src/test/` (fake API, builders, `renderApp`, dates); don't build new ones.
+   `src/test/` (fake API, builders, `renderApp`, dates); don't build new ones. A test for a fix
+   must fail on the code before it: check against `master` in a worktree, never with `git stash`.
 3. Go after edge cases the spec implies: empty lists, zero and negative amounts, pence rounding,
    yearly payments kept out of monthly totals, payday on a weekend or bank holiday, month ends,
    the first-time user, overdrawn balances, long names on mobile, keyboard and screen reader

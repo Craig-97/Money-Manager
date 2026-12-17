@@ -17,7 +17,8 @@ render-path work.
 ## How it's built
 
 - If the schema the app needs isn't there yet, build the API side first (`api-side` skill)
-  rather than working around it in the app.
+  rather than working around it in the app. The API deploys first, so no fallbacks for older API
+  versions.
 - GraphQL operations live in `src/graphql/documents`. After the API schema changes, run
   `npm run schema:export` then `npm run codegen`, and use the generated types.
 - Update the Apollo cache after mutations the way neighbouring hooks do.
@@ -30,4 +31,6 @@ render-path work.
 ## Done when
 
 `npm run typecheck`, `npm run lint` and `npm run format:check` (run `npm run format` if it fails)
-pass, and `npx vitest run` passes (changed areas while you work, the full run at the end).
+pass, and `npx vitest run` passes (changed areas while you work, the full run at the end). For
+a change you can click through, `npm run stack` runs the built app against a local API with an
+in-memory database (`API_DIR` as for `npm run test:e2e`).
