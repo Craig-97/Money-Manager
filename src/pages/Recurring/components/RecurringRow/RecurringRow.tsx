@@ -7,7 +7,7 @@ import {
   NextChangeTag,
   StatusTag
 } from '~/components/payments';
-import { cn } from '~/lib/cn';
+import { TableRow } from '~/components/table';
 import { isDebt } from '~/lib/debts';
 import {
   categoryLabel,
@@ -17,7 +17,7 @@ import {
   nextChangeOf,
   scheduleText
 } from '~/lib/payments';
-import { rowClasses } from './rowClasses';
+import { recurringColumns } from './recurringColumns';
 import { Recurring } from '../../hooks';
 
 export const RecurringRow = ({
@@ -36,12 +36,7 @@ export const RecurringRow = ({
   const into = intoText(payment);
 
   return (
-    <div
-      role="row"
-      className={cn(
-        rowClasses,
-        selection.selected.has(payment.id) ? 'bg-accent-soft' : 'hover:bg-hover'
-      )}>
+    <TableRow columns={recurringColumns} selected={selection.selected.has(payment.id)}>
       <PaymentRowStart
         payment={payment}
         checkboxId={`recurring-${payment.id}`}
@@ -88,6 +83,6 @@ export const RecurringRow = ({
         actions={actions}
         noteCount={notes.length}
       />
-    </div>
+    </TableRow>
   );
 };

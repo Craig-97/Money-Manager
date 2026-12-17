@@ -1,5 +1,6 @@
 import { DebtProgress } from '~/components/debts';
 import { PaymentIcon } from '~/components/payments';
+import { TableRow } from '~/components/table';
 import {
   aprText,
   clearedText,
@@ -13,7 +14,7 @@ import { rateUntilText } from '~/lib/payments';
 import { useDebtViewStore } from '~/state/debtView';
 import { Debts } from '../../hooks';
 import { DebtMenu } from '../DebtMenu';
-import { debtRowClasses } from './debtRowClasses';
+import { debtColumns } from './debtColumns';
 
 /* One debt: its rate, what it costs a month, how much is paid off, what's left and when it clears */
 export const DebtRow = ({ debt, debts }: { debt: DebtPayment; debts: Debts }) => {
@@ -22,7 +23,7 @@ export const DebtRow = ({ debt, debts }: { debt: DebtPayment; debts: Debts }) =>
   const monthly = monthlyPayment(debt);
 
   return (
-    <div role="row" className={`${debtRowClasses} hover:bg-hover`}>
+    <TableRow columns={debtColumns}>
       <div role="cell" className="flex min-w-0 items-center gap-3">
         <PaymentIcon payment={debt} className="size-[38px] rounded-xl text-sm" />
         <div className="min-w-0">
@@ -72,6 +73,6 @@ export const DebtRow = ({ debt, debts }: { debt: DebtPayment; debts: Debts }) =>
       <span role="cell" className="flex justify-end">
         <DebtMenu debt={debt} actions={debts.actions} />
       </span>
-    </div>
+    </TableRow>
   );
 };

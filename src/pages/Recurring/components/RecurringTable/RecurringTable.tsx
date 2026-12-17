@@ -1,4 +1,5 @@
 import { PaymentsTile, PaymentTableHead } from '~/components/payments';
+import { TableBody } from '~/components/table';
 import { SegmentedControl } from '~/components/ui';
 import { usePaymentDialogStore } from '~/state/paymentDialog';
 import { PAYMENTS_HEADING_ID, Recurring } from '../../hooks';
@@ -6,7 +7,7 @@ import { tabOptions } from '../../recurringModel';
 import { ListFoot } from '../ListFoot';
 import { NoMatches } from '../NoMatches';
 import { PaymentFilters } from '../PaymentFilters';
-import { RecurringRow, rowClasses } from '../RecurringRow';
+import { RecurringRow, recurringColumns } from '../RecurringRow';
 
 /* Desktop: every recurring payment, with tabs, search, category, sorting and bulk actions */
 export const RecurringTable = ({ recurring }: { recurring: Recurring }) => {
@@ -36,7 +37,7 @@ export const RecurringTable = ({ recurring }: { recurring: Recurring }) => {
             id="recurring-select-all"
             list={recurring}
             table={table}
-            rowClassName={rowClasses}>
+            columns={recurringColumns}>
             <span role="columnheader" className="hidden min-[82.5625rem]:block">
               Frequency
             </span>
@@ -49,11 +50,11 @@ export const RecurringTable = ({ recurring }: { recurring: Recurring }) => {
 
         {listed.length ? (
           <>
-            <div className="flex flex-col gap-0.5 border-t border-border pt-1.5">
+            <TableBody>
               {table.rows.map(payment => (
                 <RecurringRow key={payment.id} payment={payment} recurring={recurring} />
               ))}
-            </div>
+            </TableBody>
             <ListFoot recurring={recurring} />
           </>
         ) : (

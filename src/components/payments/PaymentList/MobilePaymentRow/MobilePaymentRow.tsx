@@ -6,6 +6,7 @@ import { PayCycle } from '~/lib/payday';
 import { dueInfo, Payment } from '~/lib/payments';
 import { usePaymentSheetStore } from '~/state/paymentSheet';
 import { Checkbox, CheckboxHitArea } from '../../../form';
+import { MobileListRow } from '../../../table';
 import { NoteChip, PaymentAmount, PaymentIcon, TimesDue } from '../../PaymentParts';
 
 interface MobilePaymentRowProps {
@@ -43,11 +44,7 @@ export const MobilePaymentRow = ({
   const urgent = due.state === 'today' || due.state === 'overdue';
 
   return (
-    <div
-      className={cn(
-        'flex min-h-[68px] items-center gap-3 rounded-[18px] px-2.5 transition-colors',
-        isSelected ? 'bg-accent-soft' : 'hover:bg-hover'
-      )}>
+    <MobileListRow selected={isSelected}>
       {selecting ? (
         <CheckboxHitArea htmlFor={checkboxId} className="-ml-2">
           <Checkbox
@@ -103,6 +100,6 @@ export const MobilePaymentRow = ({
           ) : null}
         </span>
       </button>
-    </div>
+    </MobileListRow>
   );
 };

@@ -1,4 +1,5 @@
 import { MobilePaymentsTile } from '~/components/payments';
+import { MobileList } from '~/components/table';
 import { SegmentedControl } from '~/components/ui';
 import { PAYMENTS_HEADING_ID, Recurring } from '../../hooks';
 import { tabOptions } from '../../recurringModel';
@@ -29,11 +30,11 @@ export const MobileRecurringList = ({ recurring }: { recurring: Recurring }) => 
       }>
       {listed.length ? (
         <>
-          <div className="flex flex-col gap-0.5">
+          <MobileList>
             {listed.map(payment => (
               <MobileRecurringRow key={payment.id} payment={payment} recurring={recurring} />
             ))}
-          </div>
+          </MobileList>
           <ListFoot recurring={recurring} compact />
         </>
       ) : (

@@ -1,8 +1,8 @@
 import { ReactNode } from 'react';
 import { TablePaging } from '~/hooks/useTablePaging';
-import { cn } from '~/lib/cn';
 import { Payment } from '~/lib/payments';
 import { Checkbox, CheckboxHitArea } from '../../../form';
+import { TableHeadRow } from '../../../table';
 import { BulkActions, BulkPaging } from '../../PaymentControls';
 import { bulkActions, PaymentList } from '../paymentList';
 
@@ -12,8 +12,8 @@ interface PaymentTableHeadProps {
   list: PaymentList;
   // The table's page of payments, when it pages
   table: Pick<TablePaging<Payment>, 'rows' | 'paging'>;
-  // The table's grid, which the headings line up with
-  rowClassName: string;
+  // The table's grid-cols classes, which the headings line up with
+  columns: string;
   // The column headings between Payment and Amount
   children: ReactNode;
 }
@@ -22,13 +22,7 @@ interface PaymentTableHeadProps {
  * The table's headings with select all, or the bulk actions once any payment is ticked. Once the
  * table pages, select all ticks the page, and the bulk actions offer every payment from there.
  */
-export const PaymentTableHead = ({
-  id,
-  list,
-  table,
-  rowClassName,
-  children
-}: PaymentTableHeadProps) => {
+export const PaymentTableHead = ({ id, list, table, columns, children }: PaymentTableHeadProps) => {
   const { selection } = list;
   const { selectedPayments, allSelected } = selection;
   const paged = table.paging.paged;
@@ -73,12 +67,7 @@ export const PaymentTableHead = ({
       onClear={selection.clear}
     />
   ) : (
-    <div
-      role="row"
-      className={cn(
-        rowClassName,
-        'min-h-[52px] text-xs font-bold tracking-[0.04em] text-muted uppercase'
-      )}>
+    <TableHeadRow columns={columns}>
       <span role="cell">{selectAll}</span>
       <span role="columnheader">Payment</span>
       {children}
@@ -86,6 +75,6 @@ export const PaymentTableHead = ({
         Amount
       </span>
       <span />
-    </div>
+    </TableHeadRow>
   );
 };

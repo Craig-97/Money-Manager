@@ -1,2 +1,2 @@
 export * from './DebtRow';
-export * from './debtRowClasses';
+export * from './debtColumns';

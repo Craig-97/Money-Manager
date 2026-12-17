@@ -9,7 +9,7 @@ import {
   redTagClasses,
   StatusTag
 } from '~/components/payments';
-import { cn } from '~/lib/cn';
+import { TableRow } from '~/components/table';
 import { isDebt } from '~/lib/debts';
 import {
   categoryLabel,
@@ -20,7 +20,7 @@ import {
   scheduleText
 } from '~/lib/payments';
 import { Dashboard } from '../../../hooks';
-import { rowClasses } from '../rowClasses';
+import { dashboardColumns } from '../dashboardColumns';
 
 interface RowProps {
   payment: Payment;
@@ -38,12 +38,7 @@ export const DashboardRow = ({ payment, dashboard }: RowProps) => {
   const renewal = renewalNote(payment, today);
 
   return (
-    <div
-      role="row"
-      className={cn(
-        rowClasses,
-        selection.selected.has(payment.id) ? 'bg-accent-soft' : 'hover:bg-hover'
-      )}>
+    <TableRow columns={dashboardColumns} selected={selection.selected.has(payment.id)}>
       <PaymentRowStart
         payment={payment}
         checkboxId={`payment-${tab}-${payment.id}`}
@@ -112,6 +107,6 @@ export const DashboardRow = ({ payment, dashboard }: RowProps) => {
         actions={actions}
         noteCount={notes.length}
       />
-    </div>
+    </TableRow>
   );
 };

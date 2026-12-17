@@ -1,4 +1,5 @@
-import { MobilePaymentsTile, PaymentListFoot } from '~/components/payments';
+import { MobilePaymentsTile } from '~/components/payments';
+import { MobileList, TableFoot } from '~/components/table';
 import { SegmentedControl } from '~/components/ui';
 import { formatShortDate } from '~/lib/dates';
 import { tabOptions } from '../../../dashboardModel';
@@ -34,16 +35,16 @@ export const MobileDashboardList = ({ dashboard }: { dashboard: Dashboard }) => 
       }>
       {listed.length ? (
         <>
-          <div className="flex flex-col gap-0.5">
+          <MobileList>
             {listed.map(payment => (
               <MobileDashboardRow key={payment.id} payment={payment} dashboard={dashboard} />
             ))}
-          </div>
-          <PaymentListFoot
+          </MobileList>
+          <TableFoot
             label={footLabel(listed.length, { tab, payday: formatShortDate(cycle.end, today) })}
             compact>
             <TabTotal dashboard={dashboard} compact />
-          </PaymentListFoot>
+          </TableFoot>
         </>
       ) : (
         <EmptyPayments tab={tab} onAdd={add} />

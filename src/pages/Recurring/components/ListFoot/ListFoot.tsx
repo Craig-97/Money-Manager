@@ -1,5 +1,6 @@
 import { TablePager } from '~/components/paging';
-import { ListTotal, PaymentListFoot } from '~/components/payments';
+import { ListTotal } from '~/components/payments';
+import { TableFoot } from '~/components/table';
 import { formatShortDate } from '~/lib/dates';
 import { plural } from '~/lib/format';
 import { Recurring } from '../../hooks';
@@ -34,7 +35,7 @@ export const ListFoot = ({
   const monthly = tab !== 'cycle';
 
   return (
-    <PaymentListFoot
+    <TableFoot
       label={label}
       pager={
         compact || !table.showsPager ? null : (
@@ -49,6 +50,6 @@ export const ListFoot = ({
         annual={monthly ? listedTotals.annual : 0}
         compact={compact}
       />
-    </PaymentListFoot>
+    </TableFoot>
   );
 };

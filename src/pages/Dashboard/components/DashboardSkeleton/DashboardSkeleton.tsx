@@ -1,3 +1,4 @@
+import { TableSkeletonRows } from '~/components/table';
 import { heroFigureClasses, Skeleton } from '~/components/ui';
 
 /* The dashboard's shape while the budget loads */
@@ -68,16 +69,7 @@ export const DashboardSkeleton = () => (
         <Skeleton shape="pill" className="hidden h-11 w-[140px] md:block" />
       </div>
       <Skeleton shape="pill" className="h-[54px] w-full md:h-12 md:w-[300px]" />
-      {[0, 1, 2, 3].map(index => (
-        <div key={index} className="flex min-h-[66px] items-center gap-3 px-2">
-          <Skeleton className="size-10 rounded-[13px]" />
-          <div className="flex flex-1 flex-col gap-1.5">
-            <Skeleton className="h-4 w-[55%]" />
-            <Skeleton className="h-3 w-[35%]" />
-          </div>
-          <Skeleton className="h-4 w-16" />
-        </div>
-      ))}
+      <TableSkeletonRows />
     </article>
   </section>
 );

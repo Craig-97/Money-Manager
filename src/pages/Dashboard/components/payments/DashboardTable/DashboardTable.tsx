@@ -1,13 +1,14 @@
 import { TablePager } from '~/components/paging';
-import { PaymentListFoot, PaymentsTile, PaymentTableHead } from '~/components/payments';
+import { PaymentsTile, PaymentTableHead } from '~/components/payments';
+import { TableBody, TableFoot } from '~/components/table';
 import { SegmentedControl } from '~/components/ui';
 import { formatShortDate } from '~/lib/dates';
 import { PaymentTab, tabOptions } from '../../../dashboardModel';
 import { Dashboard, PAYMENTS_TITLE_ID } from '../../../hooks';
+import { dashboardColumns } from '../dashboardColumns';
 import { DashboardRow } from '../DashboardRow';
 import { EmptyPayments } from '../EmptyPayments';
 import { footLabel } from '../paymentText';
-import { rowClasses } from '../rowClasses';
 import { TabTotal } from '../TabTotal';
 import { useAddForTab } from '../useAddForTab';
 
@@ -52,7 +53,7 @@ export const DashboardTable = ({ dashboard }: { dashboard: Dashboard }) => {
             id={`select-all-${tab}`}
             list={dashboard}
             table={table}
-            rowClassName={rowClasses}>
+            columns={dashboardColumns}>
             <span role="columnheader">{typeHeading}</span>
             <span role="columnheader" className="hidden wide:block">
               {middleHeading}
@@ -63,12 +64,12 @@ export const DashboardTable = ({ dashboard }: { dashboard: Dashboard }) => {
 
         {listed.length ? (
           <>
-            <div className="flex flex-col gap-0.5 border-t border-border pt-1.5">
+            <TableBody>
               {table.rows.map(payment => (
                 <DashboardRow key={payment.id} payment={payment} dashboard={dashboard} />
               ))}
-            </div>
-            <PaymentListFoot
+            </TableBody>
+            <TableFoot
               label={footLabel(listed.length, { tab, payday: formatShortDate(cycle.end, today) })}
               pager={
                 table.showsPager ? (
@@ -76,7 +77,7 @@ export const DashboardTable = ({ dashboard }: { dashboard: Dashboard }) => {
                 ) : null
               }>
               <TabTotal dashboard={dashboard} />
-            </PaymentListFoot>
+            </TableFoot>
           </>
         ) : (
           <EmptyPayments tab={tab} onAdd={add} />
