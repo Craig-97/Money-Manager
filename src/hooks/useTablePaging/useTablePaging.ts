@@ -27,6 +27,8 @@ export const useTablePaging = <T>(rows: T[], { sizes, headingId }: Options) => {
   const [page, setPage] = useState(0);
   const [perPage, setPerPage] = useState(sizes[0]);
   const paging = pageOf(rows, { size: perPage, page });
+  // When rows go and the page shown steps back, remember that page, so new rows don't jump ahead
+  if (paging.page !== page) setPage(paging.page);
 
   return {
     rows: paging.items,
