@@ -1,4 +1,12 @@
 import { TablePager } from '~/components/paging';
+import {
+  MobileList,
+  MobileListRow,
+  TableBody,
+  TableFoot,
+  TableHeadRow,
+  TableRow
+} from '~/components/table';
 import { SegmentedControl, tileLift } from '~/components/ui';
 import { cn } from '~/lib/cn';
 import { formatShortDay } from '~/lib/dates';
@@ -14,8 +22,9 @@ const TIMING = [
   { value: 'after', label: 'After payday' }
 ] as const;
 
-const gridClasses =
-  'grid grid-cols-[minmax(0,1.3fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,0.8fr)] items-center gap-4 rounded-2xl px-4';
+const columns = 'grid-cols-[minmax(0,1.3fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,0.8fr)]';
+// With no checkbox or menu at the ends, its cells sit further apart and further in
+const spacing = 'gap-4 px-4';
 
 /* The balance month by month for two years, before or after each payday */
 export const MonthTable = ({
@@ -75,12 +84,9 @@ export const MonthTable = ({
       {compact ? timing : null}
 
       {compact ? (
-        // As the other phone lists: rounded rows, 2px apart, with no lines between them
-        <ul className="flex flex-col gap-0.5">
+        <MobileList as="ul">
           {rows.map(row => (
-            <li
-              key={row.month}
-              className="flex min-h-[68px] items-center gap-3 rounded-[18px] px-2.5">
+            <MobileListRow as="li" key={row.month} interactive={false}>
               <div className="flex min-w-0 grow flex-col gap-0.5">
                 <span className="flex items-center gap-1.5 text-[15px] font-bold">
                   {row.month}
@@ -95,17 +101,12 @@ export const MonthTable = ({
                 <span className="num text-[15px] font-extrabold">{formatBalance(row.balance)}</span>
                 <ChangeTag row={row} className="px-2 py-[3px] text-[11px]" />
               </div>
-            </li>
+            </MobileListRow>
           ))}
-        </ul>
+        </MobileList>
       ) : (
         <div role="table" aria-label="Month by month">
-          <div
-            role="row"
-            className={cn(
-              gridClasses,
-              'min-h-[52px] text-xs font-bold tracking-[0.04em] text-muted uppercase'
-            )}>
+          <TableHeadRow columns={columns} className={spacing}>
             <span role="columnheader">Month</span>
             <span role="columnheader">Payday</span>
             <span role="columnheader" className="text-right">
@@ -114,14 +115,10 @@ export const MonthTable = ({
             <span role="columnheader" className="text-right">
               Growth
             </span>
-          </div>
-          {/* As the payment and debt tables: one line under the headings, rounded rows */}
-          <div className="flex flex-col gap-0.5 border-t border-border pt-1.5">
+          </TableHeadRow>
+          <TableBody>
             {table.rows.map(row => (
-              <div
-                key={row.month}
-                role="row"
-                className={cn(gridClasses, 'min-h-[66px] transition-colors hover:bg-hover')}>
+              <TableRow key={row.month} columns={columns} className={spacing}>
                 <span role="cell" className="flex min-w-0 items-center gap-2 text-[15px] font-bold">
                   {row.month}
                   {row.isNow ? <NowTag className="px-2 py-[3px] text-[11px]" /> : null}
@@ -138,13 +135,11 @@ export const MonthTable = ({
                 <span role="cell" className="text-right">
                   <ChangeTag row={row} className="px-2.5 py-1 text-xs" />
                 </span>
-              </div>
+              </TableRow>
             ))}
-          </div>
+          </TableBody>
           {table.showsPager ? (
-            <div className="mt-2.5 flex items-center border-t border-border px-4 pt-4 pb-1 pl-5">
-              <TablePager table={table} counts="months" of="months" />
-            </div>
+            <TableFoot pager={<TablePager table={table} counts="months" of="months" />} />
           ) : null}
         </div>
       )}

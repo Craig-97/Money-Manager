@@ -1,6 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 import { DebtProgress } from '~/components/debts';
 import { PaymentIcon } from '~/components/payments';
+import { MobileListRow } from '~/components/table';
 import { aprText, clearedText, DebtPayment, paidOffShare, paymentText } from '~/lib/debts';
 import { formatMoney } from '~/lib/format';
 import { rateUntilText } from '~/lib/payments';
@@ -19,11 +20,12 @@ interface MobileDebtRowProps {
 export const MobileDebtRow = ({ debt, clearedIn, today }: MobileDebtRowProps) => {
   const openView = useDebtViewStore(s => s.openFor);
   return (
-    <button
+    <MobileListRow
+      as="button"
       type="button"
       aria-haspopup="dialog"
       onClick={() => openView(debt.id)}
-      className="flex min-h-[76px] w-full cursor-pointer items-center gap-3 rounded-[18px] px-2.5 py-2 text-left text-text transition-colors hover:bg-hover">
+      className="min-h-[76px] w-full cursor-pointer py-2 text-left text-text">
       <PaymentIcon payment={debt} className="size-10 rounded-[13px] text-[15px]" />
       <span className="flex min-w-0 grow flex-col gap-1.5">
         <span className="flex items-baseline justify-between gap-2">
@@ -45,6 +47,6 @@ export const MobileDebtRow = ({ debt, clearedIn, today }: MobileDebtRowProps) =>
         </span>
       </span>
       <ChevronRight size={16} className="shrink-0 text-faint" aria-hidden="true" />
-    </button>
+    </MobileListRow>
   );
 };

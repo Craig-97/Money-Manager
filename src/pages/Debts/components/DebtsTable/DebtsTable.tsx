@@ -1,11 +1,12 @@
 import { Plus } from 'lucide-react';
 import { TablePager } from '~/components/paging';
+import { TableBody, TableFoot, TableHeadRow } from '~/components/table';
 import { Button, tileLift } from '~/components/ui';
 import { cn } from '~/lib/cn';
 import { formatMoney, plural } from '~/lib/format';
 import { usePaymentDialogStore } from '~/state/paymentDialog';
 import { Debts, DEBTS_TITLE_ID } from '../../hooks';
-import { DebtRow, debtRowClasses } from '../DebtRow';
+import { DebtRow, debtColumns } from '../DebtRow';
 import { DebtSortMenu } from '../DebtSortMenu';
 
 /* Desktop: every debt, sortable, with what they cost a month and what's left under them */
@@ -41,12 +42,7 @@ export const DebtsTable = ({ debts }: { debts: Debts }) => {
       </div>
 
       <div role="table" aria-label="Debts">
-        <div
-          role="row"
-          className={cn(
-            debtRowClasses,
-            'min-h-[52px] text-xs font-bold tracking-[0.04em] text-muted uppercase'
-          )}>
+        <TableHeadRow columns={debtColumns}>
           <span role="columnheader">Debt</span>
           <span role="columnheader">APR</span>
           <span role="columnheader" className="hidden wide:block">
@@ -60,27 +56,26 @@ export const DebtsTable = ({ debts }: { debts: Debts }) => {
             Cleared
           </span>
           <span />
-        </div>
-        <div className="flex flex-col gap-0.5 border-t border-border pt-1.5">
+        </TableHeadRow>
+        <TableBody>
           {table.rows.map(debt => (
             <DebtRow key={debt.id} debt={debt} debts={debts} />
           ))}
-        </div>
-        <div className="mt-2.5 flex items-center justify-between gap-3 border-t border-border px-4 pt-4 pb-1 pl-5">
-          {table.showsPager ? (
-            <TablePager table={table} counts="debts" of="debts" />
-          ) : (
-            <p className="text-[13px] font-semibold text-muted">
+        </TableBody>
+        <TableFoot
+          label={
+            <>
               {count} · {formatMoney(totals.monthly, { whole: true })} a month
-            </p>
-          )}
+            </>
+          }
+          pager={table.showsPager ? <TablePager table={table} counts="debts" of="debts" /> : null}>
           <p className="flex items-baseline gap-2.5">
             <span className="text-[13px] font-semibold text-muted">Left to pay</span>
             <span className="num text-xl font-extrabold text-expense">
               {formatMoney(totals.left)}
             </span>
           </p>
-        </div>
+        </TableFoot>
       </div>
     </article>
   );

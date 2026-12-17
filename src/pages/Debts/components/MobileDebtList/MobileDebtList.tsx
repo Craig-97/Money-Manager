@@ -1,4 +1,5 @@
 import { ListFilter } from 'lucide-react';
+import { MobileList } from '~/components/table';
 import { DEBT_SORTS, sortLabelOf } from '../../debtsModel';
 import { Debts, DEBTS_TITLE_ID } from '../../hooks';
 import { MobileDebtRow } from '../MobileDebtRow';
@@ -26,7 +27,7 @@ export const MobileDebtList = ({ debts }: { debts: Debts }) => {
           {sortLabelOf(sort)}
         </button>
       </div>
-      <div className="flex flex-col gap-0.5 rounded-3xl border border-border bg-surface p-2">
+      <MobileList className="rounded-3xl border border-border bg-surface p-2">
         {sorted.map(debt => (
           <MobileDebtRow
             key={debt.id}
@@ -35,7 +36,7 @@ export const MobileDebtList = ({ debts }: { debts: Debts }) => {
             today={today}
           />
         ))}
-      </div>
+      </MobileList>
     </section>
   );
 };

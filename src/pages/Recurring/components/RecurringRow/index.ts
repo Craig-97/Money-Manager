@@ -1,2 +1,2 @@
 export * from './RecurringRow';
-export * from './rowClasses';
+export * from './recurringColumns';
