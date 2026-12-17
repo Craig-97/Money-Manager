@@ -1,14 +1,11 @@
 import { toIsoDate } from './isoDate';
 
-// The API sends a calendar day in one of three formats, and the app reads them all so it works
-// against either side of the API's move from the first to the second:
-//   "1782864000000"             epoch milliseconds, as text: how days were sent before the Date type
-//   "2026-06-30"                the API's Date type, a calendar day with no time or zone
-//   "2026-06-30T09:15:00.000Z"  the API's DateTime type, an instant (ISO 8601, always UTC)
+// The API sends dates in two formats:
+//   "2026-06-30"                its Date type, a calendar day with no time or zone
+//   "2026-06-30T09:15:00.000Z"  its DateTime type, an instant (ISO 8601, always UTC)
 // The app works with local Dates at midnight, so the day never shifts with the browser's time zone.
 
 const CALENDAR_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
-const EPOCH_MS = /^-?\d+$/;
 
 /* A local Date at midnight on the UK's calendar day of an instant, or null when it isn't one */
 const ukDayOf = (instant: Date) => (Number.isNaN(instant.getTime()) ? null : startOfToday(instant));
@@ -30,7 +27,7 @@ export const fromApiDate = (value: string | null | undefined) => {
     return local.getMonth() === month - 1 && local.getDate() === date ? local : null;
   }
 
-  return ukDayOf(new Date(EPOCH_MS.test(value) ? Number(value) : value));
+  return ukDayOf(new Date(value));
 };
 
 // The API's day is the UK's (Europe/London), whatever the device's time zone, so the app's today is

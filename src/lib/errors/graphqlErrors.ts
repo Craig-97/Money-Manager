@@ -1,4 +1,4 @@
-import { CombinedGraphQLErrors, ServerError } from '@apollo/client/errors';
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { ERRORS, ErrorCode } from '~/constants';
 
 /* The API's error code from the first GraphQL error, e.g. BUDGET_NOT_LINKED */
@@ -23,12 +23,3 @@ export const getApiErrorMessage = (
   error: unknown,
   fallback = "Couldn't reach Money Manager. Check your connection and try again."
 ) => (CombinedGraphQLErrors.is(error) ? (error.errors[0]?.message ?? fallback) : fallback);
-
-/*
- * Whether the API turned an operation down because it asks for something the API doesn't have, such
- * as a field added in a newer version. Nothing ran, so asking again without it is safe. It comes
- * back as a 400 whose body is the GraphQL response.
- */
-export const isUnknownFieldError = (error: unknown) =>
-  hasErrorCode(error, ERRORS.GRAPHQL_VALIDATION_FAILED) ||
-  (ServerError.is(error) && error.bodyText.includes(ERRORS.GRAPHQL_VALIDATION_FAILED));

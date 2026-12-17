@@ -27,11 +27,8 @@ export interface Note {
   paymentId: string | null;
 }
 
-// The API sends timestamps as epoch milliseconds in a string; ISO strings are read too
-const toTime = (value: string) => {
-  const ms = Number(value);
-  return Number.isNaN(ms) ? Date.parse(value) || 0 : ms;
-};
+// The API sends timestamps as ISO 8601
+const toTime = (value: string) => Date.parse(value) || 0;
 
 const toNote = (note: NoteFieldsFragment): Note => ({
   id: note.id,

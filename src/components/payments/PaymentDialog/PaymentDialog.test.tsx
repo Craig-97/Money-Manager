@@ -438,7 +438,7 @@ describe('paying into savings', () => {
         counts: false,
         interest: { rate: 4.5, frequency: null, day: null, nextDate: null },
         purpose: null,
-        balanceUpdatedAt: String(Date.now())
+        balanceUpdatedAt: new Date().toISOString()
       },
       {
         id: 'easy',
@@ -448,7 +448,7 @@ describe('paying into savings', () => {
         counts: true,
         interest: null,
         purpose: null,
-        balanceUpdatedAt: String(Date.now())
+        balanceUpdatedAt: new Date().toISOString()
       }
     ]
   });
@@ -517,7 +517,7 @@ describe('several accounts to spend from', () => {
         counts: true,
         interest: null,
         purpose: null,
-        balanceUpdatedAt: String(Date.now())
+        balanceUpdatedAt: new Date().toISOString()
       },
       {
         id: 'isa',
@@ -527,7 +527,7 @@ describe('several accounts to spend from', () => {
         counts: false,
         interest: { rate: 4.5, frequency: null, day: null, nextDate: null },
         purpose: null,
-        balanceUpdatedAt: String(Date.now())
+        balanceUpdatedAt: new Date().toISOString()
       }
     ]
   });
