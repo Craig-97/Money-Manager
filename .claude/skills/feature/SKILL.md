@@ -103,6 +103,7 @@ Only after the user says yes:
    SHA. GitHub keeps PR commits, so the links survive the squash merge and branch deletion, and
    nothing lands on master.
 3. If the API changed, push its branch and open its PR first, so the app PR can link to it.
+   The app's CI browser test runs against API `master`, so the API PR merges and deploys first.
 4. `git push -u origin <branch>`, then `gh pr create --base master` with this body:
 
    ```
