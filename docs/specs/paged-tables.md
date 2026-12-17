@@ -148,3 +148,6 @@ None.
 - 2026-12-17: The Upcoming range drops the payday date ("1–10 of 34 before payday"). When there's
   no pager the footer label stays as today, date included (my call: the user asked to drop the
   date from the pager row; flag at the PR checkpoint).
+- 2026-12-17: The user asked for Forecast's month rows to match the other tables: no line
+  between rows, 66px rounded rows 2px apart, one line under the headings, and the same footer
+  spacing.
