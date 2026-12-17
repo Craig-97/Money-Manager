@@ -111,7 +111,7 @@ const RANGES: [string, string][] = [
   ['2027-05-01', '2026-05-01']
 ];
 
-const schedules: Schedule[] = FREQUENCIES.flatMap(frequency =>
+const schedulesOf = (frequency: PaymentFrequency): Schedule[] =>
   FIRST_DATES.flatMap(first =>
     LAST_DATES.flatMap(last =>
       MOVES.map(move => ({
@@ -121,8 +121,7 @@ const schedules: Schedule[] = FREQUENCIES.flatMap(frequency =>
         move
       }))
     )
-  )
-);
+  );
 
 const describeSchedule = ({ firstPaymentDate, frequency, lastPaymentDate, move }: Schedule) =>
   `${frequency} from ${iso(firstPaymentDate)} to ${iso(lastPaymentDate ?? null) ?? 'no end'}, ${
@@ -130,19 +129,27 @@ const describeSchedule = ({ firstPaymentDate, frequency, lastPaymentDate, move }
   }`;
 
 describe('working out where to start gives the same dates as stepping from the first', () => {
-  it.each(schedules.map(schedule => [describeSchedule(schedule), schedule] as const))(
-    '%s',
-    (_, schedule) => {
+  // Every schedule is checked, and the ones that differ are listed with the date or range
+  it.each(FREQUENCIES)('%s', frequency => {
+    const mismatches: string[] = [];
+    for (const schedule of schedulesOf(frequency)) {
+      const name = describeSchedule(schedule);
       for (const from of FROM_DATES) {
-        expect(iso(nextOccurrence(schedule, from))).toBe(iso(oldNextOccurrence(schedule, from)));
+        const got = iso(nextOccurrence(schedule, from));
+        const want = iso(oldNextOccurrence(schedule, from));
+        if (got !== want) mismatches.push(`${name}: next from ${iso(from)} is ${got}, was ${want}`);
       }
       for (const [from, to] of RANGES) {
-        expect(
-          occurrencesBetween(schedule, { from: day(from), to: day(to) }).map(toIsoDate)
-        ).toEqual(oldOccurrencesBetween(schedule, { from: day(from), to: day(to) }).map(toIsoDate));
+        const range = { from: day(from), to: day(to) };
+        const got = occurrencesBetween(schedule, range).map(toIsoDate);
+        const want = oldOccurrencesBetween(schedule, range).map(toIsoDate);
+        if (JSON.stringify(got) !== JSON.stringify(want)) {
+          mismatches.push(`${name}: ${from} to ${to} is ${got.join()}, was ${want.join()}`);
+        }
       }
     }
-  );
+    expect(mismatches).toEqual([]);
+  });
 
   it('agrees at the limit of how many dates a payment has', () => {
     const weekly: Schedule = { firstPaymentDate: day('2026-01-05'), frequency: 'WEEKLY' };
