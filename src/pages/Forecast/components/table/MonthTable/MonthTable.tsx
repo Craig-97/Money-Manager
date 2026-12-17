@@ -75,11 +75,12 @@ export const MonthTable = ({
       {compact ? timing : null}
 
       {compact ? (
-        <ul className="px-1">
-          {rows.map((row, index) => (
+        // As the other phone lists: rounded rows, 2px apart, with no lines between them
+        <ul className="flex flex-col gap-0.5">
+          {rows.map(row => (
             <li
               key={row.month}
-              className={cn('flex items-center gap-3 py-3', index > 0 && 'border-t border-border')}>
+              className="flex min-h-[68px] items-center gap-3 rounded-[18px] px-2.5">
               <div className="flex min-w-0 grow flex-col gap-0.5">
                 <span className="flex items-center gap-1.5 text-[15px] font-bold">
                   {row.month}
