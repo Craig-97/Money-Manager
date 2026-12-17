@@ -186,6 +186,13 @@ export type BudgetAccountInput = {
 export type BudgetResponse = {
   __typename: 'BudgetResponse';
   budget: Maybe<Budget>;
+  /** The one-off payments the request named, as they are now; empty unless the request named some */
+  changedOneOffPayments: Array<OneOffPayment>;
+  /**
+   * The recurring payments the request named, as they are now, for the app to update just those.
+   * Empty for mutations that don't name payments.
+   */
+  changedRecurringPayments: Array<RecurringPayment>;
   success: Scalars['Boolean']['output'];
 };
 
@@ -361,6 +368,11 @@ export type LogDebtOverpaymentInput = {
 export type LogDebtOverpaymentResponse = {
   __typename: 'LogDebtOverpaymentResponse';
   budget: Maybe<Budget>;
+  /**
+   * The recurring payments the request named, as they are now, for the app to update just those.
+   * Empty for mutations that don't name payments.
+   */
+  changedRecurringPayments: Array<RecurringPayment>;
   /** The record of the overpayment just made, which undoDebtOverpayment takes back */
   recordId: Maybe<Scalars['ID']['output']>;
   success: Scalars['Boolean']['output'];

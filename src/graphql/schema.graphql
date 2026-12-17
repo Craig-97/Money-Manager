@@ -420,6 +420,17 @@ input StartPaydayCycleInput {
 type BudgetResponse {
   budget: Budget
   success: Boolean!
+
+  """
+  The recurring payments the request named, as they are now, for the app to update just those.
+  Empty for mutations that don't name payments.
+  """
+  changedRecurringPayments: [RecurringPayment!]!
+
+  """
+  The one-off payments the request named, as they are now; empty unless the request named some
+  """
+  changedOneOffPayments: [OneOffPayment!]!
 }
 
 type LogDebtOverpaymentResponse {
@@ -430,6 +441,12 @@ type LogDebtOverpaymentResponse {
   The record of the overpayment just made, which undoDebtOverpayment takes back
   """
   recordId: ID
+
+  """
+  The recurring payments the request named, as they are now, for the app to update just those.
+  Empty for mutations that don't name payments.
+  """
+  changedRecurringPayments: [RecurringPayment!]!
 }
 
 enum AccountKind {

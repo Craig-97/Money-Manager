@@ -9,9 +9,9 @@ mutation LogDebtOverpayment($input: LogDebtOverpaymentInput!) {
       accounts {
         ...AccountFields
       }
-      recurringPayments {
-        ...RecurringPaymentFields
-      }
+    }
+    changedRecurringPayments {
+      ...RecurringPaymentFields
     }
   }
 }

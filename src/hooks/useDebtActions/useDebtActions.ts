@@ -43,13 +43,13 @@ export const useDebtActions = (budgetId: string) => {
     try {
       const { data } = await logOverpayment({ variables });
       return {
-        budget: data?.logDebtOverpayment.budget,
+        payments: data?.logDebtOverpayment.changedRecurringPayments,
         recordId: data?.logDebtOverpayment.recordId ?? null
       };
     } catch (error) {
       if (!isUnknownFieldError(error)) throw error;
       const { data } = await logOverpaymentWithoutId({ variables });
-      return { budget: data?.logDebtOverpayment.budget, recordId: null };
+      return { payments: data?.logDebtOverpayment.budget?.recurringPayments, recordId: null };
     }
   };
 
@@ -75,7 +75,7 @@ export const useDebtActions = (budgetId: string) => {
       const logged = await logWithRecordId({
         input: { budgetId, recurringPaymentId: debt.id, amount }
       });
-      const after = logged.budget?.recurringPayments.find(payment => payment.id === debt.id);
+      const after = logged.payments?.find(payment => payment.id === debt.id);
       if (after?.debt?.balance === 0) {
         showPaidOff(debt);
         return null;

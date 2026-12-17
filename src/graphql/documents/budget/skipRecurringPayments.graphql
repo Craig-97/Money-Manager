@@ -1,11 +1,9 @@
-# Skips recurring payments' next date, or every date before `until`, with no change to the balance
+# Skips recurring payments' next date, or every date before `until`, with no change to the balance.
+# The reply has just the payments named, as they are now.
 mutation SkipRecurringPayments($input: SkipRecurringPaymentsInput!) {
   skipRecurringPayments(input: $input) {
-    budget {
-      id
-      recurringPayments {
-        ...RecurringPaymentFields
-      }
+    changedRecurringPayments {
+      ...RecurringPaymentFields
     }
   }
 }
