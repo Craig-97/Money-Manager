@@ -14,9 +14,9 @@ import { useDeletePaymentStore } from '~/state/deletePayment';
 import { showErrorToast, showToast } from '~/state/toast';
 
 /*
- * Each recurring payment with the date being paid: the one its schedule gives, not the day it goes
- * out after moving off a weekend. If that date's been paid already, the API changes nothing, so
- * sending it twice is safe. One with no date left has nothing to pay.
+ * Each recurring payment with the date being paid or skipped: the one its schedule gives, not the
+ * day it goes out after moving off a weekend. If that date's been dealt with already, the API
+ * changes nothing, so sending it twice is safe. One with no date left has nothing to pay or skip.
  */
 const datesToPay = (payments: readonly Payment[]) =>
   payments.flatMap(payment => {
@@ -117,25 +117,26 @@ export const usePaymentActions = (budgetId: string) => {
    * a paid one-off unpaid. Whatever paying took off the balance goes back on.
    */
   const undo = async (payment: Payment) => {
+    const latestRecord = payment.kind === 'recurring' ? payment.thisCycle.at(-1) : undefined;
     const wasPaid =
-      payment.kind === 'oneOff'
-        ? Boolean(payment.paidAt)
-        : payment.thisCycle.at(-1)?.kind === 'paid';
+      payment.kind === 'oneOff' ? Boolean(payment.paidAt) : latestRecord?.kind === 'paid';
     if (payment.kind === 'oneOff' ? !payment.paidAt : !payment.thisCycle.length) return false;
     try {
       await markUnpaid({
         variables: {
           input: {
             budgetId,
-            recurringPaymentIds: payment.kind === 'recurring' ? [payment.id] : [],
+            // The pay or skip shown as the latest, so sending it again can't undo an earlier one
+            recurringPayments: latestRecord
+              ? [{ recurringPaymentId: payment.id, recordId: latestRecord.id }]
+              : [],
             oneOffPaymentIds: payment.kind === 'oneOff' ? [payment.id] : []
           }
         }
       });
-      const latest = payment.kind === 'recurring' ? payment.thisCycle.at(-1) : undefined;
       showToast({
         message: wasPaid
-          ? `${payment.name} marked as unpaid${balanceNote([payment], { paid: false, amount: movedBy(latest, payment) })}`
+          ? `${payment.name} marked as unpaid${balanceNote([payment], { paid: false, amount: movedBy(latestRecord, payment) })}`
           : `${payment.name} is no longer skipped`
       });
       return true;
@@ -150,12 +151,15 @@ export const usePaymentActions = (budgetId: string) => {
    * the rest of the cycle. The balance doesn't change.
    */
   const skip = async (payment: RecurringPayment, until?: Date) => {
+    const recurringPayments = datesToPay([payment]);
+    // Nothing left to skip once it has ended
+    if (!recurringPayments.length) return false;
     try {
       await skipRecurring({
         variables: {
           input: {
             budgetId,
-            recurringPaymentIds: [payment.id],
+            recurringPayments,
             until: until ? toIsoDate(until) : undefined
           }
         }
