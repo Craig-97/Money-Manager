@@ -46,6 +46,9 @@ Zod, Radix, Tailwind 4, Vitest (React Compiler on). Its GraphQL API is in `../Mo
 - `npm run start:mock` runs the app on port 5174 against the in-memory fake API (no login,
   `?mock=<scenario>` for other states). `npm run shots -- <shots.json>` takes screenshots of it
   (see `scripts/qa/shots.mts`).
+- Before committing a change to the API, to money or date calculations, or to sign-in, use the
+  `verify` skill: it runs the real app and API together on an in-memory database. `/feature` decides
+  this in the spec.
 
 ## Feature workflow
 
