@@ -1,5 +1,9 @@
+# Notes about a deleted payment stay, no longer linked, so they come back as they are now
 mutation BatchDeleteRecurringPayments($ids: [ID!]!) {
   batchDeleteRecurringPayments(ids: $ids) {
     success
+    changedNotes {
+      ...NoteFields
+    }
   }
 }

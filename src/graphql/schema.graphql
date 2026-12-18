@@ -11,9 +11,7 @@ type SuccessResponse {
   success: Boolean!
 }
 
-"""
-Every delete answers the same way, whether it removed one record or several
-"""
+"""What a delete answers, whether it removed one record or several"""
 type DeleteResponse {
   success: Boolean!
   deletedCount: Int!
@@ -211,7 +209,7 @@ type Mutation {
   batchDeleteOneOffPayments(ids: [ID!]!): DeleteResponse!
   createRecurringPayment(input: CreateRecurringPaymentInput!): RecurringPaymentResponse!
   updateRecurringPayment(id: ID!, input: UpdateRecurringPaymentInput!): RecurringPaymentResponse!
-  batchDeleteRecurringPayments(ids: [ID!]!): DeleteResponse!
+  batchDeleteRecurringPayments(ids: [ID!]!): DeleteRecurringPaymentsResponse!
   createNote(input: CreateNoteInput!): NoteResponse!
   updateNote(id: ID!, input: UpdateNoteInput!): NoteResponse!
   deleteNote(id: ID!): DeleteResponse!
@@ -1065,6 +1063,18 @@ input UpdateRecurringPaymentInput {
 type RecurringPaymentResponse {
   recurringPayment: RecurringPayment
   success: Boolean!
+}
+
+type DeleteRecurringPaymentsResponse {
+  success: Boolean!
+  deletedCount: Int!
+  ids: [ID!]!
+
+  """
+  The notes that were about the deleted payments, as they are now: no longer linked, and one that
+  followed its payment's dates keeps the next one
+  """
+  changedNotes: [Note!]!
 }
 
 enum NoteColor {

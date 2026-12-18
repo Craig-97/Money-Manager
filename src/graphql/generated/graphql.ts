@@ -1692,7 +1692,22 @@ export type BatchDeleteRecurringPaymentsMutationVariables = Exact<{
 }>;
 
 export type BatchDeleteRecurringPaymentsMutation = {
-  batchDeleteRecurringPayments: { __typename: 'DeleteResponse'; success: boolean };
+  batchDeleteRecurringPayments: {
+    __typename: 'DeleteRecurringPaymentsResponse';
+    success: boolean;
+    changedNotes: Array<{
+      __typename: 'Note';
+      id: string;
+      body: string;
+      color: Types.NoteColor;
+      date: string | null;
+      remind: Array<number>;
+      repeat: Types.NoteRepeat;
+      payment: string | null;
+      createdAt: string;
+      updatedAt: string;
+    }>;
+  };
 };
 
 export type CreateOneOffPaymentMutationVariables = Exact<{
@@ -6962,9 +6977,40 @@ export const BatchDeleteRecurringPaymentsDocument = {
             ],
             selectionSet: {
               kind: 'SelectionSet',
-              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'success' } }]
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'success' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'changedNotes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NoteFields' } }
+                    ]
+                  }
+                }
+              ]
             }
           }
+        ]
+      }
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NoteFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Note' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'body' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'color' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'date' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'remind' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'repeat' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'payment' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'updatedAt' } }
         ]
       }
     }
