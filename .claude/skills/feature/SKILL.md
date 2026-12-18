@@ -32,9 +32,9 @@ Keep the user posted with one short line as each step starts and ends.
    are left.
 2. **Checkpoint:** open the spec in the user's editor (`code -r "<full path to the spec>"` from
    PowerShell; if `code` fails, give the full path instead). Then give the user the spec's full
-   path, a short summary, the stages and the ACs, and ask whether to build it as written. Make
-   any changes they ask for. On yes, set `Status: Approved` and commit the spec:
-   `docs: Add the <feature> spec`.
+   path, a short summary, the stages, the ACs and whether the real app check will run (and why),
+   and ask whether to build it as written. Make any changes they ask for. On yes, set
+   `Status: Approved` and commit the spec: `docs: Add the <feature> spec`.
 
 ## 2. Build
 
@@ -59,9 +59,11 @@ Give each the spec path, the slug, and a brief that holds:
 
 - whether the API changed, so they review and test `../Money-Manager-API` too;
 - the user's `feedback-*` rules that apply to this change, quoted (they can't see your memory);
+- for qa-tester, whether the spec's Real app check is a yes. If the build went beyond the spec into
+  something the `verify` skill lists, make it a yes and tell the user;
 - for qa-tester when visual-qa runs too: visual-qa owns how things look, so qa-tester uses a
-  browser only for what a screenshot can't show (console and server errors, network requests,
-  payload sizes).
+  browser only for the real app check and what a screenshot can't show (console and server errors,
+  network requests, payload sizes).
 
 Don't send your own reasoning about the code: their value is that they judge it fresh.
 
@@ -74,7 +76,8 @@ Don't send your own reasoning about the code: their value is that they judge it 
    fixing it.
 3. Fix the rest yourself, run the checks, commit (`fix: ...`) in each repo touched, then send
    code-reviewer the new diff (continue the same agent with SendMessage so it keeps its context)
-   plus whichever of qa-tester and visual-qa reported failures.
+   plus whichever of qa-tester and visual-qa reported failures. If the real app check ran and a fix
+   since then touched something the `verify` skill lists, have qa-tester run it again.
 4. Stop after 3 rounds if it's still failing, and show the user what's left.
 
 Nits: list them for the user at the checkpoint rather than looping on them.
@@ -86,9 +89,9 @@ Nits: list them for the user at the checkpoint rather than looping on them.
    but not `report.json`): `docs: Add screenshots for <feature>`, or
    `docs: Mark the <feature> spec built` when there are no shots.
 3. Set the spec to `Status: Built` in that commit.
-4. **Checkpoint:** tell the user what was built, the AC table, the check results and the leftover
-   nits. If there are screenshots, give the full paths of the 3-6 best. Ask whether to raise the
-   PR.
+4. **Checkpoint:** tell the user what was built, the AC table, the check results, the real app
+   check's figures (or that it was skipped, and why) and the leftover nits. If there are
+   screenshots, give the full paths of the 3-6 best. Ask whether to raise the PR.
 
 ## 6. Pull request
 
@@ -121,6 +124,7 @@ Only after the user says yes:
    ## Checks
    - [x] typecheck, lint, format, tests (<n> passing)
    - [x] QA: all ACs pass
+   - [x] Real app and API together: <what was tried> (or "n/a: <reason>")
    - [x] Visual QA at 1440px and 375px, dark and light (or "n/a: no visible change")
    - [x] Code review: approved
 

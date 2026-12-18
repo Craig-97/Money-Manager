@@ -42,6 +42,11 @@ at deploy, cache updates in the app, fake API and mock scenario changes. "None" 
 Edge cases to test beyond the ACs: dates, amounts, empty states, first-time user, long text at
 375px, keyboard and screen reader.
 
+## Real app check
+
+"Yes" or "No", with the reason in one line (the rule is in the `verify` skill). If yes, what to try,
+the figures to expect, and what should be refused.
+
 ## Screenshots
 
 Only when the change alters what's on screen; otherwise "None: no visible change".

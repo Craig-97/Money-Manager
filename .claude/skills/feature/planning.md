@@ -29,6 +29,8 @@ instead.
 - Stages are small enough that each can be built, checked and committed on its own. Say which
   repo each stage touches.
 - If the work needs data no mock scenario has, plan the fake API / scenario change as a stage.
+- Decide the real app check from "When to run it" in `.claude/skills/verify/SKILL.md`. If it's a
+  yes, work out the expected figures in the spec, so the tester has something to check against.
 - Screenshots only for changes that alter what's on screen. Otherwise write "None: no visible
   change". The list names route, mock scenario (see the top of `src/dev/mockClient.ts`),
   viewport (desktop, mobile) and theme for each shot, plus clicks needed to open dialogs or
