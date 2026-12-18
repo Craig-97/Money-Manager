@@ -136,7 +136,7 @@ describe('dashboard', () => {
       await screen.findByText('Refund marked as unpaid · £50.00 off your balance')
     ).toBeInTheDocument();
     expect(api.callsTo('MarkPaymentsUnpaid')).toEqual([
-      { input: { budgetId: 'budget-1', recurringPaymentIds: [], oneOffPaymentIds: ['refund'] } }
+      { input: { budgetId: 'budget-1', recurringPayments: [], oneOffPaymentIds: ['refund'] } }
     ]);
     expect(api.db.budget?.oneOffPayments[0].paidAt).toBeNull();
     expect(within(freeToSpend()).getByText('£1,000.00')).toBeInTheDocument();
@@ -192,13 +192,43 @@ describe('dashboard', () => {
 
     expect(await screen.findByText('Netflix skipped this cycle')).toBeInTheDocument();
     expect(api.callsTo('SkipRecurringPayments')).toEqual([
-      { input: { budgetId: 'budget-1', recurringPaymentIds: ['netflix'] } }
+      {
+        input: {
+          budgetId: 'budget-1',
+          recurringPayments: [{ recurringPaymentId: 'netflix', nextDueDate: '2026-10-08' }]
+        }
+      }
     ]);
     expect(api.callsTo('UpdateRecurringPayment')).toEqual([]);
     expect(api.db.budget?.recurringPayments[0].thisCycle).toEqual([
       expect.objectContaining({ kind: 'SKIPPED', dates: [apiDateFromToday(0)] })
     ]);
     expect(api.db.budget?.bankBalance).toBe(1000);
+  });
+
+  it('undoes the skip it shows, naming its record', async () => {
+    const { user, api } = renderDashboard();
+    await user.click(await screen.findByRole('button', { name: 'Netflix' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Netflix' });
+    await user.click(within(sheet).getByRole('button', { name: 'Skip this cycle' }));
+    await screen.findByText('Netflix skipped this cycle');
+    const [skipped] = api.db.budget!.recurringPayments[0].thisCycle;
+    // Skipped, it leaves the list of what's due and shows on the recurring tab
+    await user.click(screen.getByRole('radio', { name: /Recurring/ }));
+    await user.click(await screen.findByRole('button', { name: 'More actions for Netflix' }));
+    await user.click(await screen.findByRole('menuitem', { name: /^Undo skip/ }));
+
+    expect(await screen.findByText('Netflix is no longer skipped')).toBeInTheDocument();
+    expect(api.callsTo('MarkPaymentsUnpaid')).toEqual([
+      {
+        input: {
+          budgetId: 'budget-1',
+          recurringPayments: [{ recurringPaymentId: 'netflix', recordId: skipped.id }],
+          oneOffPaymentIds: []
+        }
+      }
+    ]);
+    expect(api.db.budget?.recurringPayments[0].thisCycle).toEqual([]);
   });
 
   it('says in its quick view when a payment renews or ends', async () => {
@@ -462,7 +492,13 @@ describe('a payment due more than once before payday', () => {
       await screen.findByText('Cleaner skipped for the rest of this cycle')
     ).toBeInTheDocument();
     expect(api.callsTo('SkipRecurringPayments')).toEqual([
-      { input: { budgetId: 'budget-1', recurringPaymentIds: ['cleaner'], until: '2026-10-30' } }
+      {
+        input: {
+          budgetId: 'budget-1',
+          recurringPayments: [{ recurringPaymentId: 'cleaner', nextDueDate: '2026-10-07' }],
+          until: '2026-10-30'
+        }
+      }
     ]);
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: 'Cleaner' })).not.toBeInTheDocument()

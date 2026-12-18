@@ -406,8 +406,8 @@ export type MarkPaymentsUnpaidInput = {
   budgetId: Scalars['ID']['input'];
   /** Paid this cycle, made unpaid again */
   oneOffPaymentIds?: InputMaybe<Array<Scalars['ID']['input']>>;
-  /** Each has its latest pay or skip this cycle undone */
-  recurringPaymentIds: Array<Scalars['ID']['input']>;
+  /** Each has the pay or skip given undone, if it hasn't been already */
+  recurringPayments: Array<UndoRecurringPaymentInput>;
 };
 
 export type Mutation = {
@@ -447,8 +447,8 @@ export type Mutation = {
    */
   markPaymentsPaid: BudgetResponse;
   /**
-   * Undoes the latest pay or skip this cycle on each recurring payment, bringing its dates back,
-   * and makes paid one-offs unpaid. Whatever paying did to the bank balance and debts is put back.
+   * Undoes the pay or skip given on each recurring payment (its latest this cycle), bringing its
+   * dates back, and makes paid one-offs unpaid. Whatever paying did to the bank balance and debts is put back.
    */
   markPaymentsUnpaid: BudgetResponse;
   /** Record that the signed-in user has been offered the first-time tour */
@@ -475,8 +475,8 @@ export type Mutation = {
   /** Moves one payday to another day, or puts it back */
   setPaydayOverride: PaydayResponse;
   /**
-   * Leaves recurring payments' dates unpaid without touching the balance: the next one, or
-   * every one before until
+   * Leaves recurring payments' dates unpaid without touching the balance: the date given, or
+   * every one from it before until
    */
   skipRecurringPayments: BudgetResponse;
   startPaydayCycle: BudgetResponse;
@@ -1061,9 +1061,20 @@ export type ReminderTimingInput = {
   off: Scalars['Boolean']['input'];
 };
 
+/** A recurring payment to skip, and the date the skip starts from */
+export type SkipRecurringPaymentInput = {
+  /**
+   * The date the skip starts from, as YYYY-MM-DD: the payment's nextDueDate as the app last read
+   * it. Once that date has been paid or skipped, nothing changes, so sending it again is safe. A
+   * later date than the next one is refused with PAYMENT_DATE_CHANGED.
+   */
+  nextDueDate: Scalars['String']['input'];
+  recurringPaymentId: Scalars['ID']['input'];
+};
+
 export type SkipRecurringPaymentsInput = {
   budgetId: Scalars['ID']['input'];
-  recurringPaymentIds: Array<Scalars['ID']['input']>;
+  recurringPayments: Array<SkipRecurringPaymentInput>;
   /**
    * Skips every date before this day (YYYY-MM-DD), usually the next payday. Without it, only the
    * next date is skipped.
@@ -1103,6 +1114,17 @@ export type UndoDebtOverpaymentInput = {
   budgetId: Scalars['ID']['input'];
   /** An overpayment record from this cycle */
   recordId: Scalars['ID']['input'];
+};
+
+/** A recurring payment, and the pay or skip being undone */
+export type UndoRecurringPaymentInput = {
+  /**
+   * The record being undone: the payment's latest pay or skip this cycle as the app last read it
+   * (the last of thisCycle). Once it's been undone, nothing changes, so sending it again is safe.
+   * If a later pay or skip has been made since, it's refused with PAYMENT_DATE_CHANGED.
+   */
+  recordId: Scalars['ID']['input'];
+  recurringPaymentId: Scalars['ID']['input'];
 };
 
 export type UpdateAccountBalancesInput = {

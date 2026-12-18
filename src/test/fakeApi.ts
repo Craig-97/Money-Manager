@@ -1365,10 +1365,16 @@ export const createFakeApi = ({
     // paid one-offs unpaid, putting back exactly what paying did
     markPaymentsUnpaid: ({ input }: Args) => {
       const current = requireBudget();
-      for (const id of input.recurringPaymentIds) {
+      // As the API: each payment once, undoing the record named. One already undone is left alone;
+      // a later pay or skip since means the app's out of date.
+      const named = new Map<string, string>();
+      for (const { recurringPaymentId, recordId } of input.recurringPayments)
+        if (!named.has(recurringPaymentId)) named.set(recurringPaymentId, recordId);
+      for (const [id, recordId] of named) {
         const payment = findRecurring(id);
         const latest = payment.thisCycle.at(-1);
-        if (!latest) continue;
+        if (!latest || !payment.thisCycle.some(record => record.id === recordId)) continue;
+        if (latest.id !== recordId) throw apiError('PAYMENT_DATE_CHANGED');
         removeRecord(payment, latest);
         payment.nextDueDate = latest.dates[0];
         moveInto(accountFor(latest.account), -latest.balanceChange);
@@ -1391,7 +1397,7 @@ export const createFakeApi = ({
       return {
         budget: current,
         success: true,
-        changedRecurringPayments: input.recurringPaymentIds.map(findRecurring),
+        changedRecurringPayments: [...named.keys()].map(findRecurring),
         changedOneOffPayments: (input.oneOffPaymentIds ?? []).map(findOneOff)
       };
     },
@@ -1455,19 +1461,25 @@ export const createFakeApi = ({
     // Skips the next date, or every date before `until`, without touching the balance
     skipRecurringPayments: ({ input }: Args) => {
       const current = requireBudget();
-      for (const id of input.recurringPaymentIds) {
+      // As the API: each payment once, from the date given. One already dealt with is left alone;
+      // a later date than the next one means the app's out of date.
+      const dates = new Map<string, string>();
+      for (const { recurringPaymentId, nextDueDate } of input.recurringPayments)
+        if (!dates.has(recurringPaymentId)) dates.set(recurringPaymentId, nextDueDate);
+      for (const [id, date] of dates) {
         const payment = findRecurring(id);
         const next = fromApiDate(payment.nextDueDate);
-        if (!next) continue;
-        const dates = input.until
+        if (!next || toIsoDate(next) > date) continue;
+        if (toIsoDate(next) < date) throw apiError('PAYMENT_DATE_CHANGED');
+        const skipping = input.until
           ? datesOutBefore(payment, { from: next, until: fromApiDate(fromInput(input.until))! })
           : [next];
-        handle(payment, { kind: 'SKIPPED', dates });
+        handle(payment, { kind: 'SKIPPED', dates: skipping });
       }
       return {
         budget: current,
         success: true,
-        changedRecurringPayments: input.recurringPaymentIds.map(findRecurring)
+        changedRecurringPayments: [...dates.keys()].map(findRecurring)
       };
     },
     updatePayday: ({ input }: Args) => {
