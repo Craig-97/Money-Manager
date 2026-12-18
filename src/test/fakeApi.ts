@@ -1506,11 +1506,18 @@ export const createFakeApi = ({
     },
     batchDeleteRecurringPayments: ({ ids }: Args) => {
       const current = requireBudget();
-      ids.forEach(findRecurring);
+      const deleted: FakeRecurringPayment[] = ids.map(findRecurring);
       current.recurringPayments = current.recurringPayments.filter(p => !ids.includes(p.id));
-      for (const note of current.notes)
-        if (note.payment && ids.includes(note.payment)) note.payment = null;
-      return { success: true, deletedCount: ids.length, ids };
+      // As the API: notes about them stay, and one that followed its payment keeps the next date
+      const changedNotes = current.notes.filter(note => note.payment && ids.includes(note.payment));
+      for (const note of changedNotes) {
+        if (note.repeat === 'WITH_PAYMENT') {
+          note.repeat = 'NONE';
+          note.date = deleted.find(payment => payment.id === note.payment)?.nextDueDate ?? null;
+        }
+        note.payment = null;
+      }
+      return { success: true, deletedCount: ids.length, ids, changedNotes };
     },
 
     createOneOffPayment: ({ input }: Args) => {

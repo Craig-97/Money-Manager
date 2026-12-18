@@ -336,7 +336,19 @@ export type DebtInput = {
   startingBalance?: InputMaybe<Scalars['Float']['input']>;
 };
 
-/** Every delete answers the same way, whether it removed one record or several */
+export type DeleteRecurringPaymentsResponse = {
+  __typename: 'DeleteRecurringPaymentsResponse';
+  /**
+   * The notes that were about the deleted payments, as they are now: no longer linked, and one that
+   * followed its payment's dates keeps the next one
+   */
+  changedNotes: Array<Note>;
+  deletedCount: Scalars['Int']['output'];
+  ids: Array<Scalars['ID']['output']>;
+  success: Scalars['Boolean']['output'];
+};
+
+/** What a delete answers, whether it removed one record or several */
 export type DeleteResponse = {
   __typename: 'DeleteResponse';
   deletedCount: Scalars['Int']['output'];
@@ -403,7 +415,7 @@ export type Mutation = {
   /** Which account each of several recurring payments goes out of or into */
   assignPaymentAccounts: BudgetResponse;
   batchDeleteOneOffPayments: DeleteResponse;
-  batchDeleteRecurringPayments: DeleteResponse;
+  batchDeleteRecurringPayments: DeleteRecurringPaymentsResponse;
   /**
    * Adds savings interest that's come since the app was last opened, each on its own date. Safe
    * to call more than once: what's been added isn't added again.

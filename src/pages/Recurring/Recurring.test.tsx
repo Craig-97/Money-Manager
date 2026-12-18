@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import { fakeRecurring } from '~/test/builders';
 import { apiDate } from '~/test/dates';
 import { createFakeApi, FakeBudget, fakeRecord, freshBudget } from '~/test/fakeApi';
@@ -735,5 +735,53 @@ describe('recurring page on mobile', () => {
     await user.click(sort);
     expect(sort).toHaveAccessibleName('Sort by amount, highest first');
     expect(sort).toHaveTextContent('Amount ↓');
+  });
+});
+
+describe('deleting a payment with a note about it', () => {
+  it('leaves the note with the next date, and it can still be changed', async () => {
+    const { user, api, router } = renderApp({
+      route: '/recurring',
+      budget: {
+        ...budget(),
+        notes: [
+          {
+            id: 'quotes',
+            body: 'Shop around',
+            color: 'BLUE',
+            createdAt: apiDate('2026-09-01'),
+            updatedAt: apiDate('2026-09-01'),
+            repeat: 'WITH_PAYMENT',
+            remind: [7],
+            payment: 'car'
+          }
+        ]
+      }
+    });
+
+    await user.click(await screen.findByRole('checkbox', { name: 'Select Car insurance' }));
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(await screen.findByText(/^Deleted Car insurance/)).toBeInTheDocument();
+
+    // Straight to its note, with no reload
+    await act(() => router.navigate('/notes'));
+    await user.click(await screen.findByRole('button', { name: 'Edit note: Shop around' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit note' });
+    await user.type(within(dialog).getByLabelText('Note'), ' for cover');
+    await user.click(within(dialog).getByRole('button', { name: 'Save note' }));
+
+    expect(await screen.findByText('Shop around for cover')).toBeInTheDocument();
+    expect(api.callsTo('UpdateNote')).toEqual([
+      {
+        id: 'quotes',
+        input: expect.objectContaining({
+          body: 'Shop around for cover',
+          date: '2026-10-24',
+          remind: [7],
+          repeat: 'NONE',
+          payment: null
+        })
+      }
+    ]);
   });
 });
