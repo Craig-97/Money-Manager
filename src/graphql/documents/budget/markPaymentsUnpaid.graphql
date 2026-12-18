@@ -1,5 +1,5 @@
-# Undoes the pay or skip named on each recurring payment (its latest this cycle), and makes paid one-offs unpaid,
-# putting back exactly what paying did to the balance and any debt. The reply has the payments
+# Undoes the pay or skip named on each recurring payment (its latest this cycle), and makes paid
+# one-offs unpaid, putting back exactly what paying did to the balance and any debt. The reply has the payments
 # named, as they are now, and the new balances.
 mutation MarkPaymentsUnpaid($input: MarkPaymentsUnpaidInput!) {
   markPaymentsUnpaid(input: $input) {

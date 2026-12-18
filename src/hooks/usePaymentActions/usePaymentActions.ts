@@ -14,11 +14,10 @@ import { useDeletePaymentStore } from '~/state/deletePayment';
 import { showErrorToast, showToast } from '~/state/toast';
 
 /*
- * Each recurring payment with the date being paid: the one its schedule gives, not the day it goes
- * out after moving off a weekend. If that date's been paid already, the API changes nothing, so
- * sending it twice is safe. One with no date left has nothing to pay.
+ * Each recurring payment with the date being paid or skipped: the one its schedule gives, not the
+ * day it goes out after moving off a weekend. If that date's been dealt with already, the API
+ * changes nothing, so sending it twice is safe. One with no date left has nothing to pay or skip.
  */
-// Each recurring payment with the scheduled date it's showing, for paying or skipping that date
 const datesToPay = (payments: readonly Payment[]) =>
   payments.flatMap(payment => {
     const date = payment.kind === 'recurring' ? (payment.movedFrom ?? payment.dueDate) : null;
@@ -152,12 +151,15 @@ export const usePaymentActions = (budgetId: string) => {
    * the rest of the cycle. The balance doesn't change.
    */
   const skip = async (payment: RecurringPayment, until?: Date) => {
+    const recurringPayments = datesToPay([payment]);
+    // Nothing left to skip once it has ended
+    if (!recurringPayments.length) return false;
     try {
       await skipRecurring({
         variables: {
           input: {
             budgetId,
-            recurringPayments: datesToPay([payment]),
+            recurringPayments,
             until: until ? toIsoDate(until) : undefined
           }
         }
