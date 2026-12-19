@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { startOfToday, toIsoDate } from '~/lib/dates';
 import { apiDate, apiDateFromToday } from '~/test/dates';
+import { onIPhone } from '~/test/device';
 import { holdExitAnimations } from '~/test/exitAnimation';
 import { FakeBudget, fakeRecord, freshBudget } from '~/test/fakeApi';
 import { editFromRow } from '~/test/paymentRow';
@@ -305,7 +306,24 @@ describe('dashboard', () => {
     expect(await within(freeToSpend()).findByText('£1,530.00')).toBeInTheDocument();
   });
 
+  it('shows the ± only on an iPhone or iPad, where the keypad has no minus', async () => {
+    const { user, api } = renderDashboard();
+
+    await user.click(await screen.findByRole('button', { name: 'Edit bank balance' }));
+    expect(screen.queryByRole('button', { name: 'Overdrawn' })).not.toBeInTheDocument();
+    const field = screen.getByRole('textbox', { name: '£' });
+    await user.clear(field);
+    await user.type(field, '-200{Enter}');
+
+    await waitFor(() =>
+      expect(api.callsTo('UpdateAccount')).toEqual([
+        { id: 'account-current', input: { balance: -200 } }
+      ])
+    );
+  });
+
   it('edits the bank balance to below £0, typed or from the ±', async () => {
+    onIPhone();
     const { user, api } = renderDashboard();
 
     await user.click(await screen.findByRole('button', { name: 'Edit bank balance' }));

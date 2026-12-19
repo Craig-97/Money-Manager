@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { useSetupAccountsStore } from '~/state/setupAccounts';
 import { apiDate } from '~/test/dates';
+import { onIPhone } from '~/test/device';
 import {
   CURRENT_ACCOUNT_ID,
   DEFAULT_BUDGET,
@@ -117,6 +118,7 @@ describe('accounts', () => {
   });
 
   it('edits an overdrawn account, keeping its balance below £0', async () => {
+    onIPhone();
     const { user, api } = renderAccounts(
       freshBudget({
         bankBalance: -50,
@@ -149,7 +151,8 @@ describe('accounts', () => {
     ]);
   });
 
-  it('takes an overdraft from the ± on a keypad with no minus, or typed with either minus', async () => {
+  it('takes an overdraft from the ± on an iPhone keypad with no minus, or typed with either minus', async () => {
+    onIPhone();
     const { user, api } = renderAccounts();
 
     await user.click(await screen.findByRole('button', { name: 'Bills pot' }));
