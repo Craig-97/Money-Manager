@@ -34,6 +34,10 @@ Out (not this time):
   browser to do it, so a small hook (`useOpenAtSection`) does.
 - Tabbing to the header's links leaves the page where it is.
 - The logo still scrolls to the very top.
+- Links from one page to another start the new page at its top, as the header's Sign in and Create
+  account can now be used from anywhere down the page. Back and forward still return to where you
+  were. `useWindowTopOnNavigate`, in `RootLayout`, does this for every page that scrolls the window,
+  and replaces the Privacy page's own version.
 
 ## Data and API
 
@@ -44,6 +48,8 @@ None.
 1. **Sticky header** (app): `LandingHeader.tsx` (sticky, background, blur), `useSmoothScroll.ts`
    (scroll padding), `useOpenAtSection.ts` (opening at a section), and tests, including that
    the padding is there on the landing page and gone after it.
+2. **New pages start at the top** (app): `useWindowTopOnNavigate`, used in `RootLayout.tsx`, with
+   tests; `Privacy.tsx` drops its own version.
 
 ## Acceptance criteria
 
@@ -55,6 +61,8 @@ None.
 - **AC4** The logo returns to the very top.
 - **AC5** Leaving the landing page removes the smooth scrolling and the scroll padding.
 - **AC6** No sideways scroll at 375px, and with reduced motion the header is there with no slide.
+- **AC7** Sign in, Create account and Privacy open at their top from any scroll position on the
+  landing page, and going back returns to that position.
 
 ## QA notes
 
@@ -83,3 +91,4 @@ None.
 ## Decisions
 
 - 2026-12-21: The desktop header slims from 93px to 77px. Mobile stays at 69px.
+- 2026-12-21: Fix pages opening part-scrolled from the landing page here too (AC7), found in QA.
