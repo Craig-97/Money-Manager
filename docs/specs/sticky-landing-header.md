@@ -1,6 +1,6 @@
 # Sticky landing header
 
-Status: Approved
+Status: Built
 Branch: `feature/sticky-landing-header` (app)
 
 ## Why
