@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { findPageHeading } from '~/test/queries';
 import { renderApp } from '~/test/renderApp';
 
@@ -78,5 +78,19 @@ describe('landing', () => {
     expect(hrefs('Create account').every(href => href === '/register')).toBe(true);
     expect(hrefs('How it works')).toContain('#how');
     expect(hrefs('Features')).toContain('#features');
+  });
+
+  it('removes the smooth scrolling and scroll padding when you leave for sign in', async () => {
+    const root = document.documentElement;
+    const { user } = renderApp({ route: '/', session: null });
+
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    expect(root).toHaveClass('motion-safe:scroll-smooth', 'scroll-pt-21', 'md:scroll-pt-24');
+    await user.click(within(nav).getByRole('link', { name: 'Sign in' }));
+
+    await waitFor(() => expect(nav).not.toBeInTheDocument());
+    expect(root).not.toHaveClass('motion-safe:scroll-smooth');
+    expect(root).not.toHaveClass('scroll-pt-21');
+    expect(root).not.toHaveClass('md:scroll-pt-24');
   });
 });

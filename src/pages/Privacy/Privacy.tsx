@@ -1,4 +1,3 @@
-import { useLayoutEffect } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import { BrandMark, PageLink } from '~/components/ui';
 import { ROUTES } from '~/constants';
@@ -12,11 +11,6 @@ const textLinkClasses = 'font-bold text-accent-text underline-offset-2 hover:und
 
 /* What Money Manager keeps about you, why, and what you can do about it */
 export const Privacy = () => {
-  // Opened from the bottom of the landing page, so start at the top rather than where that was
-  useLayoutEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
   return (
     <div className="min-h-dvh">
       <header className={cn(wrapClasses, 'flex items-center justify-between gap-4 pt-3 md:py-6')}>
