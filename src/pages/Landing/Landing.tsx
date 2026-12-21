@@ -8,14 +8,15 @@ import {
   LandingHero,
   StartBand
 } from './components';
-import { useSmoothScroll } from './hooks';
+import { useOpenAtSection, useSmoothScroll } from './hooks';
 
 /*
  * The signed-out home page. Its motion follows the visitor's reduced-motion setting, and its
- * in-page links scroll smoothly.
+ * in-page links scroll smoothly. Opening it at a section's link, e.g. /#features, goes there.
  */
 export const Landing = () => {
   useSmoothScroll();
+  useOpenAtSection();
 
   return (
     <MotionConfig reducedMotion="user">

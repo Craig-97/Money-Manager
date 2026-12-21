@@ -30,6 +30,9 @@ Out (not this time):
   have 3.5:1 contrast at 80% and 4.9:1 at 95% (the minimum is 4.5:1).
 - In-page links and keyboard focus leave room for the header: scroll padding of 84px on mobile and
   96px on desktop, set on the page's root by `useSmoothScroll` only while the landing page is open.
+- Opening `/#how` or `/#features` goes straight to that section. The page shows too late for the
+  browser to do it, so a small hook (`useOpenAtSection`) does.
+- Tabbing to the header's links leaves the page where it is.
 - The logo still scrolls to the very top.
 
 ## Data and API
@@ -39,7 +42,8 @@ None.
 ## Stages
 
 1. **Sticky header** (app): `LandingHeader.tsx` (sticky, background, blur), `useSmoothScroll.ts`
-   (scroll padding), and a test that the padding is there on the landing page and gone after it.
+   (scroll padding), `useOpenAtSection.ts` (opening at a section), and tests, including that
+   the padding is there on the landing page and gone after it.
 
 ## Acceptance criteria
 

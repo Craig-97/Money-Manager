@@ -10,7 +10,8 @@ const navLinkClasses =
 
 /*
  * Stays at the top as the page scrolls, blurring what passes under it, with just a hairline below.
- * Slides down on load. If its height changes, update the scroll padding in useSmoothScroll.
+ * Slides down on load. If its height changes, update the scroll padding in useSmoothScroll. The
+ * negative scroll margin cancels that padding for its own links, so tabbing to them doesn't scroll.
  */
 export const LandingHeader = () => {
   const reduced = useReducedMotion();
@@ -20,7 +21,7 @@ export const LandingHeader = () => {
       initial={reduced ? false : { opacity: 0, y: -18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.9, ease: EASE_OUT }}
-      className="sticky top-0 z-10 border-b border-border/60 bg-bg/95 backdrop-blur-md">
+      className="sticky top-0 z-10 border-b border-border/60 bg-bg/95 backdrop-blur-md **:-scroll-mt-24">
       <header className={cn(wrapClasses, 'flex items-center justify-between gap-4 py-3 md:py-4')}>
         <a
           href="#top"
