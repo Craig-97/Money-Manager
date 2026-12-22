@@ -67,8 +67,13 @@ describe('asset caching', () => {
     );
   });
 
-  it('answers a missing asset with a 404, before the fallback to index.html', () => {
+  // A 404 at the asset's own address would be kept as long as the asset, so it's sent elsewhere first
+  it('answers a missing asset with a 404 that is not kept, before the fallback to index.html', () => {
     const rules = read('public/_redirects').trim().split(/\r?\n/);
-    expect(rules.slice(-2)).toEqual(['/assets/* /404.html 404', '/* /index.html 200']);
+    expect(rules.slice(-3)).toEqual([
+      '/assets/* /missing-file 302',
+      '/missing-file /404.html 404',
+      '/* /index.html 200'
+    ]);
   });
 });

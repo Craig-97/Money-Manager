@@ -1,4 +1,5 @@
 /graphql https://craigs-money-manager-api.onrender.com/graphql 200
 /cal/* https://craigs-money-manager-api.onrender.com/cal/:splat 200
-/assets/* /404.html 404
+/assets/* /missing-file 302
+/missing-file /404.html 404
 /* /index.html 200
