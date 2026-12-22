@@ -1,5 +1,5 @@
-# Netlify applies these to every file it serves. Responses proxied to the API (/graphql, /cal) keep
-# the API's own headers.
+# Netlify applies the first block to every file it serves, and the second to the app's built files.
+# Responses proxied to the API (/graphql, /cal) keep the API's own headers.
 #
 # The Content-Security-Policy-Report-Only policy only reports what it would block, to the browser
 # console, until it has been watched in use and moved to Content-Security-Policy. frame-ancestors
