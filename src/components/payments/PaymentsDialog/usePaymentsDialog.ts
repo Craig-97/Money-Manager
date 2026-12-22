@@ -108,10 +108,9 @@ export const usePaymentsDialog = () => {
           openOverpayment(debt.id, { fromView: backTo === 'debt' });
         }
       : undefined,
-    undoOverpayment: async (recordId: string) => {
-      await actions.undoOverpayment(recordId, payment.name);
-      await history.reload();
-    }
+    // Its row goes once it's undone
+    undoOverpayment: (recordId: string) =>
+      void actions.undoOverpayment(recordId, payment.name).then(history.reload)
   };
 };
 

@@ -398,6 +398,13 @@ describe('debts on desktop', () => {
     );
     expect(within(payments).getByText('Paid')).toBeInTheDocument();
     expect(payments).toHaveTextContent('£2,340.00 left');
+
+    // Closing keeps what it showed while it animates away
+    holdExitAnimations();
+    await user.click(within(payments).getByRole('button', { name: 'Close' }));
+    expect(payments).toHaveAttribute('data-state', 'closed');
+    expect(payments).toHaveTextContent('Paid');
+    expect(payments).not.toHaveTextContent('Overpayment');
   });
 
   it('opens a debt from its name: what is left, and its small dialogs with a way back', async () => {

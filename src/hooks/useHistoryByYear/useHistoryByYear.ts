@@ -36,20 +36,19 @@ export const useHistoryByYear = <Q, T>(
   const [loadingMore, setLoadingMore] = useState(false);
   // Years added below last time may have changed since, so each opening asks for them again
   const [wasOpen, setWasOpen] = useState(open);
-  if (open !== wasOpen) {
+  if (open !== wasOpen || (open && state.id !== id)) {
     setWasOpen(open);
     if (open) setState({ ...current, older: [] });
   }
 
-  const { data, previousData, loading, error, refetch } = useQuery(
+  // Closed, it keeps what it last had, for the dialog to show while it animates away
+  const { data, loading, error, refetch } = useQuery(
     query,
     id && open
       ? { variables: { id, year: current.year }, fetchPolicy: 'cache-and-network' }
       : skipToken
   );
-  // Closing keeps what it showed while it animates away
-  const latest = open ? data : previousData;
-  const shown = latest ? select(latest as Q) : null;
+  const shown = data ? select(data) : null;
   // This year always has a page, for what's due next, even before anything's happened
   const years = [...new Set([...(shown?.historyYears ?? []), thisYear])].sort((a, b) => b - a);
   const lastShown = current.older.at(-1)?.year ?? current.year;
@@ -83,8 +82,15 @@ export const useHistoryByYear = <Q, T>(
           refetch(),
           ...current.older.map(({ year }) => readYear(id, year))
         ]);
-        // Unless another payment or account has opened meanwhile
-        setState(now => (now.id === id ? { ...now, older } : now));
+        // Only the years still showing, as more may have been added or another opened meanwhile
+        setState(now =>
+          now.id === id
+            ? {
+                ...now,
+                older: now.older.map(item => older.find(({ year }) => year === item.year) ?? item)
+              }
+            : now
+        );
       } catch (failure) {
         showErrorToast(failure, { fallback: 'Couldn’t load the latest. Try again.' });
       }
@@ -97,7 +103,12 @@ export const useHistoryByYear = <Q, T>(
       setLoadingMore(true);
       try {
         const added = await readYear(id, nextOlder);
-        setState({ ...current, older: [...current.older, added] });
+        // Not when it was closed, or another opened, meanwhile: it no longer follows what's showing
+        setState(now =>
+          now.id === id && (now.older.at(-1)?.year ?? now.year) === lastShown
+            ? { ...now, older: [...now.older, added] }
+            : now
+        );
       } catch (failure) {
         showErrorToast(failure, { fallback: 'Couldn’t load any more. Try again.' });
       } finally {
