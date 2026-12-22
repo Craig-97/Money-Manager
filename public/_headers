@@ -15,7 +15,8 @@
   Content-Security-Policy: frame-ancestors 'none'
   Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'sha256-SVy5FfeyW4M3UNi5etRaGXfcZ6KD1Ws6I+LNVUCxZyQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://craigs-money-manager-api.onrender.com https://www.gov.uk; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'
 
-# Files in /assets have their contents' hash in their names, so a browser can keep them for good:
-# a change is a new name.
+# Files in /assets have their contents' hash in their names, so a browser can keep them: a
+# change is a new name. For 30 days rather than a year, as Netlify sends this with a missing file's
+# 404 too, and a deploy that's undone and put back would need that file again.
 /assets/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=2592000, immutable

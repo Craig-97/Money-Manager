@@ -58,22 +58,17 @@ describe('security headers', () => {
 });
 
 describe('asset caching', () => {
-  it('keeps the hashed files for good, and never the page itself', () => {
+  it('keeps the hashed files for 30 days, and never the page itself', () => {
     const blocks = read('public/_headers').split(/\r?\n(?=\/)/);
     const cached = blocks.filter(block => block.includes('Cache-Control'));
     expect(cached).toHaveLength(1);
     expect(cached[0]).toMatch(
-      /^\/assets\/\*\r?\n {2}Cache-Control: public, max-age=31536000, immutable/
+      /^\/assets\/\*\r?\n {2}Cache-Control: public, max-age=2592000, immutable/
     );
   });
 
-  // A 404 at the asset's own address would be kept as long as the asset, so it's sent elsewhere first
-  it('answers a missing asset with a 404 that is not kept, before the fallback to index.html', () => {
+  it('answers a missing asset with a 404, before the fallback to index.html', () => {
     const rules = read('public/_redirects').trim().split(/\r?\n/);
-    expect(rules.slice(-3)).toEqual([
-      '/assets/* /missing-file 302',
-      '/missing-file /404.html 404',
-      '/* /index.html 200'
-    ]);
+    expect(rules.slice(-2)).toEqual(['/assets/* /404.html 404', '/* /index.html 200']);
   });
 });
