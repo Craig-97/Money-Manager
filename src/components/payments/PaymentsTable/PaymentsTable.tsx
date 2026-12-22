@@ -84,7 +84,7 @@ export const PaymentsTable = ({ dialog }: PaymentsTableProps) => {
                       {entry.undoable ? (
                         <button
                           type="button"
-                          onClick={() => dialog.undoOverpayment(entry.id)}
+                          onClick={() => void dialog.undoOverpayment(entry.id)}
                           className="cursor-pointer rounded-full px-2 py-1 text-xs font-bold text-accent-text hover:bg-hover">
                           Undo
                         </button>

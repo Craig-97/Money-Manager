@@ -27,6 +27,7 @@ export const useBalanceChangesDialog = ({
   const back = useBackToAccount(account?.id);
   const history = useHistoryByYear(AccountHistoryDocument, {
     id: account?.id,
+    open,
     today,
     select: data => data.account
   });

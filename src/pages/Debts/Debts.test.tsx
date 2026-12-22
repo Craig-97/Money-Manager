@@ -372,6 +372,34 @@ describe('debts on desktop', () => {
     expect(screen.queryByText(/paid off since payday/)).not.toBeInTheDocument();
   });
 
+  it('takes an undone overpayment out of the payments, straight away and on opening again', async () => {
+    const { user } = renderDebts();
+    const seePayments = async () => {
+      await user.click(await screen.findByRole('button', { name: 'More actions for Credit card' }));
+      await user.click(screen.getByRole('menuitem', { name: 'See payments' }));
+      return screen.findByRole('dialog', { name: 'Credit card payments' });
+    };
+
+    // Opened before the overpayment, so the list it read then is out of date after it
+    const before = await seePayments();
+    await within(before).findByText('Paid');
+    await user.click(within(before).getByRole('button', { name: 'Log an overpayment' }));
+    const overpayment = await screen.findByRole('dialog', { name: 'Log an overpayment' });
+    await user.type(within(overpayment).getByLabelText('Amount'), '200');
+    await user.click(within(overpayment).getByRole('button', { name: 'Log overpayment' }));
+    await waitFor(() => expect(overpayment).not.toBeInTheDocument());
+
+    const payments = await seePayments();
+    expect(await within(payments).findByText('Overpayment')).toBeInTheDocument();
+    await user.click(within(payments).getByRole('button', { name: 'Undo' }));
+
+    await waitFor(() =>
+      expect(within(payments).queryByText('Overpayment')).not.toBeInTheDocument()
+    );
+    expect(within(payments).getByText('Paid')).toBeInTheDocument();
+    expect(payments).toHaveTextContent('£2,340.00 left');
+  });
+
   it('opens a debt from its name: what is left, and its small dialogs with a way back', async () => {
     const { user } = renderDebts();
 
@@ -603,6 +631,34 @@ describe('debts on mobile', () => {
 
     await user.click(within(sheet).getByRole('button', { name: 'Back to Credit card' }));
     expect(await screen.findByRole('dialog', { name: 'Credit card' })).toBeInTheDocument();
+  });
+
+  it('takes back an overpayment from last year, keeping the older years showing', async () => {
+    // Before January's payday, so December's overpayment can still be undone
+    vi.setSystemTime(new Date('2027-01-05T09:00:00'));
+    const overpaid = card();
+    overpaid.history = [
+      fakeRecord('OVERPAYMENT', {
+        dates: [apiDate('2026-12-31')],
+        balanceChange: -200,
+        debt: { interest: 0, reduction: 200, balanceAfter: 2340 }
+      }),
+      ...(overpaid.history ?? [])
+    ];
+    const { user } = renderApp({
+      route: '/debts',
+      budget: { ...budget([overpaid, car(), family()]), cycleStartedOn: apiDate('2026-12-31') }
+    });
+
+    const view = await openDebt(user, 'Credit card');
+    await user.click(within(view).getByRole('button', { name: 'See payments' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Credit card payments' });
+    await user.click(await within(sheet).findByRole('button', { name: 'Show older payments' }));
+    await user.click(await within(sheet).findByRole('button', { name: 'Undo' }));
+
+    await waitFor(() => expect(within(sheet).queryByText('Overpayment')).not.toBeInTheDocument());
+    expect(within(sheet).getByRole('region', { name: 'September 2026' })).toBeInTheDocument();
+    expect(sheet).toHaveTextContent('£2,540.00 left');
   });
 
   it("shows this year of a debt's payments by month, adding older years when asked", async () => {

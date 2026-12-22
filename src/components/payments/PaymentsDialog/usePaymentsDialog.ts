@@ -43,6 +43,7 @@ export const usePaymentsDialog = () => {
     : undefined;
   const history = useHistoryByYear(PaymentHistoryDocument, {
     id: payment?.id,
+    open,
     today,
     select: data => data.recurringPayment
   });
@@ -107,7 +108,10 @@ export const usePaymentsDialog = () => {
           openOverpayment(debt.id, { fromView: backTo === 'debt' });
         }
       : undefined,
-    undoOverpayment: (recordId: string) => void actions.undoOverpayment(recordId, payment.name)
+    undoOverpayment: async (recordId: string) => {
+      await actions.undoOverpayment(recordId, payment.name);
+      await history.reload();
+    }
   };
 };
 
