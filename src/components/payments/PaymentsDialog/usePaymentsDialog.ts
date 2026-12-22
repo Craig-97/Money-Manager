@@ -43,6 +43,7 @@ export const usePaymentsDialog = () => {
     : undefined;
   const history = useHistoryByYear(PaymentHistoryDocument, {
     id: payment?.id,
+    open,
     today,
     select: data => data.recurringPayment
   });
@@ -107,7 +108,9 @@ export const usePaymentsDialog = () => {
           openOverpayment(debt.id, { fromView: backTo === 'debt' });
         }
       : undefined,
-    undoOverpayment: (recordId: string) => void actions.undoOverpayment(recordId, payment.name)
+    // Its row goes once it's undone
+    undoOverpayment: (recordId: string) =>
+      void actions.undoOverpayment(recordId, payment.name).then(history.reload)
   };
 };
 

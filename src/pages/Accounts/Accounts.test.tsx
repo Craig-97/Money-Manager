@@ -756,6 +756,29 @@ describe("an account's balance changes", () => {
     expect(await screen.findByRole('dialog', { name: 'Cash ISA' })).toBeInTheDocument();
   });
 
+  it('are fetched each time they open, and not while another dialog for the account is', async () => {
+    const { user, api } = renderAccounts(withIsaHistory());
+    const choose = async (item: string) => {
+      await user.click(await screen.findByRole('button', { name: 'More actions for Cash ISA' }));
+      await user.click(screen.getByRole('menuitem', { name: item }));
+    };
+    const close = async (name: string) => {
+      const dialog = await screen.findByRole('dialog', { name });
+      await user.click(within(dialog).getByRole('button', { name: 'Close' }));
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    };
+
+    await choose('Update balance');
+    await close('Update balance');
+    expect(api.callsTo('AccountHistory')).toHaveLength(0);
+
+    for (const times of [1, 2]) {
+      await choose('See balance changes');
+      await waitFor(() => expect(api.callsTo('AccountHistory')).toHaveLength(times));
+      await close('Cash ISA balance changes');
+    }
+  });
+
   it('open from a savings account’s menu, but spending accounts don’t have them', async () => {
     const { user } = renderAccounts(withIsaHistory());
 
