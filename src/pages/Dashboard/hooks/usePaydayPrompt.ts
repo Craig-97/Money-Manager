@@ -43,6 +43,8 @@ interface Options {
   budget: PromptBudget;
   cycle: PayCycle;
   holidays: BankHolidays;
+  // The cycle can still change until they have, so the prompt waits for them
+  holidaysLoaded: boolean;
   today: Date;
   payments: Payment[];
   markPaid: (payments: Payment[]) => Promise<boolean>;
@@ -62,6 +64,7 @@ export const usePaydayPrompt = ({
   budget,
   cycle,
   holidays,
+  holidaysLoaded,
   today,
   payments,
   markPaid
@@ -71,7 +74,9 @@ export const usePaydayPrompt = ({
   // The pay from each payday missed is in the bank
   const paydays = paydaysSince(budget, { cycle, holidays });
   const income = roundPence(budget.monthlyIncome * paydays);
-  const [open, setOpen] = useState(due);
+  // Open when it's due, until it's skipped, closed or shown again
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const open = choice ?? (holidaysLoaded && due);
   // The steps, or the summary once the cycle has started. Kept as it is while the dialog closes, so
   // it slides away showing what it showed, not the steps again.
   const [stage, setStage] = useState<'steps' | 'done'>('steps');
@@ -171,6 +176,8 @@ export const usePaydayPrompt = ({
     if (parsed === null || !valid) return;
     const paidIntoBalance = parsed;
     const updated = savingsRows.filter(row => row.changed !== null);
+    // Once it has started the prompt isn't due, but it stays open to show the summary
+    setChoice(true);
     try {
       await startCycle({
         variables: {
@@ -223,14 +230,14 @@ export const usePaydayPrompt = ({
   };
 
   const skip = () => {
-    setOpen(false);
+    setChoice(false);
     showToast({
       message: 'Payday prompt skipped',
       action: {
         label: 'Show again',
         onClick: () => {
           setStage('steps');
-          setOpen(true);
+          setChoice(true);
         }
       }
     });
@@ -239,7 +246,7 @@ export const usePaydayPrompt = ({
   return {
     open,
     done: stage === 'done',
-    close: () => setOpen(false),
+    close: () => setChoice(false),
     skip,
     payday: cycle.start,
     // Days since payday, when the prompt is catching up on one that's been and gone

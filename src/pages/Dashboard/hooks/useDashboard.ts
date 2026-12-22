@@ -30,7 +30,7 @@ export const PAYMENTS_TITLE_ID = 'payments-title';
 
 /* Everything the dashboard shows and does, worked out from the budget */
 export const useDashboard = (budget: Budget) => {
-  const { today, holidays, cycle } = usePayCycle(budget.payday);
+  const { today, holidays, holidaysLoaded, cycle } = usePayCycle(budget.payday);
   const actions = usePaymentActions(budget.id);
   const [updateBudget] = useMutation(UpdateBudgetDocument);
   const [updateAccount] = useMutation(UpdateAccountDocument);
@@ -97,6 +97,7 @@ export const useDashboard = (budget: Budget) => {
     payday: budget.payday,
     today,
     holidays,
+    holidaysLoaded,
     cycle,
     payments,
     summary,

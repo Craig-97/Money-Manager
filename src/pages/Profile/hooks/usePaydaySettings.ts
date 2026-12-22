@@ -23,7 +23,7 @@ export const usePaydaySettings = (budget: Budget) => {
   const [submitted, setSubmitted] = useState(false);
   // What was last saved, so the form knows when it has changed
   const [saved, setSaved] = useState(values);
-  const holidays = useBankHolidays(values.region);
+  const { holidays } = useBankHolidays(values.region);
 
   const errors = paydayErrors(values);
   const valid = !errors.dayOfMonth && !errors.firstPayDate;

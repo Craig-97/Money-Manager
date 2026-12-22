@@ -35,7 +35,7 @@ export const Setup = () => {
   const setup = useSetup();
   const isDesktop = useSetupDesktop();
   const { values, step, showErrors, finished } = setup;
-  const holidays = useBankHolidays(values.region);
+  const { holidays } = useBankHolidays(values.region);
   const today = useToday();
 
   const firstCycle = summariseFirstCycle(values, { holidays, today });

@@ -8,8 +8,14 @@ const DEFAULT_PAYDAY = { frequency: 'MONTHLY', type: 'LAST_DAY' } as const;
 
 /* Today and the pay cycle it falls in, from the budget's payday */
 export const usePayCycle = (payday: PaydayFieldsFragment | null | undefined) => {
-  const holidays = useBankHolidays(payday?.bankHolidayRegion);
+  const { holidays, loaded: holidaysLoaded } = useBankHolidays(payday?.bankHolidayRegion);
   const today = useToday();
 
-  return { today, holidays, cycle: getPayCycle(payday ?? DEFAULT_PAYDAY, { holidays, today }) };
+  return {
+    today,
+    holidays,
+    // Until then a payday next to a bank holiday can be a day or more out
+    holidaysLoaded,
+    cycle: getPayCycle(payday ?? DEFAULT_PAYDAY, { holidays, today })
+  };
 };

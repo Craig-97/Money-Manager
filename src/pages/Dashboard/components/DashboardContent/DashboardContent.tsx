@@ -24,6 +24,7 @@ export const DashboardContent = ({ budget }: { budget: Budget }) => {
     budget,
     cycle: dashboard.cycle,
     holidays: dashboard.holidays,
+    holidaysLoaded: dashboard.holidaysLoaded,
     today: dashboard.today,
     payments: dashboard.payments,
     markPaid: dashboard.actions.pay
@@ -33,7 +34,7 @@ export const DashboardContent = ({ budget }: { budget: Budget }) => {
   return (
     <>
       <PaydayPrompt prompt={prompt} />
-      <TourWelcome held={prompt.open} />
+      <TourWelcome held={prompt.open || !dashboard.holidaysLoaded} />
       {tour.current?.example ? <PaydayExample /> : null}
       <BankBalanceDialog dialog={dashboard.bankBalanceDialog} today={dashboard.today} />
       <DashboardAlerts dashboard={dashboard} />
