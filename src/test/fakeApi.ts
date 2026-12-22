@@ -1407,6 +1407,7 @@ export const createFakeApi = ({
       const payment = findRecurring(input.recurringPaymentId);
       if (!payment.debt)
         throw apiError('DEBT_NOT_TRACKED', { message: "That payment isn't tracked as a debt" });
+      if (input.balance !== payment.debt.balance) throw apiError('DEBT_BALANCE_CHANGED');
       if (input.amount <= 0) {
         throw apiError('BAD_USER_INPUT', {
           message: 'Overpayments must be more than £0',

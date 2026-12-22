@@ -36,7 +36,10 @@ export const useDebtActions = (budgetId: string) => {
   const overpay = async (debt: DebtPayment, amount: number): Promise<string | null> => {
     try {
       const { data } = await logOverpayment({
-        variables: { input: { budgetId, recurringPaymentId: debt.id, amount } }
+        // With what's owed as it shows here, so sending it again after it's gone through pays nothing
+        variables: {
+          input: { budgetId, recurringPaymentId: debt.id, amount, balance: debt.debt.balance }
+        }
       });
       const logged = data?.logDebtOverpayment;
       const after = logged?.changedRecurringPayments.find(payment => payment.id === debt.id);

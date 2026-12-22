@@ -357,7 +357,14 @@ describe('debts on desktop', () => {
       await screen.findByText('£200.00 paid off Credit card · off your balance')
     ).toBeInTheDocument();
     expect(api.callsTo('LogDebtOverpayment')).toEqual([
-      { input: { budgetId: 'budget-1', recurringPaymentId: 'credit-card', amount: 200 } }
+      {
+        input: {
+          budgetId: 'budget-1',
+          recurringPaymentId: 'credit-card',
+          amount: 200,
+          balance: 2340
+        }
+      }
     ]);
     // The reply names the record, so there's no fetching of the year's history to find it
     expect(api.callsTo('PaymentHistory')).toHaveLength(0);

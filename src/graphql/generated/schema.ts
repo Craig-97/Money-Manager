@@ -24,7 +24,7 @@ export type Account = {
   balanceUpdatedAt: Scalars['DateTime']['output'];
   /** Part of free to spend. Where pay lands always counts; other accounts can be switched in or out. */
   counts: Scalars['Boolean']['output'];
-  /** What moved its balance since its history started, newest first */
+  /** What moved its balance since its history started, newest first: up to 200 */
   history: Array<AccountChange>;
   /** The years it has changes in, newest first, for paging through its history by year */
   historyYears: Array<Scalars['Int']['output']>;
@@ -46,7 +46,6 @@ export type Account = {
  * to a bank.
  */
 export type AccountHistoryArgs = {
-  limit?: InputMaybe<Scalars['Int']['input']>;
   year?: InputMaybe<Scalars['Int']['input']>;
 };
 
@@ -173,7 +172,6 @@ export type Budget = {
   recurringPayments: Array<RecurringPayment>;
   reminderSettings: ReminderSettings;
   reminderStates: Array<ReminderState>;
-  user: Maybe<User>;
 };
 
 /** An account made with the budget. Payments set up alongside it name it by its key. */
@@ -376,6 +374,11 @@ export type LeftOverPaymentInput = {
 export type LogDebtOverpaymentInput = {
   /** Paid on top of the usual payments; no more than is left to pay */
   amount: Scalars['Float']['input'];
+  /**
+   * The debt's balance as the app has it. If it's changed since, nothing is paid, so sending the
+   * same request twice pays once.
+   */
+  balance: Scalars['Float']['input'];
   budgetId: Scalars['ID']['input'];
   /** The recurring payment tracked as a debt */
   recurringPaymentId: Scalars['ID']['input'];
@@ -667,7 +670,6 @@ export type NonWorkingDay = 'BEFORE' | 'NEXT' | 'ON_DAY';
 export type Note = {
   __typename: 'Note';
   body: Scalars['String']['output'];
-  budget: Scalars['ID']['output'];
   color: NoteColor;
   createdAt: Scalars['DateTime']['output'];
   /** A day the note is about, e.g. an MOT */
@@ -701,7 +703,6 @@ export type OneOffPayment = {
   /** The account it goes out of, or comes into. Null: the one pay lands in. */
   account: Maybe<Scalars['ID']['output']>;
   amount: Scalars['Float']['output'];
-  budget: Scalars['ID']['output'];
   category: PaymentCategory;
   dueDate: Scalars['Date']['output'];
   /** When the reminder before it's due goes off */
@@ -761,7 +762,6 @@ export type Payday = {
   __typename: 'Payday';
   /** Whose bank holidays a payday moves back off, along with weekends */
   bankHolidayRegion: Maybe<BankHolidayRegion>;
-  budget: Scalars['ID']['output'];
   /** For SET_DAY: the day of the month, 1 to 31 */
   dayOfMonth: Maybe<Scalars['Int']['output']>;
   /**
@@ -863,8 +863,6 @@ export type PaymentRecord = {
    * markPaymentsUnpaid, an overpayment with undoDebtOverpayment
    */
   open: Scalars['Boolean']['output'];
-  /** What it added to the savings account the payment pays into */
-  transfer: Maybe<PaymentRecordTransfer>;
 };
 
 export type PaymentRecordDebt = {
@@ -877,12 +875,6 @@ export type PaymentRecordDebt = {
 };
 
 export type PaymentRecordKind = 'BALANCE_SET' | 'OVERPAYMENT' | 'PAID' | 'SKIPPED';
-
-export type PaymentRecordTransfer = {
-  __typename: 'PaymentRecordTransfer';
-  account: Scalars['ID']['output'];
-  amount: Scalars['Float']['output'];
-};
 
 export type PaymentType = 'EXPENSE' | 'INCOME';
 
@@ -921,7 +913,6 @@ export type RecurringPayment = {
   /** The account it goes out of, or an income goes into. Null: the one pay lands in. */
   account: Maybe<Scalars['ID']['output']>;
   amount: Scalars['Float']['output'];
-  budget: Scalars['ID']['output'];
   category: PaymentCategory;
   /** Set when it's paying off a loan or card; only ever on an expense */
   debt: Maybe<Debt>;
@@ -931,7 +922,7 @@ export type RecurringPayment = {
   frequency: PaymentFrequency;
   /**
    * Everything that's happened to it, newest first: pays, skips, overpayments and debt balances
-   * set by hand. Records from before the current cycle can't be undone.
+   * set by hand. Up to 200. Records from before the current cycle can't be undone.
    */
   history: Array<PaymentRecord>;
   /** The years it has records in, newest first, for paging through its history by year */
@@ -973,7 +964,6 @@ export type RecurringPayment = {
 };
 
 export type RecurringPaymentHistoryArgs = {
-  limit?: InputMaybe<Scalars['Int']['input']>;
   year?: InputMaybe<Scalars['Int']['input']>;
 };
 
