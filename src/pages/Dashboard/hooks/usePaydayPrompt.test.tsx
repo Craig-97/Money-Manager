@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import * as dates from '~/lib/dates';
 import { apiDate } from '~/test/dates';
-import { freshBudget } from '~/test/fakeApi';
+import { createFakeApi, DEFAULT_USER, freshBudget } from '~/test/fakeApi';
 import { renderApp } from '~/test/renderApp';
 
 vi.mock('~/lib/dates', async importOriginal => ({
@@ -28,13 +28,9 @@ const holdBankHolidays = () => {
 };
 
 // Paid on the last working day, with the cycle started on Friday 27 November
-const renderStarted = () => {
-  const budget = freshBudget();
-  return renderApp({
-    route: '/dashboard',
-    budget: { ...budget, cycleStartedOn: apiDate('2026-11-27') }
-  });
-};
+const startedBudget = () => ({ ...freshBudget(), cycleStartedOn: apiDate('2026-11-27') });
+
+const renderStarted = () => renderApp({ route: '/dashboard', budget: startedBudget() });
 
 describe('payday prompt and bank holidays', () => {
   // Only Date is faked, so timers and user events run as normal
@@ -78,6 +74,23 @@ describe('payday prompt and bank holidays', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Back to dashboard' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('has the tour’s welcome wait for them too, so it can’t come up just before the prompt', async () => {
+    const giveBankHolidays = holdBankHolidays();
+    const api = createFakeApi({
+      budget: startedBudget(),
+      user: { ...DEFAULT_USER, tourSeen: false }
+    });
+    renderApp({ route: '/dashboard', api, cacheUser: false });
+
+    await screen.findByRole('group', { name: 'How free to spend is worked out' });
+    await waitFor(() => expect(api.callsTo('CurrentUser')).toHaveLength(1));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await giveBankHolidays(SCOTLAND);
+
+    expect(await screen.findByRole('dialog', { name: 'You’re all set up' })).toBeInTheDocument();
   });
 
   it('comes up on payday in an app left open overnight', async () => {
