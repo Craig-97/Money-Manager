@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, screen, within } from '@testing-library/react';
 import { usePrefsStore } from '~/state/prefs';
+import { apiDate } from '~/test/dates';
 import { DEFAULT_BUDGET, DEFAULT_PASSWORD, freshBudget } from '~/test/fakeApi';
 import { renderApp } from '~/test/renderApp';
 
@@ -393,5 +394,52 @@ describe('the calendar feed', () => {
       { input: { budgetId: 'budget-1', enabled: true } },
       { input: { budgetId: 'budget-1', debtFree: true } }
     ]);
+  });
+});
+
+describe('changing the payday schedule partway through a cycle', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-22T09:00:00'));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const renderMidCycle = () =>
+    renderApp({
+      route: '/profile',
+      budget: freshBudget({ cycleStartedOn: apiDate('2026-11-30') })
+    });
+
+  it('says when the next payday will be before saving', async () => {
+    const { user } = renderMidCycle();
+    const payday = await section('Payday');
+    expect(payday).toHaveTextContent('A new schedule starts from your next payday.');
+
+    await user.click(within(payday).getByRole('radio', { name: /Set day/ }));
+    const day = within(payday).getByLabelText('Day of month');
+    await user.type(day, '15');
+    expect(payday).toHaveTextContent(
+      'Your current cycle carries on. Your next payday changes from Thu 31 Dec to Fri 15 Jan 2027.'
+    );
+
+    await user.clear(day);
+    await user.type(day, '31');
+    expect(payday).toHaveTextContent('Your next payday stays Thu 31 Dec.');
+  });
+
+  it("doesn't ask to start a cycle for a payday that never came", async () => {
+    const { user, router } = renderMidCycle();
+    const payday = await section('Payday');
+    await user.click(within(payday).getByRole('radio', { name: /Set day/ }));
+    await user.type(within(payday).getByLabelText('Day of month'), '15');
+    await user.click(within(payday).getByRole('button', { name: 'Save changes' }));
+    await screen.findByText('Payday settings saved');
+
+    await act(() => router.navigate('/dashboard'));
+    const tile = await screen.findByRole('region', { name: 'Next payday' });
+    expect(tile).toHaveTextContent('15 Jan');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

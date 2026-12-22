@@ -148,6 +148,7 @@ export interface FakePayday {
   firstPayDate?: string | null;
   bankHolidayRegion?: string | null;
   overrides?: { for: string; date: string }[];
+  scheduleChange?: { on: string; lastPayday: string } | null;
 }
 
 // An account besides the budget's first one, which is its bankBalance and currentAccount
@@ -1489,7 +1490,14 @@ export const createFakeApi = ({
         id: current.payday?.id ?? 'payday-new',
         ...input,
         firstPayDate: input.firstPayDate ? fromInput(input.firstPayDate) : null,
-        overrides: current.payday?.overrides ?? []
+        overrides: current.payday?.overrides ?? [],
+        // As the API: the current cycle keeps its start
+        scheduleChange: current.cycleStartedOn
+          ? {
+              on: toIsoDate(startOfToday()),
+              lastPayday: toIsoDate(fromApiDate(current.cycleStartedOn)!)
+            }
+          : null
       };
       return { payday: current.payday, success: true };
     },

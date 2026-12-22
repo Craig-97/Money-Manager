@@ -15,6 +15,7 @@ import { allowedRules, REGIONS, ruleDescription, RULES, usesWeekday, WEEKDAYS } 
 import { usePaydaySettings } from '../../../hooks';
 import { PaydayDateEditor } from '../PaydayDateEditor';
 import { FREQUENCIES } from '../paydayOptions';
+import { PaydaySaveHelp } from '../PaydaySaveHelp';
 import { SaveFooter } from '../SaveFooter';
 import { SECTION_ICONS } from '../sectionIcons';
 import { helpClasses } from '../settingsClasses';
@@ -37,7 +38,13 @@ export const PaydaySection = ({ budget }: { budget: Budget }) => {
       onSubmit={payday.save}
       footer={
         <SaveFooter
-          help="Your current cycle moves to match straight away. A single moved payday clears itself once it has passed."
+          help={
+            payday.nextPayday ? (
+              <PaydaySaveHelp {...payday.nextPayday} today={payday.today} />
+            ) : (
+              'A new schedule starts from your next payday. A single moved payday clears itself once it has passed.'
+            )
+          }
           disabled={!payday.isDirty}
           loading={payday.saving}
         />

@@ -4,7 +4,9 @@ import { UpdatePaydayDocument } from '~/graphql/generated';
 import { useBankHolidays } from '~/hooks/useBankHolidays';
 import { Budget } from '~/hooks/useBudget';
 import { useToday } from '~/hooks/useToday';
+import { addDays, fromApiDate, isSameDay } from '~/lib/dates';
 import {
+  getNextPaydays,
   paydayErrors,
   PaydayValues,
   toPaydayConfig,
@@ -36,6 +38,26 @@ export const usePaydaySettings = (budget: Budget) => {
   const isDirty = (Object.keys(values) as (keyof PaydayValues)[]).some(
     key => values[key] !== saved[key]
   );
+  // Once today's cycle has started, the payday it started on is behind us
+  const startedOn = fromApiDate(budget.cycleStartedOn);
+  const nextFrom = startedOn && isSameDay(startedOn, today) ? addDays(today, 1) : today;
+  const savedHolidays = useBankHolidays(budget.payday?.bankHolidayRegion);
+  // The next payday as saved and as the form has it, for what saving will change
+  const nextPayday =
+    isDirty && valid && budget.payday
+      ? {
+          from: getNextPaydays(budget.payday, {
+            holidays: savedHolidays,
+            from: nextFrom,
+            count: 1
+          })[0],
+          to: getNextPaydays(toPaydayConfig(values, budget.payday.overrides), {
+            holidays,
+            from: nextFrom,
+            count: 1
+          })[0]
+        }
+      : null;
   const dates = usePaydayDates({ paydayId: budget.payday?.id, preview, locked: isDirty });
 
   const save = async () => {
@@ -60,6 +82,8 @@ export const usePaydaySettings = (budget: Budget) => {
     // Errors show once they've tried to save
     errors: submitted ? errors : {},
     preview,
+    nextPayday,
+    today,
     saving,
     isDirty,
     dates,

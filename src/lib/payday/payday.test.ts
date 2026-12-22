@@ -257,3 +257,57 @@ describe('paidText', () => {
     expect(paidText(null)).toBe('Paid monthly · last working day');
   });
 });
+
+describe('a schedule changed partway through a cycle', () => {
+  const holidays = new Set(['2026-11-30', '2026-12-25', '2026-12-28', '2027-01-01']);
+  const change = { on: '2026-12-22', lastPayday: '2026-11-27' };
+
+  it('keeps the start of the cycle and moves the next payday', () => {
+    const the15th: PaydayConfig = { frequency: 'MONTHLY', type: 'SET_DAY', dayOfMonth: 15 };
+    // Applied to the past, the 15th would start a cycle for a payday that never came
+    expect(cycle(the15th, { today: '2026-12-22', holidays }).start).toBe('2026-12-15');
+    expect(
+      cycle({ ...the15th, scheduleChange: change }, { today: '2026-12-22', holidays })
+    ).toEqual({ start: '2026-11-27', end: '2027-01-15', isPayday: false });
+  });
+
+  it('finds the start however long ago it was', () => {
+    const yearly = { on: '2026-12-22', lastPayday: '2026-01-30' };
+    expect(
+      cycle(
+        { frequency: 'WEEKLY', type: 'SET_WEEKDAY', weekday: 'FRIDAY', scheduleChange: yearly },
+        { today: '2026-12-22' }
+      )
+    ).toMatchObject({ start: '2026-01-30', end: '2026-12-25' });
+  });
+
+  it('counts only the paydays since the change', () => {
+    const weekly: PaydayConfig = {
+      frequency: 'WEEKLY',
+      type: 'SET_WEEKDAY',
+      weekday: 'FRIDAY',
+      scheduleChange: change
+    };
+    const since = (upTo: string) =>
+      countPaydays(weekly, {
+        holidays: NO_HOLIDAYS,
+        after: day('2026-11-27'),
+        upTo: day(upTo)
+      });
+    expect(since('2026-12-22')).toBe(0);
+    expect(since('2027-01-01')).toBe(2);
+  });
+
+  it('runs as usual from the next payday', () => {
+    const lastDay: PaydayConfig = {
+      frequency: 'MONTHLY',
+      type: 'LAST_DAY',
+      scheduleChange: change
+    };
+    expect(cycle(lastDay, { today: '2026-12-31', holidays })).toEqual({
+      start: '2026-12-31',
+      end: '2027-01-29',
+      isPayday: true
+    });
+  });
+});

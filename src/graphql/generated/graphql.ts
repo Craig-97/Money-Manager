@@ -695,6 +695,7 @@ export type BudgetQuery = {
       firstPayDate: string | null;
       bankHolidayRegion: Types.BankHolidayRegion | null;
       overrides: Array<{ __typename: 'PaydayOverride'; for: string; date: string }>;
+      scheduleChange: { __typename: 'PaydayScheduleChange'; on: string; lastPayday: string } | null;
     } | null;
     recurringPayments: Array<{
       __typename: 'RecurringPayment';
@@ -828,6 +829,7 @@ export type BudgetFieldsFragment = {
     firstPayDate: string | null;
     bankHolidayRegion: Types.BankHolidayRegion | null;
     overrides: Array<{ __typename: 'PaydayOverride'; for: string; date: string }>;
+    scheduleChange: { __typename: 'PaydayScheduleChange'; on: string; lastPayday: string } | null;
   } | null;
   recurringPayments: Array<{
     __typename: 'RecurringPayment';
@@ -967,6 +969,11 @@ export type CreateBudgetMutation = {
         firstPayDate: string | null;
         bankHolidayRegion: Types.BankHolidayRegion | null;
         overrides: Array<{ __typename: 'PaydayOverride'; for: string; date: string }>;
+        scheduleChange: {
+          __typename: 'PaydayScheduleChange';
+          on: string;
+          lastPayday: string;
+        } | null;
       } | null;
       recurringPayments: Array<{
         __typename: 'RecurringPayment';
@@ -1632,6 +1639,7 @@ export type PaydayFieldsFragment = {
   firstPayDate: string | null;
   bankHolidayRegion: Types.BankHolidayRegion | null;
   overrides: Array<{ __typename: 'PaydayOverride'; for: string; date: string }>;
+  scheduleChange: { __typename: 'PaydayScheduleChange'; on: string; lastPayday: string } | null;
 };
 
 export type SetPaydayOverrideMutationVariables = Exact<{
@@ -1653,6 +1661,7 @@ export type SetPaydayOverrideMutation = {
       firstPayDate: string | null;
       bankHolidayRegion: Types.BankHolidayRegion | null;
       overrides: Array<{ __typename: 'PaydayOverride'; for: string; date: string }>;
+      scheduleChange: { __typename: 'PaydayScheduleChange'; on: string; lastPayday: string } | null;
     } | null;
   };
 };
@@ -1675,6 +1684,7 @@ export type UpdatePaydayMutation = {
       firstPayDate: string | null;
       bankHolidayRegion: Types.BankHolidayRegion | null;
       overrides: Array<{ __typename: 'PaydayOverride'; for: string; date: string }>;
+      scheduleChange: { __typename: 'PaydayScheduleChange'; on: string; lastPayday: string } | null;
     } | null;
   };
 };
@@ -2277,6 +2287,17 @@ export const PaydayFieldsFragmentDoc = {
                 { kind: 'Field', name: { kind: 'Name', value: 'date' } }
               ]
             }
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'scheduleChange' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'on' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPayday' } }
+              ]
+            }
           }
         ]
       }
@@ -2646,6 +2667,17 @@ export const BudgetFieldsFragmentDoc = {
               selections: [
                 { kind: 'Field', name: { kind: 'Name', value: 'for' } },
                 { kind: 'Field', name: { kind: 'Name', value: 'date' } }
+              ]
+            }
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'scheduleChange' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'on' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPayday' } }
               ]
             }
           }
@@ -4520,6 +4552,17 @@ export const BudgetDocument = {
                 { kind: 'Field', name: { kind: 'Name', value: 'date' } }
               ]
             }
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'scheduleChange' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'on' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPayday' } }
+              ]
+            }
           }
         ]
       }
@@ -4905,6 +4948,17 @@ export const CreateBudgetDocument = {
               selections: [
                 { kind: 'Field', name: { kind: 'Name', value: 'for' } },
                 { kind: 'Field', name: { kind: 'Name', value: 'date' } }
+              ]
+            }
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'scheduleChange' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'on' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPayday' } }
               ]
             }
           }
@@ -6792,6 +6846,17 @@ export const SetPaydayOverrideDocument = {
                 { kind: 'Field', name: { kind: 'Name', value: 'date' } }
               ]
             }
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'scheduleChange' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'on' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPayday' } }
+              ]
+            }
           }
         ]
       }
@@ -6882,6 +6947,17 @@ export const UpdatePaydayDocument = {
               selections: [
                 { kind: 'Field', name: { kind: 'Name', value: 'for' } },
                 { kind: 'Field', name: { kind: 'Name', value: 'date' } }
+              ]
+            }
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'scheduleChange' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'on' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPayday' } }
               ]
             }
           }

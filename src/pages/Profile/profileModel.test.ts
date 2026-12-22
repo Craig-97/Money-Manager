@@ -23,7 +23,8 @@ describe('payday form', () => {
     weekday: null,
     firstPayDate: null,
     bankHolidayRegion: 'SCOTLAND' as const,
-    overrides: []
+    overrides: [],
+    scheduleChange: null
   };
 
   it('starts from the saved payday and saves only what the rule needs', () => {
