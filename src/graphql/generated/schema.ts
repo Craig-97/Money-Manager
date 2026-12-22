@@ -495,6 +495,7 @@ export type Mutation = {
   updateCurrentUser: UserResponse;
   updateNote: NoteResponse;
   updateOneOffPayment: OneOffPaymentResponse;
+  /** Changes the schedule from the next payday; the current cycle keeps its start */
   updatePayday: PaydayResponse;
   /** Save the signed-in user's theme and accent; whatever is left out stays as it is */
   updatePreferences: UserResponse;
@@ -773,6 +774,8 @@ export type Payday = {
   id: Scalars['ID']['output'];
   /** Paydays moved for one date only, soonest first */
   overrides: Array<PaydayOverride>;
+  /** Null when the schedule hasn't changed since setup */
+  scheduleChange: Maybe<PaydayScheduleChange>;
   type: PaydayType;
   /** For LAST_WEEKDAY and SET_WEEKDAY */
   weekday: Maybe<Weekday>;
@@ -808,6 +811,15 @@ export type PaydayResponse = {
   __typename: 'PaydayResponse';
   payday: Maybe<Payday>;
   success: Scalars['Boolean']['output'];
+};
+
+/** The last change to the schedule, which gives paydays from that day on */
+export type PaydayScheduleChange = {
+  __typename: 'PaydayScheduleChange';
+  /** The latest payday before the change, which the cycle then carried on from, YYYY-MM-DD */
+  lastPayday: Scalars['Date']['output'];
+  /** The day it changed, YYYY-MM-DD */
+  on: Scalars['Date']['output'];
 };
 
 export type PaydayType = 'LAST_DAY' | 'LAST_WEEKDAY' | 'SET_DAY' | 'SET_WEEKDAY';

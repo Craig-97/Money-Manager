@@ -138,11 +138,27 @@ const withOverrides = (paydays: Date[], config: PaydayConfig): PaydayDate[] => {
   });
 };
 
+/*
+ * Once the schedule has changed, its paydays before the change never came, so they're left out but
+ * for the last one the old schedule gave, which the current cycle runs from
+ */
+const sinceChange = (paydays: PaydayDate[], { scheduleChange }: PaydayConfig): PaydayDate[] => {
+  const changedOn = fromApiDate(scheduleChange?.on);
+  const lastPayday = fromApiDate(scheduleChange?.lastPayday);
+  if (!changedOn || !lastPayday) return paydays;
+  return [
+    { date: lastPayday, usual: null },
+    ...paydays.filter(({ date }) => date >= changedOn && !isSameDay(date, lastPayday))
+  ];
+};
+
 /* Every payday from a little before `from` to a little after `to`, in order */
 export const getPaydayDates = (config: PaydayConfig, range: PaydayRange): PaydayDate[] => {
   const paydays =
     config.frequency in DAYS_BETWEEN ? weeklyPaydays(config, range) : monthlyPaydays(config, range);
-  return withOverrides(paydays, config).sort((a, b) => a.date.getTime() - b.date.getTime());
+  return sinceChange(withOverrides(paydays, config), config).sort(
+    (a, b) => a.date.getTime() - b.date.getTime()
+  );
 };
 
 export const getPaydays = (config: PaydayConfig, range: PaydayRange): Date[] =>

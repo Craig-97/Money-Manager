@@ -143,9 +143,14 @@ export const monthRows = ({
   const last = new Date(today.getFullYear(), today.getMonth() + TABLE_MONTHS, 0);
   const paydays = getPaydayDates(payday, { holidays, from: first, to: last });
   const nominal = getPaydays(
-    { ...payday, overrides: [] },
+    { ...payday, overrides: [], scheduleChange: null },
     { holidays: new Set(), from: first, to: last }
   );
+  // A changed schedule leaves out its earlier paydays, so the two lists line up from their ends. The
+  // first is then the old schedule's last payday, which this schedule has no date for.
+  const leftOut = nominal.length - paydays.length;
+  const nominalAt = (index: number) =>
+    payday.scheduleChange && index === 0 ? undefined : nominal[index + leftOut];
   const monthKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}`;
   const byMonth = new Map<
     string,
@@ -153,7 +158,7 @@ export const monthRows = ({
   >();
   paydays.forEach(({ date: actual, usual }, index) => {
     if (!byMonth.has(monthKey(actual)))
-      byMonth.set(monthKey(actual), { actual, usual, nominal: nominal[index] });
+      byMonth.set(monthKey(actual), { actual, usual, nominal: nominalAt(index) });
   });
 
   const value = (i: number) => start + net * i + (afterPayday ? income : 0);

@@ -10,4 +10,8 @@ fragment PaydayFields on Payday {
     for
     date
   }
+  scheduleChange {
+    on
+    lastPayday
+  }
 }

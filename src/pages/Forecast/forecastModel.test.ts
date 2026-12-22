@@ -124,4 +124,44 @@ describe('monthRows', () => {
     expect(moved[2].movedBy).toBe('you');
     expect(moved[1].movedBy).toBeNull();
   });
+
+  it('has no payday in a month a new schedule skips, and still flags bank holidays after it', () => {
+    const changed = monthRows({
+      today: new Date(2026, 11, 22),
+      start: 9165,
+      net: 2600,
+      income: 3600,
+      afterPayday: false,
+      payday: {
+        frequency: 'MONTHLY',
+        type: 'SET_DAY',
+        dayOfMonth: 15,
+        scheduleChange: { on: '2026-12-22', lastPayday: '2026-11-27' }
+      },
+      holidays: new Set(['2027-01-15'])
+    });
+    expect(changed[0].payday).toBeNull();
+    expect(toIsoDate(changed[1].payday!)).toBe('2027-01-14');
+    expect(toIsoDate(changed[1].movedFrom!)).toBe('2027-01-15');
+    expect(changed[2]).toMatchObject({ movedFrom: null, movedBy: null });
+  });
+
+  it("doesn't flag the old schedule's last payday", () => {
+    const [december] = monthRows({
+      today: new Date(2026, 11, 10),
+      start: 9165,
+      net: 2600,
+      income: 3600,
+      afterPayday: false,
+      payday: {
+        frequency: 'MONTHLY',
+        type: 'SET_DAY',
+        dayOfMonth: 4,
+        scheduleChange: { on: '2026-12-10', lastPayday: '2026-12-01' }
+      },
+      holidays: new Set()
+    });
+    expect(toIsoDate(december.payday!)).toBe('2026-12-01');
+    expect(december.movedFrom).toBeNull();
+  });
 });
