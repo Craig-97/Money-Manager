@@ -151,7 +151,6 @@ export const usePaydayPrompt = ({
     return {
       account,
       value,
-      expected,
       // Sent only when it isn't what the API would leave it at, or interest was added: then it's
       // been checked, which clears the alert asking to
       changed:
@@ -248,7 +247,6 @@ export const usePaydayPrompt = ({
     income,
     // How many paydays that pay is from: more than one when paydays were missed
     paydays,
-    lastBalance,
     // The account pay lands in, which step 2 confirms
     paidIntoName: current?.name ?? 'Current account',
     // More than one account to spend from: step 3 is the others, not just savings

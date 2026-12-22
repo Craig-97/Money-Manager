@@ -1,5 +1,3 @@
-import { cn } from '~/lib/cn';
-
 interface PayoffChartProps {
   // What's left at the start and after each month, as things are and with the plan
   base: number[];
@@ -9,20 +7,12 @@ interface PayoffChartProps {
   // Under the chart on desktop: "Oct 2026 · £10,000" and the month the slower line ends
   startLabel?: string;
   endLabel?: string;
-  className?: string;
 }
 
 const HEIGHT = 160;
 
 /* The total left falling month by month: the plan as a solid line, as things are dashed */
-export const PayoffChart = ({
-  base,
-  plan,
-  label,
-  startLabel,
-  endLabel,
-  className
-}: PayoffChartProps) => {
+export const PayoffChart = ({ base, plan, label, startLabel, endLabel }: PayoffChartProps) => {
   const months = Math.max(base.length, plan.length, 2) - 1;
   const top = Math.max(base[0] ?? 0, plan[0] ?? 0, 1);
   const path = (series: number[]) =>
@@ -34,7 +24,7 @@ export const PayoffChart = ({
       .join(' ');
 
   return (
-    <div className={cn('flex flex-col gap-2', className)}>
+    <div className="flex flex-col gap-2">
       <svg
         role="img"
         aria-label={label}

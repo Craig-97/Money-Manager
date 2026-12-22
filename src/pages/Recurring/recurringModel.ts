@@ -186,8 +186,6 @@ export const categoryBreakdown = (payments: RecurringPayment[], period: Category
   };
 };
 
-export type CategoryBreakdown = ReturnType<typeof categoryBreakdown>;
-
 /* The accent faded towards the tile for each slice of the bar, so neighbours are told apart */
 const sliceColour = (index: number, count: number) => {
   const strength = count > 1 ? 100 - index * (66 / (count - 1)) : 100;

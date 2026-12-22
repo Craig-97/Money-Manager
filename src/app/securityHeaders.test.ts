@@ -56,3 +56,19 @@ describe('security headers', () => {
     expect(headers()['Permissions-Policy']).toBeDefined();
   });
 });
+
+describe('asset caching', () => {
+  it('keeps the hashed files for good, and never the page itself', () => {
+    const blocks = read('public/_headers').split(/\r?\n(?=\/)/);
+    const cached = blocks.filter(block => block.includes('Cache-Control'));
+    expect(cached).toHaveLength(1);
+    expect(cached[0]).toMatch(
+      /^\/assets\/\*\r?\n {2}Cache-Control: public, max-age=31536000, immutable/
+    );
+  });
+
+  it('answers a missing asset with a 404, before the fallback to index.html', () => {
+    const rules = read('public/_redirects').trim().split(/\r?\n/);
+    expect(rules.slice(-2)).toEqual(['/assets/* /404.html 404', '/* /index.html 200']);
+  });
+});

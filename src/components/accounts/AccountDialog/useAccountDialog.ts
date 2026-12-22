@@ -170,10 +170,8 @@ export const useAccountDialog = ({
     backToChooser,
     account,
     isPaidInto,
-    spending,
     // The type can't change on where pay lands: it has to stay an account to spend from
     canChangeKind: !isPaidInto,
-    canBePaidInto,
     // Where pay lands, with another account to spend from, shows its switch locked on
     showPaidInto: isPaidInto ? otherSpending.length > 0 : canBePaidInto,
     paidIntoMove,

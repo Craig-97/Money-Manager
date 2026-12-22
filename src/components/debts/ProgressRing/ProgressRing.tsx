@@ -4,11 +4,10 @@ interface ProgressRingProps {
   // 0 to 1
   share: number;
   size?: number;
-  className?: string;
 }
 
 /* How much is paid off, as a ring with the percentage in the middle */
-export const ProgressRing = ({ share, size = 96, className }: ProgressRingProps) => {
+export const ProgressRing = ({ share, size = 96 }: ProgressRingProps) => {
   const percent = Math.round(Math.min(Math.max(share, 0), 1) * 100);
   const stroke = size >= 80 ? 10 : 6;
   const radius = (size - stroke) / 2;
@@ -19,7 +18,7 @@ export const ProgressRing = ({ share, size = 96, className }: ProgressRingProps)
       role="img"
       aria-label={`${percent}% paid off`}
       style={{ width: size, height: size }}
-      className={cn('relative inline-flex shrink-0 items-center justify-center', className)}>
+      className="relative inline-flex shrink-0 items-center justify-center">
       <svg width={size} height={size} aria-hidden="true" className="absolute inset-0 -rotate-90">
         <circle
           cx={size / 2}

@@ -55,7 +55,6 @@ export const useRecurring = (budget: Budget) => {
     today,
     cycle,
     actions,
-    payments,
     // The ones paying off a loan or card, for the Debts card
     debts: payments.filter(isDebt),
     isEmpty: payments.length === 0,
