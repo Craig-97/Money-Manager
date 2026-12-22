@@ -8,17 +8,15 @@ const SIZES = {
 interface AvatarProps {
   initials: string;
   size?: keyof typeof SIZES;
-  className?: string;
 }
 
 /* Initials in an accent circle. Decorative: the link or button around it carries the name. */
-export const Avatar = ({ initials, size = 'md', className }: AvatarProps) => (
+export const Avatar = ({ initials, size = 'md' }: AvatarProps) => (
   <span
     aria-hidden="true"
     className={cn(
       'inline-flex shrink-0 items-center justify-center rounded-full bg-accent-soft font-bold text-accent-text',
-      SIZES[size],
-      className
+      SIZES[size]
     )}>
     {initials}
   </span>

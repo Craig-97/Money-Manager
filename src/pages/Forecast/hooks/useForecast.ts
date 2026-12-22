@@ -55,7 +55,6 @@ export const useForecast = (budget: Budget) => {
     // "October 2027", the month the 12-month projection reaches
     yearLabel: formatLongMonthYear(inAYear),
     summary,
-    payday: budget.payday,
     income,
     recurring,
     spend,

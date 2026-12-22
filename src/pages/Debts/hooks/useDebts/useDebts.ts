@@ -27,7 +27,6 @@ export const useDebts = (budget: Budget) => {
 
   return {
     today,
-    cycle,
     debts,
     sorted,
     // The desktop table's page of debts

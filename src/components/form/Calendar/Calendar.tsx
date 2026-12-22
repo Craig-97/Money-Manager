@@ -1,6 +1,5 @@
 import { DayPicker, Matcher } from '@daypicker/react';
 import { enGB } from '@daypicker/react/locale';
-import { cn } from '~/lib/cn';
 import { startOfToday } from '~/lib/dates';
 import { CalendarChevron } from './CalendarChevron';
 
@@ -14,7 +13,6 @@ interface CalendarProps {
   modifiers?: Record<string, Matcher | Matcher[]>;
   modifierClasses?: Record<string, string>;
   autoFocus?: boolean;
-  className?: string;
 }
 
 const narrowWeekday = new Intl.DateTimeFormat('en-GB', { weekday: 'narrow' });
@@ -38,8 +36,7 @@ export const Calendar = ({
   disabled,
   modifiers,
   modifierClasses,
-  autoFocus,
-  className
+  autoFocus
 }: CalendarProps) => (
   <DayPicker
     mode="single"
@@ -57,7 +54,7 @@ export const Calendar = ({
     autoFocus={autoFocus}
     formatters={{ formatWeekdayName: date => narrowWeekday.format(date) }}
     classNames={{
-      root: cn('relative', className),
+      root: 'relative',
       months: 'relative',
       month_caption: 'flex h-10 items-center justify-center',
       caption_label: 'text-sm font-bold',

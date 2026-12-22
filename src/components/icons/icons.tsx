@@ -187,13 +187,6 @@ export const PaydayIcon = (props: IconProps) => (
   </Svg>
 );
 
-export const SquareCheckIcon = (props: IconProps) => (
-  <Svg {...props}>
-    <rect x="3" y="3" width="18" height="18" rx="5" />
-    <path d="M8 12l3 3 5-6" />
-  </Svg>
-);
-
 export const CheckIcon = (props: IconProps) => (
   <Svg strokeWidth={2.5} {...props}>
     <path d="M20 6L9 17l-5-5" />

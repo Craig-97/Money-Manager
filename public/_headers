@@ -1,5 +1,5 @@
-# Netlify applies these to every file it serves. Responses proxied to the API (/graphql, /cal) keep
-# the API's own headers.
+# Netlify applies the first block to every file it serves, and the second to the app's built files.
+# Responses proxied to the API (/graphql, /cal) keep the API's own headers.
 #
 # The Content-Security-Policy-Report-Only policy only reports what it would block, to the browser
 # console, until it has been watched in use and moved to Content-Security-Policy. frame-ancestors
@@ -14,3 +14,9 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
   Content-Security-Policy: frame-ancestors 'none'
   Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'sha256-SVy5FfeyW4M3UNi5etRaGXfcZ6KD1Ws6I+LNVUCxZyQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://craigs-money-manager-api.onrender.com https://www.gov.uk; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'
+
+# Files in /assets have their contents' hash in their names, so a browser can keep them: a
+# change is a new name. For 30 days rather than a year, as Netlify sends this with a missing file's
+# 404 too, and a deploy that's undone and put back would need that file again.
+/assets/*
+  Cache-Control: public, max-age=2592000, immutable
