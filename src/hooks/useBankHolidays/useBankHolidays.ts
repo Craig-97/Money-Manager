@@ -7,7 +7,8 @@ const NONE: BankHolidays = new Set();
 
 /*
  * The region's bank holidays, for moving paydays off them. Paydays are worked out from weekends
- * alone until they load, which only changes anything in a week with a bank holiday.
+ * alone until they load, which only changes anything in a week with a bank holiday. Anything
+ * decided once from a payday waits for `loaded`, which is also true once loading them has failed.
  */
 export const useBankHolidays = (region: BankHolidayRegion | null | undefined) => {
   const [loaded, setLoaded] = useState<{ region: string; holidays: BankHolidays } | null>(null);
@@ -23,5 +24,6 @@ export const useBankHolidays = (region: BankHolidayRegion | null | undefined) =>
     };
   }, [region]);
 
-  return loaded && loaded.region === region ? loaded.holidays : NONE;
+  const current = loaded?.region === region ? loaded : null;
+  return { holidays: current?.holidays ?? NONE, loaded: !region || current !== null };
 };

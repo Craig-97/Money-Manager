@@ -25,7 +25,7 @@ export const usePaydaySettings = (budget: Budget) => {
   const [submitted, setSubmitted] = useState(false);
   // What was last saved, so the form knows when it has changed
   const [saved, setSaved] = useState(values);
-  const holidays = useBankHolidays(values.region);
+  const { holidays } = useBankHolidays(values.region);
 
   const errors = paydayErrors(values);
   const valid = !errors.dayOfMonth && !errors.firstPayDate;
@@ -41,7 +41,7 @@ export const usePaydaySettings = (budget: Budget) => {
   // Once today's cycle has started, the payday it started on is behind us
   const startedOn = fromApiDate(budget.cycleStartedOn);
   const nextFrom = startedOn && isSameDay(startedOn, today) ? addDays(today, 1) : today;
-  const savedHolidays = useBankHolidays(budget.payday?.bankHolidayRegion);
+  const { holidays: savedHolidays } = useBankHolidays(budget.payday?.bankHolidayRegion);
   // The next payday as saved and as the form has it, for what saving will change
   const nextPayday =
     isDirty && valid && budget.payday
