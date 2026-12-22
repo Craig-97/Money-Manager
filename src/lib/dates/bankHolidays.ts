@@ -5,6 +5,8 @@ const BANK_HOLIDAYS_API = 'https://www.gov.uk/bank-holidays.json';
 const STORAGE_KEY = 'mm-bank-holidays';
 // gov.uk publishes them a year or two ahead, so a week-old copy is fine
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+// The payday prompt waits for them, so a slow gov.uk can't hold it back for long
+const TIMEOUT_MS = 5000;
 
 // gov.uk's names for the regions
 const REGION_KEYS: Record<BankHolidayRegion, string> = {
@@ -33,7 +35,7 @@ const fetchAll = async (): Promise<AllRegions> => {
   const stored = readStored();
   if (stored) return stored;
 
-  const response = await fetch(BANK_HOLIDAYS_API);
+  const response = await fetch(BANK_HOLIDAYS_API, { signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!response.ok) throw new Error(`Bank holidays request failed: ${response.status}`);
   const data = (await response.json()) as AllRegions;
   try {

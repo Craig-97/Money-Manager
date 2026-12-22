@@ -8,6 +8,7 @@ export const usePaydayExample = () => {
   const [example] = useState(() => paydayExample(startOfToday()));
   return usePaydayPrompt({
     ...example,
+    holidaysLoaded: true,
     today: example.cycle.start,
     // Nothing in an example is ever saved, but it shows as paid as the real one does
     markPaid: async () => true
