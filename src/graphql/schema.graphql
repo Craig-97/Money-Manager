@@ -246,7 +246,6 @@ enum LeftOverOutcome {
 
 type Budget {
   id: ID!
-  user: User
 
   """
   The bank balance on the dashboard: the accounts that count in free to spend, added up
@@ -401,6 +400,12 @@ input LogDebtOverpaymentInput {
 
   """Paid on top of the usual payments; no more than is left to pay"""
   amount: Float!
+
+  """
+  The debt's balance as the app has it. If it's changed since, nothing is paid, so sending the
+  same request twice pays once.
+  """
+  balance: Float!
 }
 
 """
@@ -580,12 +585,11 @@ type Account {
   """When the balance was last typed in"""
   balanceUpdatedAt: DateTime!
 
-  """What moved its balance since its history started, newest first"""
+  """
+  What moved its balance since its history started, newest first: up to 200
+  """
   history(
-    """The latest this many (up to 200; 50 by default)"""
-    limit: Int
-
-    """Every change of one year instead"""
+    """Only the changes of one year"""
     year: Int
   ): [AccountChange!]!
 
@@ -692,7 +696,6 @@ type AccountResponse {
 
 type OneOffPayment {
   id: ID!
-  budget: ID!
   name: String!
   amount: Float!
   dueDate: Date!
@@ -824,7 +827,6 @@ enum NonWorkingDay {
 
 type RecurringPayment {
   id: ID!
-  budget: ID!
   name: String!
   amount: Float!
   category: PaymentCategory!
@@ -847,13 +849,10 @@ type RecurringPayment {
 
   """
   Everything that's happened to it, newest first: pays, skips, overpayments and debt balances
-  set by hand. Records from before the current cycle can't be undone.
+  set by hand. Up to 200. Records from before the current cycle can't be undone.
   """
   history(
-    """The latest this many (up to 200; 50 by default)"""
-    limit: Int
-
-    """Every record of one year instead: those whose last date falls in it"""
+    """Only the records of one year: those whose last date falls in it"""
     year: Int
   ): [PaymentRecord!]!
 
@@ -973,20 +972,12 @@ type PaymentRecord {
   """What it did to a debt, when the payment is one"""
   debt: PaymentRecordDebt
 
-  """What it added to the savings account the payment pays into"""
-  transfer: PaymentRecordTransfer
-
   """
   Still in the current cycle, so it can be undone: the latest pay or skip with
   markPaymentsUnpaid, an overpayment with undoDebtOverpayment
   """
   open: Boolean!
   createdAt: DateTime!
-}
-
-type PaymentRecordTransfer {
-  account: ID!
-  amount: Float!
 }
 
 type PaymentRecordDebt {
@@ -1121,7 +1112,6 @@ enum NoteRepeat {
 
 type Note {
   id: ID!
-  budget: ID!
   body: String!
   color: NoteColor!
 
@@ -1216,7 +1206,6 @@ type PaydayOverride {
 
 type Payday {
   id: ID!
-  budget: ID!
   frequency: PayFrequency!
   type: PaydayType!
 
