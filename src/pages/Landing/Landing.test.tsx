@@ -85,7 +85,10 @@ describe('landing', () => {
     const { user } = renderApp({ route: '/', session: null });
 
     const nav = await screen.findByRole('navigation', { name: 'Main' });
-    expect(root).toHaveClass('motion-safe:scroll-smooth', 'scroll-pt-21', 'md:scroll-pt-24');
+    // Added by an effect, which can run just after the page is on screen
+    await waitFor(() =>
+      expect(root).toHaveClass('motion-safe:scroll-smooth', 'scroll-pt-21', 'md:scroll-pt-24')
+    );
     await user.click(within(nav).getByRole('link', { name: 'Sign in' }));
 
     await waitFor(() => expect(nav).not.toBeInTheDocument());
