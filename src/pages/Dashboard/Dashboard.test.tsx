@@ -440,9 +440,9 @@ describe('one-offs due after payday', () => {
     within(screen.getByRole('table', { name: 'Payments' }))
       .getAllByRole('row')
       .slice(1)
-      .map(row => /After payday$|Netflix|Refund|Gift|Bonus/.exec(row.textContent ?? '')?.[0]);
+      .map(row => /Netflix|Refund|Gift|Bonus/.exec(row.textContent ?? '')?.[0]);
 
-  it('lists them under After payday, and takes money out off free to spend now', async () => {
+  it('lists them in Upcoming, and takes money out off free to spend now', async () => {
     const { user } = renderDashboard(giftBudget());
 
     // £1,000 less Netflix £20 and the gift £100, plus the £50 refund. The bonus isn't there yet.
@@ -453,15 +453,17 @@ describe('one-offs due after payday', () => {
     expect(within(sum).getByText('1 one-off after payday')).toBeInTheDocument();
 
     expect(screen.getByRole('radio', { name: /^Upcoming/ })).toHaveAccessibleName(/4/);
-    expect(screen.getByRole('heading', { name: 'After payday' })).toBeInTheDocument();
+    // The Due column says so, so there's no heading as on a phone
+    expect(screen.queryByRole('heading', { name: 'After payday' })).not.toBeInTheDocument();
+    expect(screen.getAllByText('After payday')).toHaveLength(2);
     expect(screen.getByText('General · Not counted yet')).toBeInTheDocument();
     expect(screen.getByText('2 payments before payday · Fri 30 Oct · 2 after')).toBeInTheDocument();
-    expect(rowNames().slice(2)).toEqual(['After payday', 'Gift', 'Bonus']);
+    expect(rowNames().slice(2)).toEqual(['Gift', 'Bonus']);
 
-    // Largest first, they still stay together at the end
+    // Sorted in with the rest
     await user.click(screen.getByRole('button', { name: /^Sort/ }));
     await user.click(await screen.findByRole('menuitemradio', { name: /Amount/ }));
-    expect(rowNames()).toEqual(['Refund', 'Netflix', 'After payday', 'Bonus', 'Gift']);
+    expect(rowNames()).toEqual(['Bonus', 'Gift', 'Refund', 'Netflix']);
   });
 
   it('shows them apart from what is due before payday on a phone', async () => {

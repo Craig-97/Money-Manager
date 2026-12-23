@@ -1,12 +1,10 @@
-import { Fragment } from 'react';
 import { TablePager } from '~/components/paging';
 import { PaymentsTile, PaymentTableHead } from '~/components/payments';
 import { TableBody, TableFoot } from '~/components/table';
 import { SegmentedControl } from '~/components/ui';
 import { formatShortDate } from '~/lib/dates';
-import { firstAfterPayday, PaymentTab, tabOptions } from '../../../dashboardModel';
+import { PaymentTab, tabOptions } from '../../../dashboardModel';
 import { Dashboard, PAYMENTS_TITLE_ID } from '../../../hooks';
-import { AfterPaydayHeading } from '../AfterPaydayHeading';
 import { dashboardColumns } from '../dashboardColumns';
 import { DashboardRow } from '../DashboardRow';
 import { EmptyPayments } from '../EmptyPayments';
@@ -31,7 +29,6 @@ const HEADINGS: Record<PaymentTab, [string, string, string]> = {
 export const DashboardTable = ({ dashboard }: { dashboard: Dashboard }) => {
   const { tab, setTab, listed, table, sort, setSort, cycle, today } = dashboard;
   const add = useAddForTab(tab);
-  const afterPayday = firstAfterPayday(table.rows, { tab, cycle });
   const [typeHeading, middleHeading, lastHeading] = HEADINGS[tab];
 
   return (
@@ -69,10 +66,7 @@ export const DashboardTable = ({ dashboard }: { dashboard: Dashboard }) => {
           <>
             <TableBody>
               {table.rows.map(payment => (
-                <Fragment key={payment.id}>
-                  {payment === afterPayday ? <AfterPaydayHeading inTable /> : null}
-                  <DashboardRow payment={payment} dashboard={dashboard} />
-                </Fragment>
+                <DashboardRow key={payment.id} payment={payment} dashboard={dashboard} />
               ))}
             </TableBody>
             <TableFoot
