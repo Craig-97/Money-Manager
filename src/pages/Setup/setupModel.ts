@@ -333,13 +333,17 @@ export const summariseFirstCycle = (
   let oneOffsNet = 0;
   let oneOffsDueCount = 0;
   let oneOffsCounted = 0;
+  let oneOffsLaterCount = 0;
   for (const { input } of values.oneOffs) {
     const date = parseIsoDate(input.dueDate);
     if (!date || date < today) continue;
     const effect = effectOf(input);
     if (date < cycleEnd) oneOffsDueCount++;
-    // After payday, money out counts now and money in waits, as on the dashboard
-    else if (input.type === 'INCOME') continue;
+    else {
+      oneOffsLaterCount++;
+      // Money out counts now and money in waits, as on the dashboard
+      if (input.type === 'INCOME') continue;
+    }
     oneOffsCounted++;
     oneOffsNet += effect;
     if (effect < 0) goingOut -= effect;
@@ -366,7 +370,9 @@ export const summariseFirstCycle = (
     oneOffsNet,
     // Due before payday
     oneOffsDueCount,
-    // Those, and money out after payday: what oneOffsNet adds up
+    // Due after it, money in and out
+    oneOffsLaterCount,
+    // The ones due, and money out after payday: what oneOffsNet adds up
     oneOffsCounted,
     goingOut,
     comingIn,

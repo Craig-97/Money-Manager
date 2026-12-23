@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import { createFakeApi, freshBudget } from '~/test/fakeApi';
 import { findPageHeading } from '~/test/queries';
@@ -12,6 +12,9 @@ type User = ReturnType<typeof renderApp>['user'];
 const cont = (user: User) => user.click(screen.getByRole('button', { name: 'Continue' }));
 
 describe('setup', () => {
+  // For the test that pins today
+  afterEach(() => vi.useRealTimers());
+
   it('asks for take-home pay before moving on', async () => {
     const { user } = renderSetup();
 
@@ -200,6 +203,43 @@ describe('setup', () => {
     expect(await findPageHeading('Dashboard')).toBeInTheDocument();
     // It opens with the budget setup saved, rather than loading it again
     expect(api.callsTo('Budget')).toHaveLength(0);
+  });
+
+  it('says which one-offs are after payday, and that money out already counts', async () => {
+    // Paid on the last working day, so the first cycle ends Fri 30 Oct
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-10-02T09:00:00'));
+    const { user } = renderSetup();
+
+    await user.type(await screen.findByLabelText('Take-home pay per month'), '3600');
+    await cont(user);
+    await user.type(await screen.findByLabelText('Balance now'), '1000');
+    await cont(user);
+    await cont(user);
+
+    const add = async (name: string, { income }: { income: boolean }) => {
+      await user.click(await screen.findByRole('button', { name: 'Add a one-off payment' }));
+      const dialog = await screen.findByRole('dialog', { name: 'Add one-off payment' });
+      if (income) await user.click(within(dialog).getByRole('button', { name: 'Income' }));
+      await user.type(within(dialog).getByLabelText('Name'), name);
+      await user.type(within(dialog).getByLabelText('Amount'), '100');
+      await user.click(within(dialog).getByLabelText('Due date'));
+      await user.click(await screen.findByRole('button', { name: /next month/i }));
+      await user.click(await screen.findByRole('button', { name: 'Friday, 20 November 2026' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Add payment' }));
+      expect(await screen.findByText(name)).toBeInTheDocument();
+    };
+    await add('Gift', { income: false });
+    await add('Bonus', { income: true });
+    expect(screen.getByText('Fri 20 Nov')).toBeInTheDocument();
+    expect(screen.getByText('Fri 20 Nov · Not counted yet')).toBeInTheDocument();
+    await cont(user);
+
+    expect(await findPageHeading('Check and finish')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Coming up · 0 due this cycle · 2 after payday' })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/This includes one-offs after payday\./)).toBeInTheDocument();
   });
 
   it('opens the dashboard when setup was finished on another device', async () => {

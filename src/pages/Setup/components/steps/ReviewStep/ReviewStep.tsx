@@ -50,7 +50,7 @@ export const ReviewStep = ({ setup, firstCycle, nextPayday, today }: ReviewStepP
     </>
   );
   const dueOneOffs = firstCycle.oneOffsDueCount;
-  const laterOneOffs = values.oneOffs.length - dueOneOffs;
+  const laterOneOffs = firstCycle.oneOffsLaterCount;
   // Money out after payday is in the total going out, so it says so
   const includesLater =
     firstCycle.oneOffsCounted > dueOneOffs ? ' This includes one-offs after payday.' : '';

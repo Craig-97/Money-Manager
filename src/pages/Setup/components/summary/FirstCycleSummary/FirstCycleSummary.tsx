@@ -11,7 +11,7 @@ interface FirstCycleSummaryProps {
 }
 
 const rowClasses =
-  'flex items-center justify-between gap-3 border-t border-hero-chip py-3 text-sm font-semibold';
+  'relative flex items-center justify-between gap-3 border-t border-hero-chip py-3 text-sm font-semibold';
 
 /* The accent card beside the form from 1180px, updating as the answers change */
 export const FirstCycleSummary = ({ firstCycle, paidIntoName }: FirstCycleSummaryProps) => {

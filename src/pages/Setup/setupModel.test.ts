@@ -37,5 +37,15 @@ describe('the first cycle', () => {
 
     expect(result.freeToSpend).toBe(1000);
     expect(result.oneOffsCounted).toBe(0);
+    expect(result.oneOffsLaterCount).toBe(1);
+  });
+
+  it('doesn’t take a date gone by for one after payday', () => {
+    const result = firstCycle([
+      { name: 'Old', amount: 20, dueDate: '2026-10-01', type: 'EXPENSE' }
+    ]);
+
+    expect(result.oneOffsDueCount).toBe(0);
+    expect(result.oneOffsLaterCount).toBe(0);
   });
 });
