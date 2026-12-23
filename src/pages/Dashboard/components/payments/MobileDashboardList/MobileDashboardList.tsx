@@ -1,9 +1,11 @@
+import { Fragment } from 'react';
 import { MobilePaymentsTile } from '~/components/payments';
 import { MobileList, TableFoot } from '~/components/table';
 import { SegmentedControl } from '~/components/ui';
 import { formatShortDate } from '~/lib/dates';
-import { tabOptions } from '../../../dashboardModel';
+import { firstAfterPayday, tabOptions } from '../../../dashboardModel';
 import { Dashboard } from '../../../hooks';
+import { AfterPaydayHeading } from '../AfterPaydayHeading';
 import { EmptyPayments } from '../EmptyPayments';
 import { MobileDashboardRow } from '../MobileDashboardRow';
 import { footLabel } from '../paymentText';
@@ -14,6 +16,7 @@ import { useAddForTab } from '../useAddForTab';
 export const MobileDashboardList = ({ dashboard }: { dashboard: Dashboard }) => {
   const { tab, setTab, listed, sort, setSort, cycle, today } = dashboard;
   const add = useAddForTab(tab);
+  const afterPayday = firstAfterPayday(listed, { tab, cycle });
 
   return (
     <MobilePaymentsTile
@@ -37,11 +40,14 @@ export const MobileDashboardList = ({ dashboard }: { dashboard: Dashboard }) => 
         <>
           <MobileList>
             {listed.map(payment => (
-              <MobileDashboardRow key={payment.id} payment={payment} dashboard={dashboard} />
+              <Fragment key={payment.id}>
+                {payment === afterPayday ? <AfterPaydayHeading /> : null}
+                <MobileDashboardRow payment={payment} dashboard={dashboard} />
+              </Fragment>
             ))}
           </MobileList>
           <TableFoot
-            label={footLabel(listed.length, { tab, payday: formatShortDate(cycle.end, today) })}
+            label={footLabel(listed, { tab, cycle, payday: formatShortDate(cycle.end, today) })}
             compact>
             <TabTotal dashboard={dashboard} compact />
           </TableFoot>

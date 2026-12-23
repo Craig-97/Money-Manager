@@ -26,7 +26,7 @@ export const FirstCycleSummary = ({ firstCycle, paidIntoName }: FirstCycleSummar
     regularsIn,
     regularsInCount,
     oneOffsNet,
-    oneOffsDueCount,
+    oneOffsCounted,
     freeToSpend,
     spokenForPercent
   } = firstCycle;
@@ -69,7 +69,7 @@ export const FirstCycleSummary = ({ firstCycle, paidIntoName }: FirstCycleSummar
         ) : null}
         <div className={rowClasses}>
           <span className="text-hero-muted">
-            Coming up <span className="num">({oneOffsDueCount})</span>
+            Coming up <span className="num">({oneOffsCounted})</span>
           </span>
           <span className="num">
             {oneOffsNet < 0 ? MINUS : oneOffsNet > 0 ? '+' : ''}

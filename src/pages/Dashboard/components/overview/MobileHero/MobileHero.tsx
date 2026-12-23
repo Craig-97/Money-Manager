@@ -4,7 +4,7 @@ import { tourTarget } from '~/components/tour';
 import { Button, HeroTile } from '~/components/ui';
 import { cn } from '~/lib/cn';
 import { formatShortDate } from '~/lib/dates';
-import { formatBalance, formatMoney, formatPayment, splitPence } from '~/lib/format';
+import { formatBalance, formatMoney, formatPayment, plural, splitPence } from '~/lib/format';
 import { usePaymentDialogStore } from '~/state/paymentDialog';
 import { Dashboard } from '../../../hooks';
 import { PaydayOverrideDialog } from '../../payday/PaydayOverrideDialog';
@@ -27,6 +27,19 @@ export const MobileHero = ({ dashboard }: { dashboard: Dashboard }) => {
   } = dashboard;
   const openChooser = usePaymentDialogStore(s => s.openChooser);
   const [whole, pence] = splitPence(summary.freeToSpend);
+  // Later one-offs can use up what's left without the account going overdrawn before payday
+  const perDay =
+    summary.freeToSpend < 0 ? (
+      'Nothing left to spend until payday'
+    ) : (
+      <>
+        About{' '}
+        <span className="num font-extrabold text-hero-text">
+          {formatMoney(summary.perDay, { whole: true })}
+        </span>{' '}
+        a day until payday
+      </>
+    );
 
   return (
     <HeroTile aria-label="Free to spend" size="md" {...tourTarget('free-to-spend')}>
@@ -68,7 +81,7 @@ export const MobileHero = ({ dashboard }: { dashboard: Dashboard }) => {
               Add a payment
             </Button>
           </>
-        ) : summary.freeToSpend < 0 ? (
+        ) : summary.overdrawn ? (
           <span
             role="status"
             className="mt-2.5 inline-flex h-5 items-center gap-1.5 rounded-full bg-hero-chip px-2.5 text-[11px] font-bold">
@@ -76,13 +89,7 @@ export const MobileHero = ({ dashboard }: { dashboard: Dashboard }) => {
             Overdrawn before payday
           </span>
         ) : (
-          <p className="mt-2.5 text-[13px] font-semibold text-hero-muted">
-            About{' '}
-            <span className="num font-extrabold text-hero-text">
-              {formatMoney(summary.perDay, { whole: true })}
-            </span>{' '}
-            a day until payday
-          </p>
+          <p className="mt-2.5 text-[13px] font-semibold text-hero-muted">{perDay}</p>
         )}
       </div>
 
@@ -152,8 +159,16 @@ export const MobileHero = ({ dashboard }: { dashboard: Dashboard }) => {
           <>
             <div className="flex justify-between py-2">
               <span className="text-hero-muted">{summary.unpaidCount} due before payday</span>
-              <span className="num font-extrabold">{formatPayment(summary.upcomingNet)}</span>
+              <span className="num font-extrabold">{formatPayment(summary.beforePaydayNet)}</span>
             </div>
+            {summary.laterCount ? (
+              <div className="flex justify-between py-2">
+                <span className="text-hero-muted">
+                  {plural(summary.laterCount, 'one-off')} after payday
+                </span>
+                <span className="num font-extrabold">{formatPayment(summary.laterNet)}</span>
+              </div>
+            ) : null}
             <div className="flex justify-between border-t border-hero-chip pt-2.5 pb-2">
               <span className="font-bold">Free to spend</span>
               <span className="num font-extrabold">{formatBalance(summary.freeToSpend)}</span>

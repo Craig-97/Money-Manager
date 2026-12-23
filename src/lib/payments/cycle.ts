@@ -21,6 +21,13 @@ export const datesDue = (payment: Payment, cycle: PayCycle): Date[] => {
 export const isInCycle = (payment: Payment, cycle: PayCycle) => datesDue(payment, cycle).length > 0;
 
 /*
+ * An unpaid one-off due once the next payday has been. The money is already promised, so it's listed
+ * with what's coming up, and money out comes off free to spend now rather than when its cycle starts.
+ */
+export const isLaterOneOff = (payment: Payment, cycle: PayCycle) =>
+  payment.kind === 'oneOff' && !payment.paidAt && !!payment.dueDate && payment.dueDate >= cycle.end;
+
+/*
  * Dates this cycle before a payment's next date that weren't paid or skipped here. A payment added
  * partway through a cycle starts from its next date, so its earlier ones have already gone out.
  */

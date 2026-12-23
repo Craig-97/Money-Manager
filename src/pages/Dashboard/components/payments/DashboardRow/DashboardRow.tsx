@@ -21,6 +21,7 @@ import {
 } from '~/lib/payments';
 import { Dashboard } from '../../../hooks';
 import { dashboardColumns } from '../dashboardColumns';
+import { notCountedYet } from '../paymentText';
 
 interface RowProps {
   payment: Payment;
@@ -51,6 +52,7 @@ export const DashboardRow = ({ payment, dashboard }: RowProps) => {
         ) : (
           <p className="mt-0.5 text-xs font-medium text-muted">
             {tab === 'oneOff' ? 'One-off' : renewal ? `${detail} · ${renewal}` : detail}
+            {tab === 'upcoming' ? notCountedYet(payment, cycle) : null}
           </p>
         )}
       </PaymentRowStart>

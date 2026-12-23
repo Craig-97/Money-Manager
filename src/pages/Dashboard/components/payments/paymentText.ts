@@ -1,4 +1,6 @@
 import { plural } from '~/lib/format';
+import { PayCycle } from '~/lib/payday';
+import { isLaterOneOff, Payment } from '~/lib/payments';
 import { PaymentTab } from '../../dashboardModel';
 
 export const EMPTY_TEXT: Record<PaymentTab, { title: string; body: string; button: string }> = {
@@ -19,11 +21,22 @@ export const EMPTY_TEXT: Record<PaymentTab, { title: string; body: string; butto
   }
 };
 
-/* What the list footer says about the tab */
-export const footLabel = (count: number, { tab, payday }: { tab: PaymentTab; payday: string }) =>
-  plural(count, 'payment') +
-  (tab === 'upcoming'
-    ? ` before payday · ${payday}`
-    : tab === 'recurring'
-      ? ' · recurring'
-      : ' · one-off');
+/* Said by a later one-off bringing money in, as it's listed without counting in free to spend */
+export const notCountedYet = (payment: Payment, cycle: PayCycle) =>
+  payment.type === 'INCOME' && isLaterOneOff(payment, cycle) ? ' · Not counted yet' : '';
+
+/* What the list footer says: "4 payments before payday · Fri 27 Nov · 2 after" */
+export const footLabel = (
+  listed: Payment[],
+  { tab, cycle, payday }: { tab: PaymentTab; cycle: PayCycle; payday: string }
+) => {
+  if (tab !== 'upcoming') {
+    return `${plural(listed.length, 'payment')} · ${tab === 'recurring' ? 'recurring' : 'one-off'}`;
+  }
+  const after = listed.filter(payment => isLaterOneOff(payment, cycle)).length;
+  const before = listed.length - after;
+  if (!before) return `${plural(after, 'payment')} after payday · ${payday}`;
+  return (
+    `${plural(before, 'payment')} before payday · ${payday}` + (after ? ` · ${after} after` : '')
+  );
+};
