@@ -111,6 +111,7 @@ export const NextPaydayTile = ({ dashboard }: { dashboard: Dashboard }) => {
           <Figure
             label="Payday balance"
             amount={summary.onPayday}
+            overdrawn={summary.onPaydayOverdrawn}
             note={
               <>
                 <span className="num font-bold text-income">{formatPayment(monthlyIncome)}</span>{' '}
@@ -121,6 +122,7 @@ export const NextPaydayTile = ({ dashboard }: { dashboard: Dashboard }) => {
           <Figure
             label="After recurring"
             amount={summary.afterRecurring}
+            overdrawn={summary.afterRecurringOverdrawn}
             note={
               <>
                 <span

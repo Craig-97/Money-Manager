@@ -36,7 +36,7 @@ export const formatBalance = (amount: number, options?: MoneyOptions) =>
 
 /* "+£10.00" for money in; money out shows without a sign, coloured as an expense */
 export const formatPayment = (signedAmount: number) =>
-  (signedAmount < 0 ? '' : '+') + formatMoney(signedAmount);
+  (signedAmount > 0 ? '+' : '') + formatMoney(signedAmount);
 
 /* "1,234.56", as an amount field's starting text */
 export const formatMoneyInput = (amount: number) => plain.format(amount);

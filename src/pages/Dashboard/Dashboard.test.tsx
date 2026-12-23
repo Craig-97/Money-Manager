@@ -480,7 +480,8 @@ describe('one-offs due after payday', () => {
   });
 
   it("doesn't call the balance overdrawn when only a later one-off uses it up", async () => {
-    renderDashboard(giftBudget({ bankBalance: 50 }));
+    // No income, so the payday figures fall below £0 too
+    renderDashboard(giftBudget({ bankBalance: 20, monthlyIncome: 0, recurringPayments: [] }));
 
     expect(await screen.findByText('Nothing left to spend until payday')).toBeInTheDocument();
     expect(screen.queryByText('Overdrawn')).not.toBeInTheDocument();

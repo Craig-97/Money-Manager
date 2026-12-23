@@ -5,6 +5,7 @@ import {
   DEFAULT_REMINDER_SETTINGS,
   FREQUENCY_LABELS,
   nextOccurrence,
+  NOT_COUNTED_YET,
   OneOffPayment,
   RecurringPayment,
   reminderDays,
@@ -134,15 +135,21 @@ export const regularNext = (regular: SetupRegular, { today }: { today: Date }) =
   return dueDate ? `Next ${formatShortDate(dueDate, today)}` : undefined;
 };
 
+/* "Fri 20 Nov · Into Joint bills", and whether money in is after payday, so it isn't counted yet */
 export const oneOffDetails = (
   { input }: SetupOneOff,
-  { accounts, today }: { accounts: readonly SetupAccountView[]; today: Date }
+  {
+    accounts,
+    today,
+    cycleEnd
+  }: { accounts: readonly SetupAccountView[]; today: Date; cycleEnd: Date }
 ) => {
   const due = day(input.dueDate);
   const from = nameOf(accounts, input.account);
   return [
     due ? formatShortDate(due, today) : null,
-    from && input.account ? `${input.type === 'INCOME' ? 'Into' : 'From'} ${from}` : null
+    from && input.account ? `${input.type === 'INCOME' ? 'Into' : 'From'} ${from}` : null,
+    input.type === 'INCOME' && due && due >= cycleEnd ? NOT_COUNTED_YET : null
   ]
     .filter(Boolean)
     .join(' · ');

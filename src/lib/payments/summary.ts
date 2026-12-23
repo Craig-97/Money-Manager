@@ -59,6 +59,9 @@ export const summarise = ({ payments, bankBalance, monthlyIncome, cycle, today }
 
   const freeToSpend = roundPence(bankBalance + upcomingNet);
   const onPayday = roundPence(freeToSpend + monthlyIncome);
+  const afterRecurring = roundPence(onPayday - monthlyRecurring);
+  // Overdrawn is about the account itself, so later one-offs, still in it, are left out
+  const isOverdrawn = (amount: number) => roundPence(amount - laterNet) < 0;
   const daysToPayday = Math.max(1, daysBetween(today, cycle.end));
   const recurringShare =
     monthlyIncome > 0 ? Math.min(100, Math.max(0, (monthlyRecurring / monthlyIncome) * 100)) : 100;
@@ -73,15 +76,16 @@ export const summarise = ({ payments, bankBalance, monthlyIncome, cycle, today }
     // Everything taken off the bank balance: what's due before payday, and those later one-offs
     upcomingNet,
     freeToSpend,
-    // Whether what's due before payday is more than there is, leaving later one-offs out of it
-    overdrawn: roundPence(bankBalance + beforePaydayNet) < 0,
+    overdrawn: isOverdrawn(freeToSpend),
     perDay: Math.max(0, freeToSpend) / daysToPayday,
     daysToPayday,
     onPayday,
+    onPaydayOverdrawn: isOverdrawn(onPayday),
     monthlyRecurring,
     annualRecurring,
     averagedRecurring: averaged,
-    afterRecurring: roundPence(onPayday - monthlyRecurring),
+    afterRecurring,
+    afterRecurringOverdrawn: isOverdrawn(afterRecurring),
     discretionary: roundPence(monthlyIncome - monthlyRecurring),
     recurringShare,
     // Every payment due today, as more than one can fall on the same day

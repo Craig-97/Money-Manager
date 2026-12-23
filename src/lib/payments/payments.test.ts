@@ -413,6 +413,15 @@ describe('one-offs due after payday', () => {
     expect(promised.freeToSpend).toBe(-40);
     expect(promised.overdrawn).toBe(false);
     expect(summariseWith([bill], { bankBalance: 60 }).overdrawn).toBe(true);
+
+    // Nor on payday, or after the recurring payments
+    const big = summariseWith([later({ name: 'Car', amount: 5000 })]);
+    expect(big.onPayday).toBe(-2000);
+    expect(big.onPaydayOverdrawn).toBe(false);
+    expect(big.afterRecurringOverdrawn).toBe(false);
+    const spent = summariseWith([oneOff({ name: 'Car', amount: 5000 })]);
+    expect(spent.onPaydayOverdrawn).toBe(true);
+    expect(spent.afterRecurringOverdrawn).toBe(true);
   });
 });
 
