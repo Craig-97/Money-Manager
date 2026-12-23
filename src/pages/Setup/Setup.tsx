@@ -117,7 +117,9 @@ export const Setup = () => {
                   today={today}
                 />
               ) : null}
-              {step === 3 ? <ComingUpStep setup={setup} today={today} /> : null}
+              {step === 3 ? (
+                <ComingUpStep setup={setup} today={today} cycleEnd={firstCycle.cycleEnd} />
+              ) : null}
               {step === 4 ? (
                 <ReviewStep
                   setup={setup}

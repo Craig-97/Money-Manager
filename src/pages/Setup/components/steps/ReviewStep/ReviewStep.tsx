@@ -50,9 +50,13 @@ export const ReviewStep = ({ setup, firstCycle, nextPayday, today }: ReviewStepP
     </>
   );
   const dueOneOffs = firstCycle.oneOffsDueCount;
+  const laterOneOffs = firstCycle.oneOffsLaterCount;
+  // Money out after payday is in the total going out, so it says so
+  const includesLater =
+    firstCycle.oneOffsCounted > dueOneOffs ? ' This includes one-offs after payday.' : '';
   const comingUpSub = values.oneOffs.length
     ? isDesktop
-      ? `${dueOneOffs} due this cycle`
+      ? `${dueOneOffs} due this cycle${laterOneOffs ? ` · ${laterOneOffs} after payday` : ''}`
       : `${dueOneOffs} of ${values.oneOffs.length} due this cycle`
     : isDesktop
       ? 'optional'
@@ -75,7 +79,7 @@ export const ReviewStep = ({ setup, firstCycle, nextPayday, today }: ReviewStepP
           <p className="max-w-[260px] text-[13px] leading-normal text-muted">
             Until {cycleEnd}, after{' '}
             <span className="num text-expense">{formatMoney(firstCycle.goingOut)}</span> of payments
-            due.
+            due.{includesLater}
           </p>
         </div>
       ) : (
@@ -100,7 +104,7 @@ export const ReviewStep = ({ setup, firstCycle, nextPayday, today }: ReviewStepP
                 coming in
               </>
             ) : null}
-            .
+            .{includesLater}
           </p>
         </HeroTile>
       )}
@@ -182,7 +186,7 @@ export const ReviewStep = ({ setup, firstCycle, nextPayday, today }: ReviewStepP
           lines={values.oneOffs.map(oneOff => ({
             key: oneOff.id,
             name: oneOff.input.name,
-            details: oneOffDetails(oneOff, { accounts, today }),
+            details: oneOffDetails(oneOff, { accounts, today, cycleEnd: firstCycle.cycleEnd }),
             amount: setupAmount(oneOff.input, { desktop: isDesktop }),
             tone: toneOf(oneOff.input)
           }))}

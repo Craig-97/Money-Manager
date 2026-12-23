@@ -3,7 +3,7 @@ import { SignToggle } from '~/components/form';
 import { tourTarget } from '~/components/tour';
 import { Button, heroFigureClasses, HeroTile } from '~/components/ui';
 import { formatShortDate } from '~/lib/dates';
-import { formatBalance, formatMoney, splitPence } from '~/lib/format';
+import { formatBalance, formatMoney, plural, splitPence } from '~/lib/format';
 import { usePaymentDialogStore } from '~/state/paymentDialog';
 import { Dashboard } from '../../../hooks';
 
@@ -12,14 +12,13 @@ export const FreeToSpendTile = ({ dashboard }: { dashboard: Dashboard }) => {
   const { summary, cycle, today, isEmpty, balanceEditor: editor } = dashboard;
   const openChooser = usePaymentDialogStore(s => s.openChooser);
   const [whole, pence] = splitPence(summary.freeToSpend);
-  const overdrawn = summary.freeToSpend < 0;
 
   return (
     <HeroTile aria-label="Free to spend" {...tourTarget('free-to-spend')}>
       <div className="relative flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <h2 className="text-[15px] font-bold text-hero-muted">Free to spend</h2>
-          {overdrawn ? (
+          {summary.overdrawn ? (
             <span
               role="status"
               className="inline-flex h-7 items-center gap-2 rounded-full bg-hero-chip px-3 text-xs font-bold">
@@ -42,7 +41,7 @@ export const FreeToSpendTile = ({ dashboard }: { dashboard: Dashboard }) => {
         <p className="mt-3.5 text-[15px] font-semibold text-hero-muted">
           {isEmpty ? (
             'Add your payments to see what is free to spend'
-          ) : overdrawn ? (
+          ) : summary.freeToSpend < 0 ? (
             'Nothing left to spend until payday'
           ) : (
             <>
@@ -153,6 +152,11 @@ export const FreeToSpendTile = ({ dashboard }: { dashboard: Dashboard }) => {
             <p className="text-xs font-medium text-hero-muted">
               {summary.unpaidCount} due before payday
             </p>
+            {summary.laterCount ? (
+              <p className="text-xs font-medium text-hero-muted">
+                {plural(summary.laterCount, 'one-off')} after payday
+              </p>
+            ) : null}
           </div>
           <span
             aria-hidden="true"

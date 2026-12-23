@@ -2,7 +2,7 @@ import { addDays, daysBetween, isSameDay, toIsoDate } from '../dates';
 import { totalDue } from '../debts/payments';
 import { roundPence } from '../format';
 import { PayCycle } from '../payday';
-import { datesDue, isInCycle } from './cycle';
+import { datesDue, isInCycle, isLaterOneOff } from './cycle';
 import { movesTo, Payment, signed } from './payments';
 import { isYearly, PER_MONTH, PER_YEAR } from './recurrence';
 
@@ -20,11 +20,16 @@ export const summarise = ({ payments, bankBalance, monthlyIncome, cycle, today }
   // Every date still to pay counts, so a weekly payment counts each week before payday. A debt's
   // last payment counts for what it will take, which can be less than its amount.
   const dueCount = (payment: Payment) => datesDue(payment, cycle).length;
-  const upcomingNet = roundPence(
+  const beforePaydayNet = roundPence(
     inCycle.reduce((total, p) => {
       return total + signed(totalDue(p, { dates: datesDue(p, cycle), today }), p.type);
     }, 0)
   );
+  // One-offs after payday are already promised, so money out counts now. Money in waits for its own
+  // cycle, as it isn't there to spend yet.
+  const later = payments.filter(p => p.type === 'EXPENSE' && isLaterOneOff(p, cycle));
+  const laterNet = roundPence(later.reduce((total, p) => total + p.signedAmount, 0));
+  const upcomingNet = roundPence(beforePaydayNet + laterNet);
   // Recurring money out that is still running. Weekly, fortnightly and monthly payments make the
   // monthly total; quarterly, 6-monthly and yearly ones are kept apart as a yearly total.
   const activeRecurring = payments.filter(
@@ -54,6 +59,9 @@ export const summarise = ({ payments, bankBalance, monthlyIncome, cycle, today }
 
   const freeToSpend = roundPence(bankBalance + upcomingNet);
   const onPayday = roundPence(freeToSpend + monthlyIncome);
+  const afterRecurring = roundPence(onPayday - monthlyRecurring);
+  // Overdrawn is about the account itself, so later one-offs, still in it, are left out
+  const isOverdrawn = (amount: number) => roundPence(amount - laterNet) < 0;
   const daysToPayday = Math.max(1, daysBetween(today, cycle.end));
   const recurringShare =
     monthlyIncome > 0 ? Math.min(100, Math.max(0, (monthlyRecurring / monthlyIncome) * 100)) : 100;
@@ -61,15 +69,23 @@ export const summarise = ({ payments, bankBalance, monthlyIncome, cycle, today }
   return {
     inCycle,
     unpaidCount: inCycle.reduce((count, p) => count + dueCount(p), 0),
+    beforePaydayNet,
+    // One-offs due after payday that already come off free to spend
+    laterCount: later.length,
+    laterNet,
+    // Everything taken off the bank balance: what's due before payday, and those later one-offs
     upcomingNet,
     freeToSpend,
+    overdrawn: isOverdrawn(freeToSpend),
     perDay: Math.max(0, freeToSpend) / daysToPayday,
     daysToPayday,
     onPayday,
+    onPaydayOverdrawn: isOverdrawn(onPayday),
     monthlyRecurring,
     annualRecurring,
     averagedRecurring: averaged,
-    afterRecurring: roundPence(onPayday - monthlyRecurring),
+    afterRecurring,
+    afterRecurringOverdrawn: isOverdrawn(afterRecurring),
     discretionary: roundPence(monthlyIncome - monthlyRecurring),
     recurringShare,
     // Every payment due today, as more than one can fall on the same day

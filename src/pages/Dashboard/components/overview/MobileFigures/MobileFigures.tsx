@@ -36,7 +36,7 @@ export const MobileFigures = ({ dashboard }: { dashboard: Dashboard }) => {
             label={
               <>
                 Payday balance
-                {summary.onPayday < 0 ? <OverdrawnPill /> : null}
+                {summary.onPaydayOverdrawn ? <OverdrawnPill /> : null}
               </>
             }
             value={
@@ -50,7 +50,7 @@ export const MobileFigures = ({ dashboard }: { dashboard: Dashboard }) => {
             label={
               <>
                 After recurring
-                {summary.afterRecurring < 0 ? <OverdrawnPill /> : null}
+                {summary.afterRecurringOverdrawn ? <OverdrawnPill /> : null}
               </>
             }
             value={

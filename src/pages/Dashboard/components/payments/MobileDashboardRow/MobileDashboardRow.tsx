@@ -14,6 +14,7 @@ import {
 } from '~/lib/payments';
 import { PaymentTab } from '../../../dashboardModel';
 import { Dashboard } from '../../../hooks';
+import { notCountedYet } from '../paymentText';
 
 interface MetaOptions {
   tab: PaymentTab;
@@ -34,7 +35,7 @@ const metaFor = (payment: Payment, { tab, cycle, today }: MetaOptions) => {
       ? `${FREQUENCY_LABELS[payment.frequency]} · ${cycleStatus(payment, cycle).label}`
       : tab === 'oneOff'
         ? `${payment.type === 'INCOME' ? 'Income' : 'Expense'} · ${category}`
-        : `${payment.kind === 'recurring' ? 'Recurring' : 'One-off'} · ${category}`;
+        : `${payment.kind === 'recurring' ? 'Recurring' : 'One-off'} · ${category}${notCountedYet(payment, cycle)}`;
   return movesTo(payment) ? `${meta} · Not in totals` : meta;
 };
 

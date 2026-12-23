@@ -325,6 +325,106 @@ describe('summarise', () => {
   });
 });
 
+describe('one-offs due after payday', () => {
+  // The cycle ends Friday 30 October, which counts as the next one
+  const later = (overrides: Parameters<typeof oneOffFields>[0]) =>
+    oneOff({ dueDate: apiDate('2026-11-20'), ...overrides });
+  const summariseWith = (
+    oneOffPayments: ReturnType<typeof oneOff>[],
+    { bankBalance = 1000, today = TODAY, inCycle = cycle } = {}
+  ) =>
+    summarise({
+      payments: toPayments(
+        { recurringPayments: [], oneOffPayments },
+        { today, holidays: NO_HOLIDAYS }
+      ),
+      bankBalance,
+      monthlyIncome: 2000,
+      cycle: inCycle,
+      today
+    });
+
+  it('come off free to spend now, apart from what is due before payday', () => {
+    const result = summariseWith([
+      oneOff({ name: 'Birthday', amount: 75, dueDate: apiDate('2026-10-29') }),
+      later({ name: 'Gift', amount: 100, dueDate: apiDate('2026-10-30') }),
+      later({ name: 'Present', amount: 50.5, dueDate: apiDate('2027-02-15') })
+    ]);
+
+    expect(result.unpaidCount).toBe(1);
+    expect(result.beforePaydayNet).toBe(-75);
+    expect(result.laterCount).toBe(2);
+    expect(result.laterNet).toBe(-150.5);
+    expect(result.upcomingNet).toBe(-225.5);
+    expect(result.freeToSpend).toBe(774.5);
+    expect(result.onPayday).toBe(2774.5);
+  });
+
+  it('count once, and the same, when their own cycle starts', () => {
+    const gift = [later({ name: 'Gift', amount: 100 })];
+    const next = summariseWith(gift, {
+      today: day('2026-10-30'),
+      inCycle: {
+        start: day('2026-10-30'),
+        end: day('2026-11-27'),
+        endUsual: day('2026-11-27'),
+        isPayday: true
+      }
+    });
+
+    expect(summariseWith(gift).freeToSpend).toBe(900);
+    expect(next.freeToSpend).toBe(900);
+    expect(next.unpaidCount).toBe(1);
+    expect(next.laterCount).toBe(0);
+  });
+
+  it('leave out money coming in, and ones already paid', () => {
+    const result = summariseWith([
+      later({ name: 'Refund', amount: 200, type: 'INCOME' }),
+      later({ name: 'Paid early', amount: 40, paidAt: apiDate('2026-10-01') })
+    ]);
+
+    expect(result.laterCount).toBe(0);
+    expect(result.freeToSpend).toBe(1000);
+  });
+
+  it('leave recurring payments due after payday alone', () => {
+    const payments = toPayments(
+      { recurringPayments: [recurring({ name: 'Gym', nextDueDate: apiDate('2026-11-10') })] },
+      { today: TODAY, holidays: NO_HOLIDAYS }
+    );
+    const result = summarise({
+      payments,
+      bankBalance: 1000,
+      monthlyIncome: 0,
+      cycle,
+      today: TODAY
+    });
+
+    expect(result.laterCount).toBe(0);
+    expect(result.freeToSpend).toBe(1000);
+  });
+
+  it('can use up the balance without making it overdrawn before payday', () => {
+    const gift = later({ name: 'Gift', amount: 100 });
+    const bill = oneOff({ name: 'Bill', amount: 100 });
+
+    const promised = summariseWith([gift], { bankBalance: 60 });
+    expect(promised.freeToSpend).toBe(-40);
+    expect(promised.overdrawn).toBe(false);
+    expect(summariseWith([bill], { bankBalance: 60 }).overdrawn).toBe(true);
+
+    // Nor on payday, or after the recurring payments
+    const big = summariseWith([later({ name: 'Car', amount: 5000 })]);
+    expect(big.onPayday).toBe(-2000);
+    expect(big.onPaydayOverdrawn).toBe(false);
+    expect(big.afterRecurringOverdrawn).toBe(false);
+    const spent = summariseWith([oneOff({ name: 'Car', amount: 5000 })]);
+    expect(spent.onPaydayOverdrawn).toBe(true);
+    expect(spent.afterRecurringOverdrawn).toBe(true);
+  });
+});
+
 describe('cycleDays', () => {
   it('has a day for each date from the last payday to the next', () => {
     const days = cycleDays(cycle, { today: TODAY, payments: designPayments });

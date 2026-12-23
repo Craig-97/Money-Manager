@@ -1,6 +1,14 @@
 import { formatShortDate } from '~/lib/dates';
 import { PayCycle } from '~/lib/payday';
-import { isInCycle, Payment, PaymentSort, sortPayments, summarise, Summary } from '~/lib/payments';
+import {
+  isInCycle,
+  isLaterOneOff,
+  Payment,
+  PaymentSort,
+  sortPayments,
+  summarise,
+  Summary
+} from '~/lib/payments';
 
 export type PaymentTab = 'upcoming' | 'recurring' | 'oneOff';
 
@@ -10,9 +18,11 @@ export const TABS: { value: PaymentTab; label: string }[] = [
   { value: 'oneOff', label: 'One-off' }
 ];
 
-// Whether a tab lists a payment
+// Whether a tab lists a payment. Upcoming is what's due before payday and every one-off after it.
 const inTab = (payment: Payment, { tab, cycle }: { tab: PaymentTab; cycle: PayCycle }) =>
-  tab === 'upcoming' ? isInCycle(payment, cycle) : payment.kind === tab;
+  tab === 'upcoming'
+    ? isInCycle(payment, cycle) || isLaterOneOff(payment, cycle)
+    : payment.kind === tab;
 
 /* The payments a tab lists, in the chosen order */
 export const paymentsForTab = (

@@ -11,7 +11,15 @@ import { SetupRow } from '../SetupRow';
  * Step 4: one-off payments already known about, added with the same form as anywhere else in the
  * app. Optional.
  */
-export const ComingUpStep = ({ setup, today }: { setup: SetupState; today: Date }) => {
+export const ComingUpStep = ({
+  setup,
+  today,
+  cycleEnd
+}: {
+  setup: SetupState;
+  today: Date;
+  cycleEnd: Date;
+}) => {
   const isDesktop = useSetupDesktop();
   const { oneOffs } = setup.values;
   const accounts = setupAccounts(setup.values);
@@ -42,7 +50,7 @@ export const ComingUpStep = ({ setup, today }: { setup: SetupState; today: Date 
             <SetupRow
               key={oneOff.id}
               name={oneOff.input.name}
-              details={oneOffDetails(oneOff, { accounts, today })}
+              details={oneOffDetails(oneOff, { accounts, today, cycleEnd })}
               amount={setupAmount(oneOff.input, { desktop: isDesktop })}
               tone={oneOff.input.type === 'INCOME' ? 'income' : 'expense'}
               onOpen={() => setup.openPayment({ kind: 'oneOff', id: oneOff.id })}

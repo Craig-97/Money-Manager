@@ -61,7 +61,7 @@ export const DESKTOP_STEPS: readonly TourStep[] = [
   {
     spot: 'free-to-spend',
     title: 'Free to spend',
-    text: 'What you can spend until payday: your bank balance minus everything still to go out before then. Keep the bank balance right with its pencil and the rest follows.'
+    text: 'What you can spend until payday: your bank balance minus everything still to go out before then, and any one-offs after it. Keep the bank balance right with its pencil and the rest follows.'
   },
   {
     spot: 'next-payday',
@@ -80,7 +80,7 @@ export const DESKTOP_STEPS: readonly TourStep[] = [
   {
     spot: 'payments',
     title: 'Everything still to pay',
-    text: 'Upcoming is what goes out before payday. Tick one off once it has gone, or use the menu at the end of a row to change it, skip it or see its payments.'
+    text: 'Upcoming is what goes out before payday, and any one-offs after it. Tick one off once it has gone, or use the menu at the end of a row to change it, skip it or see its payments.'
   },
   pageStep('recurring', {
     title: 'Recurring',
@@ -117,7 +117,7 @@ export const MOBILE_STEPS: readonly TourStep[] = [
     spot: 'free-to-spend',
     below: true,
     title: 'Free to spend',
-    text: 'What you can spend until payday: your bank balance minus everything still to go out before then. The bars count down the days.'
+    text: 'What you can spend until payday: your bank balance minus everything still to go out before then, and any one-offs after it. The bars count down the days.'
   },
   {
     ...ON_PAYDAY,
@@ -131,7 +131,7 @@ export const MOBILE_STEPS: readonly TourStep[] = [
   {
     spot: 'payments',
     title: 'Everything still to pay',
-    text: 'Upcoming is what goes out before payday. Tap a payment to mark it paid, change it or skip it.'
+    text: 'Upcoming is what goes out before payday, and any one-offs after it. Tap a payment to mark it paid, change it or skip it.'
   },
   {
     spot: 'add',

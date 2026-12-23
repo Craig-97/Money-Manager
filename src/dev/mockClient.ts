@@ -690,15 +690,33 @@ const MANY_ONE_OFFS: [string, number][] = [
   ['Vet visit', 75]
 ];
 
-const demoManyOneOffs = (): FakeOneOffPayment[] =>
-  MANY_ONE_OFFS.map(([name, amount], i) => ({
+// Two more after the next payday, whatever today is: one that counts now and one that doesn't yet
+const demoManyOneOffs = (): FakeOneOffPayment[] => [
+  ...MANY_ONE_OFFS.map(([name, amount], i): FakeOneOffPayment => ({
     id: `many-one-off-${i}`,
     name,
     amount,
     dueDate: fromToday(4 + i * 3),
     type: 'EXPENSE',
     category: 'GENERAL'
-  }));
+  })),
+  {
+    id: 'many-one-off-gift',
+    name: 'Anniversary present for Mum and Dad',
+    amount: 150,
+    dueDate: fromToday(45),
+    type: 'EXPENSE',
+    category: 'GIFTS'
+  },
+  {
+    id: 'many-one-off-refund',
+    name: 'Tax refund',
+    amount: 320,
+    dueDate: fromToday(50),
+    type: 'INCOME',
+    category: 'GENERAL'
+  }
+];
 
 const demoDebts = () => [
   // Its fixed rate ends in two months, inside its 3 month reminder

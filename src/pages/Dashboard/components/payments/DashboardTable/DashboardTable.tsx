@@ -14,7 +14,7 @@ import { useAddForTab } from '../useAddForTab';
 
 // What the pager's range counts on each tab: "1–10 of 34 recurring"
 const COUNTS: Record<PaymentTab, string> = {
-  upcoming: 'before payday',
+  upcoming: 'upcoming',
   recurring: 'recurring',
   oneOff: 'one-off'
 };
@@ -70,7 +70,7 @@ export const DashboardTable = ({ dashboard }: { dashboard: Dashboard }) => {
               ))}
             </TableBody>
             <TableFoot
-              label={footLabel(listed.length, { tab, payday: formatShortDate(cycle.end, today) })}
+              label={footLabel(listed, { tab, cycle, payday: formatShortDate(cycle.end, today) })}
               pager={
                 table.showsPager ? (
                   <TablePager table={table} counts={COUNTS[tab]} of="payments" />

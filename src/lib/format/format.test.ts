@@ -69,6 +69,7 @@ describe('money', () => {
     expect(formatBalance(-12.5)).toBe('−£12.50');
     expect(formatPayment(10)).toBe('+£10.00');
     expect(formatPayment(-750)).toBe('£750.00');
+    expect(formatPayment(0)).toBe('£0.00');
   });
 
   it('says why an amount field is wrong', () => {

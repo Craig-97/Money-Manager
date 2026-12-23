@@ -402,6 +402,98 @@ describe('dashboard', () => {
   });
 });
 
+describe('one-offs due after payday', () => {
+  // Thursday 8 October 2026, in a cycle that ends Friday 30 October
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-10-08T09:00:00'));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    resetViewport();
+  });
+
+  const giftBudget = (overrides: Partial<FakeBudget> = {}) =>
+    budget({
+      oneOffPayments: [
+        ...budget().oneOffPayments,
+        {
+          id: 'gift',
+          name: 'Gift',
+          amount: 100,
+          dueDate: apiDate('2026-11-20'),
+          type: 'EXPENSE',
+          category: 'GIFTS'
+        },
+        {
+          id: 'bonus',
+          name: 'Bonus',
+          amount: 300,
+          dueDate: apiDate('2026-12-10'),
+          type: 'INCOME',
+          category: 'GENERAL'
+        }
+      ],
+      ...overrides
+    });
+  const rowNames = () =>
+    within(screen.getByRole('table', { name: 'Payments' }))
+      .getAllByRole('row')
+      .slice(1)
+      .map(row => /Netflix|Refund|Gift|Bonus/.exec(row.textContent ?? '')?.[0]);
+
+  it('lists them in Upcoming, and takes money out off free to spend now', async () => {
+    const { user } = renderDashboard(giftBudget());
+
+    // £1,000 less Netflix £20 and the gift £100, plus the £50 refund. The bonus isn't there yet.
+    const sum = await screen.findByRole('group', { name: 'How free to spend is worked out' });
+    expect(within(sum).getByText('£930.00')).toBeInTheDocument();
+    expect(within(sum).getByText('£70.00')).toBeInTheDocument();
+    expect(within(sum).getByText('2 due before payday')).toBeInTheDocument();
+    expect(within(sum).getByText('1 one-off after payday')).toBeInTheDocument();
+
+    expect(screen.getByRole('radio', { name: /^Upcoming/ })).toHaveAccessibleName(/4/);
+    // The Due column says so, so there's no heading as on a phone
+    expect(screen.queryByRole('heading', { name: 'After payday' })).not.toBeInTheDocument();
+    expect(screen.getAllByText('After payday')).toHaveLength(2);
+    expect(screen.getByText('General · Not counted yet')).toBeInTheDocument();
+    expect(screen.getByText('2 payments before payday · Fri 30 Oct · 2 after')).toBeInTheDocument();
+    expect(rowNames().slice(2)).toEqual(['Gift', 'Bonus']);
+
+    // Sorted in with the rest
+    await user.click(screen.getByRole('button', { name: /^Sort/ }));
+    await user.click(await screen.findByRole('menuitemradio', { name: /Amount/ }));
+    expect(rowNames()).toEqual(['Bonus', 'Gift', 'Refund', 'Netflix']);
+  });
+
+  it('shows them apart from what is due before payday on a phone', async () => {
+    setViewportWidth(375);
+    renderDashboard(giftBudget());
+
+    const hero = await screen.findByRole('article', { name: 'Free to spend' });
+    expect(within(hero).getByText('2 due before payday').parentElement).toHaveTextContent(
+      '+£30.00'
+    );
+    expect(within(hero).getByText('1 one-off after payday').parentElement).toHaveTextContent(
+      'payday£100.00'
+    );
+    expect(screen.getByRole('heading', { name: 'After payday' })).toBeInTheDocument();
+    expect(screen.getByText('One-off · General · Not counted yet')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['desktop', 1440],
+    ['phone', 375]
+  ])("doesn't say overdrawn on a %s when only a later one-off uses it up", async (_, width) => {
+    setViewportWidth(width);
+    // No income, so the payday figures fall below £0 too
+    renderDashboard(giftBudget({ bankBalance: 20, monthlyIncome: 0, recurringPayments: [] }));
+
+    expect(await screen.findByText('Nothing left to spend until payday')).toBeInTheDocument();
+    expect(screen.queryByText(/Overdrawn/)).not.toBeInTheDocument();
+  });
+});
+
 describe('dashboard table paging', () => {
   // 15 recurring payments due today, so with the one-off refund, 16 fall before payday
   const many = () =>
@@ -416,9 +508,9 @@ describe('dashboard table paging', () => {
   it('names what each tab counts, and starts a new tab from page 1', async () => {
     const { user } = renderDashboard(many());
 
-    expect(await screen.findByText('1–10 of 16 before payday')).toBeInTheDocument();
+    expect(await screen.findByText('1–10 of 16 upcoming')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Next payments' }));
-    expect(screen.getByText('11–16 of 16 before payday')).toBeInTheDocument();
+    expect(screen.getByText('11–16 of 16 upcoming')).toBeInTheDocument();
 
     await user.click(screen.getByRole('radio', { name: /^Recurring/ }));
     expect(screen.getByText('1–10 of 15 recurring')).toBeInTheDocument();
