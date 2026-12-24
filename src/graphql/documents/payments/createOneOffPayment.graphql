@@ -1,7 +1,16 @@
+# Adds a one-off, still to pay or already paid. The reply has the new balances, as one already paid
+# comes off them.
 mutation CreateOneOffPayment($input: CreateOneOffPaymentInput!) {
   createOneOffPayment(input: $input) {
     oneOffPayment {
       ...OneOffPaymentFields
+    }
+    budget {
+      id
+      bankBalance
+      accounts {
+        ...AccountFields
+      }
     }
   }
 }

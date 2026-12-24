@@ -42,6 +42,7 @@ export const oneOffFields = (
   type: 'EXPENSE',
   category: 'GENERAL',
   paidAt: null,
+  balanceChange: null,
   dueReminder: { __typename: 'ReminderTiming', off: false, days: null },
   account: null,
   iconUrl: null,

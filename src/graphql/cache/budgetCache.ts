@@ -32,7 +32,11 @@ const appendRef = (
   cache.modify({
     id: budgetId(cache, budget),
     // The field is picked at runtime, which Apollo's typed modifiers can't follow
-    fields: { [field]: (refs: readonly Reference[] = []) => [...refs, ref] } as Modifiers
+    // One sent again after a lost reply may be on the list already
+    fields: {
+      [field]: (refs: readonly Reference[] = []) =>
+        refs.some(item => item.__ref === ref.__ref) ? refs : [...refs, ref]
+    } as Modifiers
   });
 };
 

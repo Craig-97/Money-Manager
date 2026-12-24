@@ -218,6 +218,8 @@ const demoBudget = (scenario: string | null): FakeBudget => {
     id: 'budget-1',
     bankBalance: scenario === 'overdrawn' ? 420 : 10000,
     monthlyIncome: 3600,
+    // Typed in two days ago, so a one-off logged as paid before then leaves it alone
+    currentAccount: { balanceUpdatedAt: fromToday(-2) },
     // As the API starts a budget: weekend and bank holiday dates go out the next working day
     nonWorkingDay: 'NEXT',
     // The design's savings: a Cash ISA last updated five weeks ago, so its reminder shows

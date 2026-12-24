@@ -152,13 +152,15 @@ describe('dashboard', () => {
     await user.type(within(dialog).getByLabelText('Amount'), '45');
     await user.click(within(dialog).getByRole('button', { name: 'Add payment' }));
 
-    expect(await screen.findByText('Added Concert')).toBeInTheDocument();
+    expect(await screen.findByText('Added Concert · £45.00 off your balance')).toBeInTheDocument();
     expect(api.callsTo('CreateOneOffPayment')).toEqual([
       {
         input: expect.objectContaining({
           budgetId: 'budget-1',
           name: 'Concert',
           amount: 45,
+          paid: true,
+          changeBalance: true,
           type: 'EXPENSE',
           category: 'GENERAL'
         })

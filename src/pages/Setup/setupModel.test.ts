@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { OneOffPaymentInput } from '~/graphql/generated';
-import { INITIAL_VALUES, summariseFirstCycle } from './setupModel';
+import { INITIAL_VALUES, paymentProblem, summariseFirstCycle } from './setupModel';
 import { TODAY } from '~/test/dates';
 
 // Today is Fri 2 Oct 2026, paid on the last working day, so the first cycle ends Fri 30 Oct
@@ -47,5 +47,31 @@ describe('the first cycle', () => {
 
     expect(result.oneOffsDueCount).toBe(0);
     expect(result.oneOffsLaterCount).toBe(0);
+  });
+});
+
+describe('payment names', () => {
+  const input = { name: 'Gym', amount: 20, type: 'EXPENSE', category: 'GENERAL' } as const;
+  const values = {
+    ...INITIAL_VALUES,
+    regulars: [
+      {
+        id: 'gym',
+        preset: null,
+        input: { ...input, frequency: 'MONTHLY', firstPaymentDate: '2026-10-05' } as const
+      }
+    ],
+    oneOffs: [{ id: 'day-pass', input: { ...input, name: 'Day pass', dueDate: '2026-10-05' } }]
+  };
+
+  it('stops two recurring payments sharing one, whatever the case', () => {
+    expect(paymentProblem(values, { name: 'gym', oneOff: false })).toMatch(/already used/);
+    expect(paymentProblem(values, { name: 'gym', id: 'gym', oneOff: false })).toBeUndefined();
+  });
+
+  it('lets one-offs share one with each other and with a recurring payment', () => {
+    expect(paymentProblem(values, { name: 'Gym', oneOff: true })).toBeUndefined();
+    expect(paymentProblem(values, { name: 'Day pass', oneOff: true })).toBeUndefined();
+    expect(paymentProblem(values, { name: 'Day pass', oneOff: false })).toBeUndefined();
   });
 });

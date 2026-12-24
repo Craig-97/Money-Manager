@@ -151,12 +151,31 @@ describe('one-off payments', () => {
   const values = recurringValues({ date: '2026-10-20', category: 'GENERAL' });
 
   it('creates with the date, category, reminder and budget', () => {
-    expect(createOneOffInput(source({ values }), 'b1')).toMatchObject({
+    const input = createOneOffInput(source({ values }), {
+      budgetId: 'b1',
+      id: 'p1',
+      changeBalance: false
+    });
+    expect(input).toMatchObject({
       name: 'Netflix',
       dueDate: '2026-10-20',
       category: 'GENERAL',
       dueReminder: { off: false, days: null },
-      budgetId: 'b1'
+      budgetId: 'b1',
+      id: 'p1'
+    });
+    // Still to pay, so there's nothing to say about the balance
+    expect(input).not.toHaveProperty('paid');
+    expect(input).not.toHaveProperty('changeBalance');
+  });
+
+  it('creates one already paid on the day it was paid, saying whether the balance changes', () => {
+    const paid = { ...values, paid: true, paidOn: '2026-10-01' };
+    const options = { budgetId: 'b1', id: 'p1', changeBalance: false };
+    expect(createOneOffInput(source({ values: paid }), options)).toMatchObject({
+      dueDate: '2026-10-01',
+      paid: true,
+      changeBalance: false
     });
   });
 

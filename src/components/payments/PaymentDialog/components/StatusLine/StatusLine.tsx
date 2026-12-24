@@ -28,14 +28,18 @@ export const StatusLine = ({ payment, today, cycle }: StatusLineProps) => {
       : payment.paidAt
         ? { tone: 'paid' as const, label: 'Paid' }
         : { tone: 'unpaid' as const, label: 'Unpaid' };
-  const days = payment.dueDate ? daysBetween(today, payment.dueDate) : null;
-  const dueText =
-    days === null
-      ? 'no upcoming date'
-      : days === 0
-        ? 'due today'
-        : // "next" only once this cycle's date is dealt with, so the date isn't read as the one paid
-          `${days < 0 ? 'overdue since' : status.tone === 'paid' || status.tone === 'skipped' ? 'next due' : 'due'} ${formatShortDate(payment.dueDate!, today)}`;
+  const dealtWith = status.tone === 'paid' || status.tone === 'skipped';
+  const when = () => {
+    if (!payment.dueDate) return 'no upcoming date';
+    const date = formatShortDate(payment.dueDate, today);
+    // A paid one-off has nothing left to be due
+    if (payment.kind === 'oneOff' && payment.paidAt) return date;
+    const days = daysBetween(today, payment.dueDate);
+    if (days === 0) return 'due today';
+    if (days < 0) return `overdue since ${date}`;
+    // "next" only once this cycle's date is dealt with, so the date isn't read as the one paid
+    return `${dealtWith ? 'next due' : 'due'} ${date}`;
+  };
 
   return (
     <span className="mt-1 flex items-center gap-2 text-[13px] font-bold text-muted">
@@ -43,7 +47,7 @@ export const StatusLine = ({ payment, today, cycle }: StatusLineProps) => {
         aria-hidden="true"
         className={cn('size-2 shrink-0 rounded-full', DOT_COLOURS[status.tone])}
       />
-      {status.tone === 'ended' ? 'Ended · no upcoming date' : `${status.label} · ${dueText}`}
+      {status.tone === 'ended' ? 'Ended · no upcoming date' : `${status.label} · ${when()}`}
     </span>
   );
 };

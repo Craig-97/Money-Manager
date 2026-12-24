@@ -63,7 +63,7 @@ const scheduleOf = (values: PaymentFormValues) => ({
 
 const oneOffFields = (source: RequestSource) => ({
   ...commonOf(source),
-  dueDate: source.values.date,
+  dueDate: source.values.paid ? source.values.paidOn : source.values.date,
   category: source.values.category,
   dueReminder: fromTimingChoice(source.values.dueReminder)
 });
@@ -152,10 +152,12 @@ export const updateOneOffInput = (
 
 export const createOneOffInput = (
   source: RequestSource,
-  budgetId: string
+  { budgetId, id, changeBalance }: { budgetId: string; id: string; changeBalance: boolean }
 ): CreateOneOffPaymentInput => ({
   ...oneOffFields(source),
   ...accountField(source, null),
   ...iconUrlField(source, null),
-  budgetId
+  ...(source.values.paid ? { paid: true, changeBalance } : {}),
+  budgetId,
+  id
 });

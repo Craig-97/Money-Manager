@@ -2,7 +2,11 @@ import { PaymentType } from '~/graphql/generated';
 import { Account, isSpending } from '~/lib/accounts';
 import { formatBalance } from '~/lib/format';
 
-export type FormAccount = Pick<Account, 'id' | 'name' | 'counts' | 'kind' | 'paidInto' | 'balance'>;
+export type FormAccount = Pick<
+  Account,
+  'id' | 'name' | 'counts' | 'kind' | 'paidInto' | 'balance'
+> &
+  Partial<Pick<Account, 'balanceUpdatedAt'>>;
 
 interface AccountValues {
   type: PaymentType;

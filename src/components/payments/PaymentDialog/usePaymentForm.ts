@@ -11,7 +11,7 @@ import {
 } from '~/graphql/generated';
 import { parseIsoDate } from '~/lib/dates';
 import { getErrorCode } from '~/lib/errors';
-import { amountProblem, parseMoney } from '~/lib/format';
+import { amountProblem, formatMoney, parseMoney } from '~/lib/format';
 import { LOGO_INVALID, logoIconUrl, logoSummary, readLogoInput } from '~/lib/icons';
 import {
   addYear,
@@ -19,6 +19,7 @@ import {
   DateMove,
   daysBeforeText,
   fromTimingChoice,
+  newPaymentId,
   nextOccurrence,
   NON_WORKING_DAY_LABELS,
   NON_WORKING_DAYS,
@@ -35,6 +36,7 @@ import {
 } from '~/lib/payments';
 import { showErrorToast, showToast } from '~/state/toast';
 import { parseApr } from './debtFields';
+import { isPaidOnOk, paidPayment } from './paidPayment';
 import { accountChoices, FormAccount } from './paymentAccounts';
 import { isUnchanged, sameSchedule } from './paymentChanges';
 import { recurringEnding, reminderChoice } from './paymentEnding';
@@ -113,9 +115,13 @@ export const usePaymentForm = ({
   into,
   usualMove
 }: Options) => {
+  // Most one-offs are logged once they've been paid, so that's where a new one starts. Setup asks
+  // for the balance as it is now, so anything already paid is in it.
+  const canBePaid = kind === 'oneOff' && !payment && !draft;
   const startValues = () => {
     const values = {
       ...initialValues({ kind, payment, today, asDebt }),
+      paid: canBePaid,
       ...(payment || !start ? {} : start)
     };
     if (payment || !into || kind !== 'recurring') return values;
@@ -145,6 +151,8 @@ export const usePaymentForm = ({
   const [touched, setTouched] = useState(UNTOUCHED);
   const [nameTaken, setNameTaken] = useState<string>();
   const [saving, setSaving] = useState(false);
+  // A new one-off's id, the same if saving is tried again, so it can't be added twice
+  const [newId, setNewId] = useState(newPaymentId);
 
   // A different payment or kind: start again from its values (React's "reset state on a prop
   // change" pattern, without an effect)
@@ -156,6 +164,7 @@ export const usePaymentForm = ({
     setMoreOpen(moreStartsOpen(fresh));
     setTouched(UNTOUCHED);
     setNameTaken(undefined);
+    setNewId(newPaymentId());
   }
 
   const [createRecurring] = useMutation(CreateRecurringPaymentDocument);
@@ -165,6 +174,7 @@ export const usePaymentForm = ({
 
   const set = <K extends keyof PaymentFormValues>(key: K, value: PaymentFormValues[K]) => {
     if (key === 'name') setNameTaken(undefined);
+    setNewId(newPaymentId());
     setValues(current => {
       const next = { ...current, [key]: value };
       // Choosing an ending suggests a date: a last payment a year after the next payment, a
@@ -201,6 +211,7 @@ export const usePaymentForm = ({
   };
 
   const amount = parseMoney(values.amount);
+  const paid = values.paid ? paidPayment(values, { accounts, today, amount }) : null;
   const first = parseIsoDate(values.first);
   const end = parseIsoDate(values.end);
   const renewal = parseIsoDate(values.renewal);
@@ -222,7 +233,9 @@ export const usePaymentForm = ({
   const iconUrl = logoIconUrl(logo);
   const datesOk =
     kind === 'oneOff'
-      ? !!parseIsoDate(values.date)
+      ? values.paid
+        ? isPaidOnOk(values.paidOn, today)
+        : !!parseIsoDate(values.date)
       : !!first &&
         (ends !== 'stop' || (!!end && !endBad)) &&
         (ends !== 'renew' || (!!renewal && !renewalBad));
@@ -335,7 +348,13 @@ export const usePaymentForm = ({
         });
       } else {
         await createOneOff({
-          variables: { input: createOneOffInput(source, budgetId) },
+          variables: {
+            input: createOneOffInput(source, {
+              budgetId,
+              id: newId,
+              changeBalance: !!paid?.changesBalance
+            })
+          },
           update: (cache, { data }) => {
             if (data)
               addOneOffPayment(cache, {
@@ -345,7 +364,10 @@ export const usePaymentForm = ({
           }
         });
       }
-      showToast({ message: `${payment ? 'Saved' : 'Added'} ${name}` });
+      const moved = paid?.changesBalance
+        ? ` · ${formatMoney(amount!)} ${paid.income ? 'added to' : 'off'} your balance`
+        : '';
+      showToast({ message: `${payment ? 'Saved' : 'Added'} ${name}${moved}` });
       onSaved();
     } catch (error) {
       const code = getErrorCode(error) as string | undefined;
@@ -386,15 +408,19 @@ export const usePaymentForm = ({
     choices.several && choices.from
       ? `${values.type === 'INCOME' ? 'Into' : 'From'} ${choices.from.name}`
       : null,
-    reminderText(values.dueReminder, settings.paymentDays),
+    values.paid ? null : reminderText(values.dueReminder, settings.paymentDays),
     reminds ? renewalSummary : null,
     move && values.nonWorkingDay !== 'usual' ? NON_WORKING_DAY_SUMMARY[values.nonWorkingDay] : null,
-    logoSummary(logo)
+    // Nothing else is under it for one that's been paid from the only account
+    logoSummary(logo) ?? (values.paid && !choices.several ? 'add a logo' : null)
   ]
     .filter(Boolean)
     .join(' · ');
 
   return {
+    // A new one-off can be one that's been paid already, and what that does to the balance
+    canBePaid,
+    paid,
     values,
     set,
     role,

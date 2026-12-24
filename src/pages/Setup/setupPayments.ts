@@ -91,6 +91,7 @@ export const oneOffAsPayment = ({ id, input }: SetupOneOff): OneOffPayment => {
     category: input.category,
     dueDate: day(input.dueDate),
     paidAt: null,
+    balanceChange: null,
     dueReminder,
     dueReminderDays: reminderDays(dueReminder, DEFAULT_REMINDER_SETTINGS.paymentDays),
     account: input.account ?? null,

@@ -31,23 +31,19 @@ const idsOf = (payments: readonly Payment[], kind: Payment['kind']) =>
 const describe = (payments: readonly Payment[]) =>
   payments.length === 1 ? payments[0].name : `${payments.length} payments`;
 
-/*
- * "· £20.00 off your balance" for a single payment, so it's clear where the money went. `amount` is
- * what actually moved, which is less than the payment for a debt's last payment.
- */
-const balanceNote = (
-  payments: readonly Payment[],
-  { paid, amount }: { paid: boolean; amount?: number }
-) => {
-  if (payments.length !== 1) return '';
-  const [payment] = payments;
-  const off = paid === (payment.type === 'EXPENSE');
-  return ` · ${formatMoney(amount ?? payment.amount)} ${off ? 'off' : 'added to'} your balance`;
-};
+/* "· £20.00 off your balance", so it's clear where the money went; nothing when none moved */
+const balanceNote = (change: number) =>
+  change
+    ? ` · ${formatMoney(Math.abs(change))} ${change < 0 ? 'off' : 'added to'} your balance`
+    : '';
 
-/* What a record of paying moved, which for a debt's last payment is less than the usual amount */
-const movedBy = (record: { balanceChange: number } | undefined, payment: Payment) =>
-  record ? Math.abs(record.balanceChange) : payment.amount;
+/*
+ * What paying it did to the balance, as recorded then: less than the usual amount for a debt's last
+ * payment, and 0 when the balance already had it
+ */
+const paidChange = (payment: Payment) =>
+  (payment.kind === 'oneOff' ? payment.balanceChange : payment.thisCycle.at(-1)?.balanceChange) ??
+  payment.signedAmount;
 
 /*
  * "· £203.60 off what you owe, after £41.40 interest": what paying a debt did to it, from its
@@ -102,7 +98,7 @@ export const usePaymentActions = (budgetId: string) => {
           ? debtNote(single, after.find(updated => updated.id === single.id)?.debt?.balance)
           : '';
         showToast({
-          message: `${describe(payments)} marked as paid${balanceNote(payments, { paid: true })}${debt}`
+          message: `${describe(payments)} marked as paid${balanceNote(single?.signedAmount ?? 0)}${debt}`
         });
       }
       return true;
@@ -136,7 +132,7 @@ export const usePaymentActions = (budgetId: string) => {
       });
       showToast({
         message: wasPaid
-          ? `${payment.name} marked as unpaid${balanceNote([payment], { paid: false, amount: movedBy(latestRecord, payment) })}`
+          ? `${payment.name} marked as unpaid${balanceNote(-paidChange(payment))}`
           : `${payment.name} is no longer skipped`
       });
       return true;

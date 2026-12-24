@@ -6,6 +6,8 @@ fragment OneOffPaymentFields on OneOffPayment {
   type
   category
   paidAt
+  # What paying it did to the balance: 0 when the balance already had it, null while it's unpaid
+  balanceChange
   # The account it goes out of or into; null for the one pay lands in
   account
   # A logo shown in place of its letter; null shows the letter
