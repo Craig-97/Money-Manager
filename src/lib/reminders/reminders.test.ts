@@ -321,6 +321,7 @@ describe('one-off payments', () => {
     category: 'GIFTS',
     dueDate: day('2026-10-03'),
     paidAt: null,
+    balanceChange: null,
     dueReminder: { off: false, days: null },
     dueReminderDays: 1,
     account: null,

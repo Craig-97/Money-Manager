@@ -265,12 +265,33 @@ export type CreateOneOffPaymentInput = {
   amount: Scalars['Float']['input'];
   budgetId: Scalars['ID']['input'];
   category: PaymentCategory;
+  /**
+   * Whether adding it as already paid changes its account's balance, which it does unless this is
+   * false: for a balance that already allows for it
+   */
+  changeBalance?: InputMaybe<Scalars['Boolean']['input']>;
+  /** The day it was paid, when it's already paid */
   dueDate: Scalars['String']['input'];
   dueReminder?: InputMaybe<ReminderTimingInput>;
   /** https:// only; blank or null shows the letter again */
   iconUrl?: InputMaybe<Scalars['String']['input']>;
+  /**
+   * An id for it made by the app, 24 hex characters. Sending the same id again adds nothing more and
+   * returns the payment already saved, so a retry can't add or pay it twice.
+   */
+  id?: InputMaybe<Scalars['ID']['input']>;
   name: Scalars['String']['input'];
+  /** Adds it as already paid, rather than still to pay */
+  paid?: InputMaybe<Scalars['Boolean']['input']>;
   type: PaymentType;
+};
+
+export type CreateOneOffPaymentResponse = {
+  __typename: 'CreateOneOffPaymentResponse';
+  /** With the balances as they are now, which adding it as already paid can change */
+  budget: Budget;
+  oneOffPayment: OneOffPayment;
+  success: Scalars['Boolean']['output'];
 };
 
 export type CreateRecurringPaymentInput = {
@@ -429,7 +450,7 @@ export type Mutation = {
   createAccount: AccountResponse;
   createBudget: BudgetResponse;
   createNote: NoteResponse;
-  createOneOffPayment: OneOffPaymentResponse;
+  createOneOffPayment: CreateOneOffPaymentResponse;
   createRecurringPayment: RecurringPaymentResponse;
   /** Never the account pay lands in. Payments that used it use that one instead. */
   deleteAccount: AccountResponse;
@@ -704,6 +725,11 @@ export type OneOffPayment = {
   /** The account it goes out of, or comes into. Null: the one pay lands in. */
   account: Maybe<Scalars['ID']['output']>;
   amount: Scalars['Float']['output'];
+  /**
+   * What marking it paid did to its account's balance: negative for money out, 0 when the balance
+   * already allowed for it. Null while it's unpaid.
+   */
+  balanceChange: Maybe<Scalars['Float']['output']>;
   category: PaymentCategory;
   dueDate: Scalars['Date']['output'];
   /** When the reminder before it's due goes off */

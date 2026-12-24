@@ -3,6 +3,7 @@ export * from './due';
 export * from './labels';
 export * from './nonWorkingDay';
 export * from './payments';
+export * from './newPaymentId';
 export * from './recurrence';
 export * from './reminderTiming';
 export * from './rateEnds';

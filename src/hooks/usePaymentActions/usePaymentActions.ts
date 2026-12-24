@@ -39,15 +39,19 @@ const balanceNote = (
   payments: readonly Payment[],
   { paid, amount }: { paid: boolean; amount?: number }
 ) => {
-  if (payments.length !== 1) return '';
+  // The balance already had it, so nothing moved
+  if (payments.length !== 1 || amount === 0) return '';
   const [payment] = payments;
   const off = paid === (payment.type === 'EXPENSE');
   return ` · ${formatMoney(amount ?? payment.amount)} ${off ? 'off' : 'added to'} your balance`;
 };
 
-/* What a record of paying moved, which for a debt's last payment is less than the usual amount */
-const movedBy = (record: { balanceChange: number } | undefined, payment: Payment) =>
-  record ? Math.abs(record.balanceChange) : payment.amount;
+/* What paying it moved, which for a debt's last payment is less than the usual amount */
+const movedBy = (payment: Payment) => {
+  const change =
+    payment.kind === 'oneOff' ? payment.balanceChange : payment.thisCycle.at(-1)?.balanceChange;
+  return Math.abs(change ?? payment.amount);
+};
 
 /*
  * "· £203.60 off what you owe, after £41.40 interest": what paying a debt did to it, from its
@@ -136,7 +140,7 @@ export const usePaymentActions = (budgetId: string) => {
       });
       showToast({
         message: wasPaid
-          ? `${payment.name} marked as unpaid${balanceNote([payment], { paid: false, amount: movedBy(latestRecord, payment) })}`
+          ? `${payment.name} marked as unpaid${balanceNote([payment], { paid: false, amount: movedBy(payment) })}`
           : `${payment.name} is no longer skipped`
       });
       return true;

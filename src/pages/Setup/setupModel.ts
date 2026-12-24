@@ -199,7 +199,7 @@ export const accountsErrors = (values: SetupValues): AccountsErrors => ({
 });
 
 /*
- * Why a payment can't be added or saved: names must be unique across every payment, as the API
+ * Why a payment can't be added or saved: no two recurring payments can share a name, as the API
  * requires, and there's a limit on one-offs. `id` is the payment being changed, if any.
  */
 export const paymentProblem = (
@@ -207,9 +207,11 @@ export const paymentProblem = (
   { name, id, oneOff }: { name: string; id?: string; oneOff: boolean }
 ) => {
   const key = name.trim().toLowerCase();
-  const taken = [...values.regulars, ...values.oneOffs].some(
-    payment => payment.id !== id && payment.input.name.trim().toLowerCase() === key
-  );
+  const taken =
+    !oneOff &&
+    values.regulars.some(
+      payment => payment.id !== id && payment.input.name.trim().toLowerCase() === key
+    );
   if (taken) return "You've already used this name. Names need to be unique.";
   if (oneOff && !id && values.oneOffs.length >= MAX_ONE_OFFS) {
     return `You can add up to ${MAX_ONE_OFFS} one-off payments`;

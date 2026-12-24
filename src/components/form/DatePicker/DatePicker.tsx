@@ -14,6 +14,8 @@ interface DatePickerProps {
   onChange: (value: string) => void;
   // The earliest date that can be picked, 'YYYY-MM-DD'
   min?: string;
+  // The latest date that can be picked, 'YYYY-MM-DD'
+  max?: string;
   // For a date that's optional: offers Clear once there's one
   onClear?: () => void;
   placeholder?: string;
@@ -32,6 +34,7 @@ export const DatePicker = ({
   value,
   onChange,
   min,
+  max,
   onClear,
   placeholder = 'Choose a date',
   invalid = false,
@@ -43,8 +46,9 @@ export const DatePicker = ({
   const [open, setOpen] = useState(false);
   const selected = parseIsoDate(value);
   const minDate = parseIsoDate(min);
+  const maxDate = parseIsoDate(max);
   const today = useToday();
-  const todayAllowed = !minDate || toIsoDate(today) >= toIsoDate(minDate);
+  const todayAllowed = (!minDate || today >= minDate) && (!maxDate || today <= maxDate);
 
   const pick = (date: Date) => {
     onChange(toIsoDate(date));
@@ -84,7 +88,10 @@ export const DatePicker = ({
             selected={selected}
             onSelect={pick}
             defaultMonth={selected ?? today}
-            disabled={minDate ? { before: minDate } : undefined}
+            disabled={[
+              ...(minDate ? [{ before: minDate }] : []),
+              ...(maxDate ? [{ after: maxDate }] : [])
+            ]}
             autoFocus
           />
           <div className="mt-1.5 flex justify-between border-t border-border pt-1.5">

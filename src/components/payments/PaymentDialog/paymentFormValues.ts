@@ -18,6 +18,12 @@ export interface PaymentFormValues {
   amount: string;
   // One-off payments: 'YYYY-MM-DD'
   date: string;
+  // A new one-off that's been paid already, so it's logged rather than waited for
+  paid: boolean;
+  // The day it was paid
+  paidOn: string;
+  // Whether logging it changes the balance; null until it's chosen, so it follows the day paid
+  changeBalance: boolean | null;
   // Recurring payments
   frequency: PaymentFrequency;
   first: string;
@@ -63,6 +69,9 @@ export const initialValues = ({
     name: '',
     amount: '',
     date: iso(addDays(today, 7)),
+    paid: false,
+    paidOn: iso(today),
+    changeBalance: null,
     frequency: 'MONTHLY',
     first: iso(today),
     ends: 'keep',

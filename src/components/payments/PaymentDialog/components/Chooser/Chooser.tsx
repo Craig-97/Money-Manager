@@ -7,7 +7,7 @@ const CHOICES = [
     key: 'oneOff' as const,
     Icon: Calendar,
     title: 'One-off payment',
-    body: 'A single expense or income on a date'
+    body: 'A single payment, already made or still to come'
   },
   {
     key: 'recurring' as const,

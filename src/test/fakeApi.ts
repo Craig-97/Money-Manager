@@ -95,6 +95,7 @@ export interface FakeOneOffPayment {
   type: 'INCOME' | 'EXPENSE';
   category: string;
   paidAt?: string | null;
+  balanceChange?: number | null;
   // Left out, it follows the usual timing
   dueReminder?: FakeTiming;
   // The account it goes out of or into; left out, the one pay lands in
@@ -694,10 +695,9 @@ export const createFakeApi = ({
     return db.budget;
   };
 
-  // Names are unique across a budget's payments, as the API enforces
+  // Recurring payments' names are unique, as the API enforces. One-offs can share one.
   const checkUniqueName = (name: string, exceptId?: string) => {
-    const { recurringPayments, oneOffPayments } = requireBudget();
-    const taken = [...recurringPayments, ...oneOffPayments].some(
+    const taken = requireBudget().recurringPayments.some(
       payment => payment.name === name && payment.id !== exceptId
     );
     if (taken)
@@ -782,7 +782,7 @@ export const createFakeApi = ({
   };
 
   const newOneOff = (input: Args): FakeOneOffPayment => ({
-    id: newId('payment'),
+    id: input.id ?? newId('payment'),
     name: input.name,
     amount: input.amount,
     dueDate: fromInput(input.dueDate),
@@ -872,6 +872,16 @@ export const createFakeApi = ({
       const account = (current.accounts ?? []).find(item => item.id === id);
       if (account) account.balance = roundPence(account.balance + amount);
     }
+  };
+  // As the API: marks a one-off paid, moving its balance unless that already allows for it
+  const payOneOff = (payment: FakeOneOffPayment, { changeBalance }: { changeBalance: boolean }) => {
+    const paidIn = payment.type === 'INCOME' ? payment.amount : -payment.amount;
+    const amount = changeBalance ? paidIn : 0;
+    const account = accountFor(payment.account);
+    moveInto(account, amount);
+    oneOffPaid.set(payment.id, { amount, account });
+    payment.paidAt = new Date().toISOString();
+    payment.balanceChange = amount;
   };
   // As the API: a balance typed in, dated now
   const setBalanceOf = (id: string, balance: number) => {
@@ -1294,7 +1304,7 @@ export const createFakeApi = ({
       }
       for (const id of input.alreadyPaid?.oneOffPaymentIds ?? []) {
         const payment = findOneOff(id);
-        if (!payment.paidAt) payment.paidAt = toApi(new Date());
+        if (!payment.paidAt) payOneOff(payment, { changeBalance: false });
       }
 
       setBalanceOf(paidIntoId(), input.paidIntoBalance);
@@ -1350,10 +1360,7 @@ export const createFakeApi = ({
       for (const id of input.oneOffPaymentIds) {
         const payment = findOneOff(id);
         if (payment.paidAt) continue;
-        const account = accountFor(payment.account);
-        moveInto(account, change(payment));
-        oneOffPaid.set(id, { amount: change(payment), account });
-        payment.paidAt = new Date().toISOString();
+        payOneOff(payment, { changeBalance: true });
       }
       return {
         budget: current,
@@ -1394,6 +1401,7 @@ export const createFakeApi = ({
         moveInto(accountFor(paid.account), -paid.amount);
         oneOffPaid.delete(id);
         payment.paidAt = null;
+        payment.balanceChange = null;
       }
       return {
         budget: current,
@@ -1542,14 +1550,17 @@ export const createFakeApi = ({
     },
 
     createOneOffPayment: ({ input }: Args) => {
-      checkUniqueName(input.name);
+      const current = requireBudget();
+      // As the API: the same id sent again adds nothing more
+      const saved = current.oneOffPayments.find(p => p.id === input.id);
+      if (saved) return { oneOffPayment: saved, budget: current, success: true };
       const payment = newOneOff(input);
-      requireBudget().oneOffPayments.push(payment);
-      return { oneOffPayment: payment, success: true };
+      current.oneOffPayments.push(payment);
+      if (input.paid) payOneOff(payment, { changeBalance: input.changeBalance !== false });
+      return { oneOffPayment: payment, budget: current, success: true };
     },
     updateOneOffPayment: ({ id, input }: Args) => {
       const payment = findOneOff(id);
-      if (input.name && input.name !== payment.name) checkUniqueName(input.name, id);
       Object.assign(payment, {
         ...input,
         ...(input.dueDate ? { dueDate: fromInput(input.dueDate) } : {})
