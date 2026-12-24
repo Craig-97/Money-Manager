@@ -67,7 +67,9 @@ describe('adding a one-off that has already been paid', () => {
     await user.click(screen.getByRole('button', { name: 'Go to the Previous Month' }));
     await user.click(screen.getByRole('button', { name: / 28 September 2026/ }));
 
-    expect(form.getByRole('button', { name: 'Mon 28 Sep' })).toBeInTheDocument();
+    expect(form.getByRole('button', { name: 'Mon 28 Sep' })).toHaveAccessibleDescription(
+      'When did you pay?'
+    );
     expect(form.getByRole('switch')).not.toBeChecked();
     expect(form.getByRole('status')).toHaveTextContent(
       'You updated it on Wed 30 Sep, so it should already include this'
@@ -175,5 +177,7 @@ describe('adding a one-off that has already been paid', () => {
     const edit = within(await screen.findByRole('dialog', { name: 'Edit one-off payment' }));
     expect(edit.queryByRole('radio', { name: 'Already paid' })).not.toBeInTheDocument();
     expect(edit.getByLabelText('Due date')).toHaveTextContent('Fri 2 Oct');
+    // Not due, nor overdue later on
+    expect(edit.getByText('Paid · Fri 2 Oct')).toBeInTheDocument();
   });
 });

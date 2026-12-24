@@ -204,8 +204,12 @@ export const usePaydayPrompt = ({
           }
         }
       });
-      // Each payment named once, though its left-over and today's dates may both be paid
-      const paid = [...new Set([...paidLeftOver, ...goneOut].map(item => item.payment.name))];
+      // Each payment named once, though its left-over and today's dates may both be paid. By id, as
+      // one-offs can share a name.
+      const paidById = [...paidLeftOver, ...goneOut].map(
+        ({ payment }) => [payment.id, payment.name] as const
+      );
+      const paid = [...new Map(paidById).values()];
       const skipped = leftOver
         .filter(item => outcomeOf(item.payment.id) === 'SKIPPED')
         .map(item => item.payment.name);

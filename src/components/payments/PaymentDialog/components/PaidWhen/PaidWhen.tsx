@@ -28,6 +28,7 @@ export const PaidWhen = ({ form }: { form: PaymentForm }) => {
           className="shrink-0 flex-nowrap [&>button]:h-11"
         />
         <DatePicker
+          aria-describedby="payment-paid-on"
           value={otherDay ? values.paidOn : ''}
           onChange={day => set('paidOn', day)}
           max={today}
