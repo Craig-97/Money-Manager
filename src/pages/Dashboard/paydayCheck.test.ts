@@ -218,6 +218,7 @@ describe('starting the cycle', () => {
     purpose: null,
     iconUrl: null,
     balanceUpdatedAt: day('2026-10-28'),
+    balanceTypedInAt: day('2026-10-28'),
     ...overrides
   });
   const current = account({ id: 'current', kind: 'SPENDING', paidInto: true });

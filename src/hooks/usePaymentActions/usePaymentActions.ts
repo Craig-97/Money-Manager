@@ -9,7 +9,7 @@ import {
 } from '~/graphql/generated';
 import { formatShortDate, startOfToday, toIsoDate } from '~/lib/dates';
 import { formatMoney, roundPence } from '~/lib/format';
-import { Payment, RecurringPayment, repeatsInCycle } from '~/lib/payments';
+import { balanceNote, Payment, RecurringPayment, repeatsInCycle } from '~/lib/payments';
 import { useDeletePaymentStore } from '~/state/deletePayment';
 import { showErrorToast, showToast } from '~/state/toast';
 
@@ -30,12 +30,6 @@ const idsOf = (payments: readonly Payment[], kind: Payment['kind']) =>
 // "Netflix" for one payment, "3 payments" for more
 const describe = (payments: readonly Payment[]) =>
   payments.length === 1 ? payments[0].name : `${payments.length} payments`;
-
-/* "· £20.00 off your balance", so it's clear where the money went; nothing when none moved */
-const balanceNote = (change: number) =>
-  change
-    ? ` · ${formatMoney(Math.abs(change))} ${change < 0 ? 'off' : 'added to'} your balance`
-    : '';
 
 /*
  * What paying it did to the balance, as recorded then: less than the usual amount for a debt's last
@@ -184,7 +178,7 @@ export const usePaymentActions = (budgetId: string) => {
     const recurring = idsOf(payments, 'recurring');
     const oneOffs = idsOf(payments, 'oneOff');
     try {
-      await Promise.all([
+      const [, deleted] = await Promise.all([
         recurring.length
           ? deleteRecurring({
               variables: { ids: recurring },
@@ -209,7 +203,8 @@ export const usePaymentActions = (budgetId: string) => {
           : null
       ]);
       showToast({
-        message: `Deleted ${describe(payments)}${historyKept ? ' · its history is kept' : ''}`
+        // Deleting a paid one-off puts back what paying it did
+        message: `Deleted ${describe(payments)}${balanceNote(deleted?.data?.batchDeleteOneOffPayments.balanceChange ?? 0)}${historyKept ? ' · its history is kept' : ''}`
       });
       return true;
     } catch (error) {

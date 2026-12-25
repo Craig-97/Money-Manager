@@ -1,7 +1,16 @@
+# The reply has the balances, as changing a paid one's amount, type or account corrects them
 mutation UpdateOneOffPayment($id: ID!, $input: UpdateOneOffPaymentInput!) {
   updateOneOffPayment(id: $id, input: $input) {
     oneOffPayment {
       ...OneOffPaymentFields
+    }
+    balanceChange
+    budget {
+      id
+      bankBalance
+      accounts {
+        ...AccountFields
+      }
     }
   }
 }

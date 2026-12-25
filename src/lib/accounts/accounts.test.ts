@@ -24,6 +24,7 @@ const account = (fields: Partial<Account> & { id: string }): Account => ({
   purpose: null,
   iconUrl: null,
   balanceUpdatedAt: TODAY,
+  balanceTypedInAt: TODAY,
   ...fields
 });
 

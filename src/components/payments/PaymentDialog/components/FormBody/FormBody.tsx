@@ -11,6 +11,7 @@ import {
 import { MoreOptions } from '../../../../ui';
 import { categoryOptions, FREQUENCY_OPTIONS } from '../../paymentOptions';
 import { PaymentForm } from '../../usePaymentForm';
+import { BalanceCorrection } from '../BalanceCorrection';
 import { BalanceSwitch } from '../BalanceSwitch';
 import { DebtFields } from '../DebtFields';
 import { FromAccount } from '../FromAccount';
@@ -138,6 +139,7 @@ export const FormBody = ({ form, kind }: { form: PaymentForm; kind: Payment['kin
           <DatePicker id="payment-date" value={values.date} onChange={date => set('date', date)} />
         </div>
       ) : null}
+      <BalanceCorrection form={form} />
       {recurring ? (
         <>
           <div className={pairClasses}>

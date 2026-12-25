@@ -24,6 +24,8 @@ export interface Account {
   iconUrl: string | null;
   // The day the balance was last typed in
   balanceUpdatedAt: Date;
+  // The moment it was, to tell what was paid before it from what's been paid since
+  balanceTypedInAt: Date;
 }
 
 // A balance not typed in for this long may well be out of date, so it's flagged and reminded about
@@ -57,7 +59,8 @@ export const toAccounts = (
       : null,
     purpose: account.purpose ?? null,
     iconUrl: account.iconUrl ?? null,
-    balanceUpdatedAt: fromApiDate(account.balanceUpdatedAt) ?? today
+    balanceUpdatedAt: fromApiDate(account.balanceUpdatedAt) ?? today,
+    balanceTypedInAt: new Date(account.balanceUpdatedAt)
   }));
 
 export const isSpending = (account: Pick<Account, 'kind'>) => account.kind === 'SPENDING';

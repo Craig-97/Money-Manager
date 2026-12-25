@@ -107,10 +107,12 @@ export interface RecurringPayment extends BasePayment {
 export interface OneOffPayment extends BasePayment {
   kind: 'oneOff';
   category: PaymentCategory;
-  // When it was marked paid. It stays until the next payday, so paying can be undone.
+  // The moment it was marked paid. It stays until the next payday, so paying can be undone.
   paidAt: Date | null;
   // What paying it did to the balance: 0 when the balance already had it, null while it's unpaid
   balanceChange: number | null;
+  // The account that went on: null while it's unpaid, or when no balance changed
+  paidAccount: string | null;
 }
 
 export type Payment = RecurringPayment | OneOffPayment;
@@ -202,8 +204,9 @@ const toOneOffPayment = (
   type: payment.type,
   category: payment.category,
   dueDate: fromApiDate(payment.dueDate),
-  paidAt: fromApiDate(payment.paidAt),
+  paidAt: payment.paidAt ? new Date(payment.paidAt) : null,
   balanceChange: payment.balanceChange ?? null,
+  paidAccount: payment.paidAccount ?? null,
   dueReminder: payment.dueReminder,
   dueReminderDays: reminderDays(payment.dueReminder, settings.paymentDays),
   account: payment.account ?? null,
