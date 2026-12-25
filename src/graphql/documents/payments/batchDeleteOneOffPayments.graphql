@@ -1,5 +1,14 @@
+# The reply has the balances, as what paying a deleted one did to them is put back
 mutation BatchDeleteOneOffPayments($ids: [ID!]!) {
   batchDeleteOneOffPayments(ids: $ids) {
     success
+    balanceChange
+    budget {
+      id
+      bankBalance
+      accounts {
+        ...AccountFields
+      }
+    }
   }
 }

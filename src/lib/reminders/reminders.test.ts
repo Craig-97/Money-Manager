@@ -427,7 +427,8 @@ describe('old balances', () => {
     },
     purpose: null,
     iconUrl: null,
-    balanceUpdatedAt: day(updated)
+    balanceUpdatedAt: day(updated),
+    balanceTypedInAt: day(updated)
   });
 
   it('reminds once a balance is four weeks old, until it is updated', () => {
@@ -477,7 +478,8 @@ describe('savings interest', () => {
     },
     purpose: null,
     iconUrl: null,
-    balanceUpdatedAt: TODAY
+    balanceUpdatedAt: TODAY,
+    balanceTypedInAt: TODAY
   });
 
   it('says what the app added, to check against the bank, putting it away for a few days', () => {

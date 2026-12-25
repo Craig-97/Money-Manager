@@ -1,9 +1,15 @@
 import { PaymentCategory, PaymentFrequency, PaymentType } from '~/graphql/generated';
 import { formatDayMonth, formatLongWeekday } from '../dates';
-import { capitalise, ordinal } from '../format';
+import { capitalise, formatMoney, ordinal } from '../format';
 
 /* A payment's first letter, as its icon when it has no logo */
 export const paymentLetter = (name: string) => (name.trim().charAt(0) || '?').toUpperCase();
+
+/* " · £20.00 off your balance", so it's clear where the money went; nothing when none moved */
+export const balanceNote = (change: number) =>
+  change
+    ? ` · ${formatMoney(Math.abs(change))} ${change < 0 ? 'off' : 'added to'} your balance`
+    : '';
 
 /* "HOME_MAINTENANCE" -> "Home maintenance" */
 export const categoryLabel = (category: string) => {

@@ -11,10 +11,11 @@ import {
 } from '~/graphql/generated';
 import { parseIsoDate } from '~/lib/dates';
 import { getErrorCode } from '~/lib/errors';
-import { amountProblem, formatMoney, parseMoney } from '~/lib/format';
+import { amountProblem, parseMoney } from '~/lib/format';
 import { LOGO_INVALID, logoIconUrl, logoSummary, readLogoInput } from '~/lib/icons';
 import {
   addYear,
+  balanceNote,
   categoriesFor,
   DateMove,
   daysBeforeText,
@@ -32,9 +33,11 @@ import {
   reminderDays,
   ReminderSettings,
   RENEWAL_REMINDER_DAYS,
+  signed,
   timingOptions
 } from '~/lib/payments';
 import { showErrorToast, showToast } from '~/state/toast';
+import { balanceCorrection } from './balanceCorrection';
 import { parseApr } from './debtFields';
 import { isPaidOnOk, paidPayment } from './paidPayment';
 import { accountChoices, FormAccount } from './paymentAccounts';
@@ -324,6 +327,8 @@ export const usePaymentForm = ({
       return;
     }
     setSaving(true);
+    // What saving did to the balance, when it's a one-off that's been paid
+    let moved = 0;
     try {
       if (kind === 'recurring') {
         if (payment && before) {
@@ -343,9 +348,10 @@ export const usePaymentForm = ({
           });
         }
       } else if (payment) {
-        await updateOneOff({
+        const { data } = await updateOneOff({
           variables: { id: payment.id, input: updateOneOffInput(source, payment) }
         });
+        moved = data?.updateOneOffPayment.balanceChange ?? 0;
       } else {
         await createOneOff({
           variables: {
@@ -363,11 +369,9 @@ export const usePaymentForm = ({
               });
           }
         });
+        if (paid?.changesBalance) moved = signed(amount!, values.type);
       }
-      const moved = paid?.changesBalance
-        ? ` · ${formatMoney(amount!)} ${paid.income ? 'added to' : 'off'} your balance`
-        : '';
-      showToast({ message: `${payment ? 'Saved' : 'Added'} ${name}${moved}` });
+      showToast({ message: `${payment ? 'Saved' : 'Added'} ${name}${balanceNote(moved)}` });
       onSaved();
     } catch (error) {
       const code = getErrorCode(error) as string | undefined;
@@ -421,6 +425,8 @@ export const usePaymentForm = ({
     // A new one-off can be one that's been paid already, and what that does to the balance
     canBePaid,
     paid,
+    // What saving changes to one that's been paid does to the balances
+    correction: balanceCorrection(values, { payment, accounts, amount }),
     values,
     set,
     role,

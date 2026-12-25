@@ -6,7 +6,7 @@ export type FormAccount = Pick<
   Account,
   'id' | 'name' | 'counts' | 'kind' | 'paidInto' | 'balance'
 > &
-  Partial<Pick<Account, 'balanceUpdatedAt'>>;
+  Partial<Pick<Account, 'balanceUpdatedAt' | 'balanceTypedInAt'>>;
 
 interface AccountValues {
   type: PaymentType;

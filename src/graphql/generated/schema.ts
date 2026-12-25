@@ -355,6 +355,20 @@ export type DebtInput = {
   startingBalance?: InputMaybe<Scalars['Float']['input']>;
 };
 
+export type DeleteOneOffPaymentsResponse = {
+  __typename: 'DeleteOneOffPaymentsResponse';
+  /**
+   * How far this moved the budget's balances: what paying the deleted ones did is put back, unless
+   * the balance has been typed in since
+   */
+  balanceChange: Scalars['Float']['output'];
+  /** With the balances as they are now */
+  budget: Budget;
+  deletedCount: Scalars['Int']['output'];
+  ids: Array<Scalars['ID']['output']>;
+  success: Scalars['Boolean']['output'];
+};
+
 export type DeleteRecurringPaymentsResponse = {
   __typename: 'DeleteRecurringPaymentsResponse';
   /**
@@ -438,7 +452,7 @@ export type Mutation = {
   __typename: 'Mutation';
   /** Which account each of several recurring payments goes out of or into */
   assignPaymentAccounts: BudgetResponse;
-  batchDeleteOneOffPayments: DeleteResponse;
+  batchDeleteOneOffPayments: DeleteOneOffPaymentsResponse;
   batchDeleteRecurringPayments: DeleteRecurringPaymentsResponse;
   /**
    * Adds savings interest that's come since the app was last opened, each on its own date. Safe
@@ -515,7 +529,7 @@ export type Mutation = {
   /** Change the signed-in user's name and email */
   updateCurrentUser: UserResponse;
   updateNote: NoteResponse;
-  updateOneOffPayment: OneOffPaymentResponse;
+  updateOneOffPayment: UpdateOneOffPaymentResponse;
   /** Changes the schedule from the next payday; the current cycle keeps its start */
   updatePayday: PaydayResponse;
   /** Save the signed-in user's theme and accent; whatever is left out stays as it is */
@@ -756,12 +770,6 @@ export type OneOffPaymentInput = {
   dueReminder?: InputMaybe<ReminderTimingInput>;
   name: Scalars['String']['input'];
   type: PaymentType;
-};
-
-export type OneOffPaymentResponse = {
-  __typename: 'OneOffPaymentResponse';
-  oneOffPayment: Maybe<OneOffPayment>;
-  success: Scalars['Boolean']['output'];
 };
 
 export type PasswordResetTokenCheck = {
@@ -1218,6 +1226,20 @@ export type UpdateOneOffPaymentInput = {
   iconUrl?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   type?: InputMaybe<PaymentType>;
+};
+
+export type UpdateOneOffPaymentResponse = {
+  __typename: 'UpdateOneOffPaymentResponse';
+  /**
+   * How far this moved the budget's balances, negative for down: a paid one-off's account is
+   * corrected when its amount, type or account changes. 0 when it left the balance alone in the
+   * first place, or the balance has been typed in since it was paid.
+   */
+  balanceChange: Scalars['Float']['output'];
+  /** With the balances as they are now */
+  budget: Budget;
+  oneOffPayment: Maybe<OneOffPayment>;
+  success: Scalars['Boolean']['output'];
 };
 
 export type UpdateRecurringPaymentInput = {

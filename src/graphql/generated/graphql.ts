@@ -1702,7 +1702,43 @@ export type BatchDeleteOneOffPaymentsMutationVariables = Exact<{
 }>;
 
 export type BatchDeleteOneOffPaymentsMutation = {
-  batchDeleteOneOffPayments: { __typename: 'DeleteResponse'; success: boolean };
+  batchDeleteOneOffPayments: {
+    __typename: 'DeleteOneOffPaymentsResponse';
+    success: boolean;
+    balanceChange: number;
+    budget: {
+      __typename: 'Budget';
+      id: string;
+      bankBalance: number;
+      accounts: Array<{
+        __typename: 'Account';
+        id: string;
+        name: string;
+        kind: Types.AccountKind;
+        balance: number;
+        counts: boolean;
+        paidInto: boolean;
+        purpose: string | null;
+        iconUrl: string | null;
+        balanceUpdatedAt: string;
+        interest: {
+          __typename: 'AccountInterest';
+          rate: number;
+          frequency: Types.InterestFrequency | null;
+          day: number | null;
+          nextDate: string | null;
+          accrued: number;
+          accruedTo: string | null;
+          added: Array<{
+            __typename: 'InterestAdded';
+            date: string;
+            amount: number;
+            balanceAfter: number;
+          }>;
+        } | null;
+      }>;
+    };
+  };
 };
 
 export type BatchDeleteRecurringPaymentsMutationVariables = Exact<{
@@ -1920,7 +1956,8 @@ export type UpdateOneOffPaymentMutationVariables = Exact<{
 
 export type UpdateOneOffPaymentMutation = {
   updateOneOffPayment: {
-    __typename: 'OneOffPaymentResponse';
+    __typename: 'UpdateOneOffPaymentResponse';
+    balanceChange: number;
     oneOffPayment: {
       __typename: 'OneOffPayment';
       id: string;
@@ -1935,6 +1972,38 @@ export type UpdateOneOffPaymentMutation = {
       iconUrl: string | null;
       dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
     } | null;
+    budget: {
+      __typename: 'Budget';
+      id: string;
+      bankBalance: number;
+      accounts: Array<{
+        __typename: 'Account';
+        id: string;
+        name: string;
+        kind: Types.AccountKind;
+        balance: number;
+        counts: boolean;
+        paidInto: boolean;
+        purpose: string | null;
+        iconUrl: string | null;
+        balanceUpdatedAt: string;
+        interest: {
+          __typename: 'AccountInterest';
+          rate: number;
+          frequency: Types.InterestFrequency | null;
+          day: number | null;
+          nextDate: string | null;
+          accrued: number;
+          accruedTo: string | null;
+          added: Array<{
+            __typename: 'InterestAdded';
+            date: string;
+            amount: number;
+            balanceAfter: number;
+          }>;
+        } | null;
+      }>;
+    };
   };
 };
 
@@ -7056,9 +7125,82 @@ export const BatchDeleteOneOffPaymentsDocument = {
             ],
             selectionSet: {
               kind: 'SelectionSet',
-              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'success' } }]
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'success' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'balanceChange' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'budget' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'bankBalance' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'accounts' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'FragmentSpread',
+                              name: { kind: 'Name', value: 'AccountFields' }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
             }
           }
+        ]
+      }
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'AccountFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Account' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'balance' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'counts' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'paidInto' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'interest' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'rate' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'frequency' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'day' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'nextDate' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'accrued' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'accruedTo' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'added' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'date' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'amount' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'balanceAfter' } }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          { kind: 'Field', name: { kind: 'Name', value: 'purpose' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'balanceUpdatedAt' } }
         ]
       }
     }
@@ -7582,6 +7724,31 @@ export const UpdateOneOffPaymentDocument = {
                       }
                     ]
                   }
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'balanceChange' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'budget' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'bankBalance' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'accounts' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'FragmentSpread',
+                              name: { kind: 'Name', value: 'AccountFields' }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
                 }
               ]
             }
@@ -7617,6 +7784,52 @@ export const UpdateOneOffPaymentDocument = {
               ]
             }
           }
+        ]
+      }
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'AccountFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Account' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'balance' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'counts' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'paidInto' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'interest' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'rate' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'frequency' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'day' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'nextDate' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'accrued' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'accruedTo' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'added' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'date' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'amount' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'balanceAfter' } }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          { kind: 'Field', name: { kind: 'Name', value: 'purpose' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'balanceUpdatedAt' } }
         ]
       }
     }

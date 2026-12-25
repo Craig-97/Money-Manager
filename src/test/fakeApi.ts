@@ -873,16 +873,37 @@ export const createFakeApi = ({
       if (account) account.balance = roundPence(account.balance + amount);
     }
   };
+  // What paying a payment does to the balance
+  const change = (p: { amount: number; type: string }) =>
+    p.type === 'INCOME' ? p.amount : -p.amount;
   // As the API: marks a one-off paid, moving its balance unless that already allows for it
   const payOneOff = (payment: FakeOneOffPayment, { changeBalance }: { changeBalance: boolean }) => {
-    const paidIn = payment.type === 'INCOME' ? payment.amount : -payment.amount;
-    const amount = changeBalance ? paidIn : 0;
+    const amount = changeBalance ? change(payment) : 0;
     const account = accountFor(payment.account);
     moveInto(account, amount);
     oneOffPaid.set(payment.id, { amount, account });
     payment.paidAt = new Date().toISOString();
     payment.balanceChange = amount;
   };
+  // As the API: puts right what paying a one-off did to a balance, unless it's been typed in since
+  const correct = (
+    payment: FakeOneOffPayment,
+    { account: id, amount }: { account: string; amount: number }
+  ) => {
+    const { currentAccount, accounts } = requireBudget();
+    const typedIn = isCurrent(id)
+      ? currentAccount?.balanceUpdatedAt
+      : accounts?.find(item => item.id === id)?.balanceUpdatedAt;
+    if (!amount || (typedIn && new Date(typedIn) > new Date(payment.paidAt!))) return 0;
+    moveInto(id, amount);
+    return amount;
+  };
+  // What paying a one-off did: recorded when it's paid here, or as it would have been
+  const paidOf = (payment: FakeOneOffPayment) =>
+    oneOffPaid.get(payment.id) ?? {
+      amount: payment.balanceChange ?? change(payment),
+      account: accountFor(payment.account)
+    };
   // As the API: a balance typed in, dated now
   const setBalanceOf = (id: string, balance: number) => {
     const current = requireBudget();
@@ -1317,8 +1338,6 @@ export const createFakeApi = ({
     // added first. One-offs are marked paid until payday.
     markPaymentsPaid: ({ input }: Args) => {
       const current = requireBudget();
-      const change = (p: { amount: number; type: string }) =>
-        p.type === 'INCOME' ? p.amount : -p.amount;
       // As the API: each recurring payment once, with the date being paid. Without a date it pays
       // the next one; one already paid is left alone.
       const dates = new Map<string, string | null>();
@@ -1394,10 +1413,7 @@ export const createFakeApi = ({
       for (const id of input.oneOffPaymentIds ?? []) {
         const payment = findOneOff(id);
         if (!payment.paidAt) continue;
-        const paid = oneOffPaid.get(id) ?? {
-          amount: payment.type === 'INCOME' ? payment.amount : -payment.amount,
-          account: accountFor(payment.account)
-        };
+        const paid = paidOf(payment);
         moveInto(accountFor(paid.account), -paid.amount);
         oneOffPaid.delete(id);
         payment.paidAt = null;
@@ -1561,17 +1577,50 @@ export const createFakeApi = ({
     },
     updateOneOffPayment: ({ id, input }: Args) => {
       const payment = findOneOff(id);
+      const before = { change: change(payment), account: accountFor(payment.account) };
+      const paid = payment.paidAt ? paidOf(payment) : null;
       Object.assign(payment, {
         ...input,
         ...(input.dueDate ? { dueDate: fromInput(input.dueDate) } : {})
       });
-      return { oneOffPayment: payment, success: true };
+      // As the API: a paid one's account is corrected, or both when it's moved to another
+      const account = accountFor(payment.account);
+      const moved = account !== before.account;
+      let balanceChange = 0;
+      if (paid?.amount && (moved || change(payment) !== before.change)) {
+        const amount = change(payment);
+        balanceChange = moved
+          ? correct(payment, { account: paid.account, amount: -paid.amount }) +
+            correct(payment, { account, amount })
+          : correct(payment, { account: paid.account, amount: roundPence(amount - paid.amount) });
+        oneOffPaid.set(id, { amount, account: moved ? account : paid.account });
+        payment.balanceChange = amount;
+      }
+      return {
+        oneOffPayment: payment,
+        balanceChange: roundPence(balanceChange),
+        budget: requireBudget(),
+        success: true
+      };
     },
     batchDeleteOneOffPayments: ({ ids }: Args) => {
       const current = requireBudget();
-      ids.forEach(findOneOff);
+      // As the API: deleting a paid one puts back what paying it did
+      const balanceChange = ids
+        .map(findOneOff)
+        .filter((payment: FakeOneOffPayment) => payment.paidAt)
+        .reduce((sum: number, payment: FakeOneOffPayment) => {
+          const { account, amount } = paidOf(payment);
+          return sum + correct(payment, { account, amount: -amount });
+        }, 0);
       current.oneOffPayments = current.oneOffPayments.filter(p => !ids.includes(p.id));
-      return { success: true, deletedCount: ids.length, ids };
+      return {
+        success: true,
+        deletedCount: ids.length,
+        ids,
+        balanceChange: roundPence(balanceChange),
+        budget: current
+      };
     },
 
     createNote: ({ input }: Args) => {
