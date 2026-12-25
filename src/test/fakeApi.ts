@@ -96,6 +96,7 @@ export interface FakeOneOffPayment {
   category: string;
   paidAt?: string | null;
   balanceChange?: number | null;
+  paidAccount?: string | null;
   // Left out, it follows the usual timing
   dueReminder?: FakeTiming;
   // The account it goes out of or into; left out, the one pay lands in
@@ -884,6 +885,7 @@ export const createFakeApi = ({
     oneOffPaid.set(payment.id, { amount, account });
     payment.paidAt = new Date().toISOString();
     payment.balanceChange = amount;
+    payment.paidAccount = amount ? account : null;
   };
   // As the API: puts right what paying a one-off did to a balance, unless it's been typed in since
   const correct = (
@@ -902,7 +904,7 @@ export const createFakeApi = ({
   const paidOf = (payment: FakeOneOffPayment) =>
     oneOffPaid.get(payment.id) ?? {
       amount: payment.balanceChange ?? change(payment),
-      account: accountFor(payment.account)
+      account: accountFor(payment.paidAccount ?? payment.account)
     };
   // As the API: a balance typed in, dated now
   const setBalanceOf = (id: string, balance: number) => {
@@ -1202,6 +1204,13 @@ export const createFakeApi = ({
         if (payment.paysInto === id) payment.paysInto = null;
       }
       moveOffAccount(id, { expenses: false });
+      // One-offs paid from it have nothing left to put right
+      for (const payment of current.oneOffPayments) {
+        if (payment.paidAccount !== id) continue;
+        payment.balanceChange = 0;
+        payment.paidAccount = null;
+        oneOffPaid.delete(payment.id);
+      }
       return { account: null, budget: current, success: true };
     },
     // As the API: which account each of several payments uses; null goes back to where pay lands
@@ -1418,6 +1427,7 @@ export const createFakeApi = ({
         oneOffPaid.delete(id);
         payment.paidAt = null;
         payment.balanceChange = null;
+        payment.paidAccount = null;
       }
       return {
         budget: current,
@@ -1593,8 +1603,9 @@ export const createFakeApi = ({
           ? correct(payment, { account: paid.account, amount: -paid.amount }) +
             correct(payment, { account, amount })
           : correct(payment, { account: paid.account, amount: roundPence(amount - paid.amount) });
-        oneOffPaid.set(id, { amount, account: moved ? account : paid.account });
         payment.balanceChange = amount;
+        payment.paidAccount = moved ? account : paid.account;
+        oneOffPaid.set(id, { amount, account: payment.paidAccount });
       }
       return {
         oneOffPayment: payment,

@@ -111,6 +111,8 @@ export interface OneOffPayment extends BasePayment {
   paidAt: Date | null;
   // What paying it did to the balance: 0 when the balance already had it, null while it's unpaid
   balanceChange: number | null;
+  // The account that went on: null while it's unpaid, or when no balance changed
+  paidAccount: string | null;
 }
 
 export type Payment = RecurringPayment | OneOffPayment;
@@ -204,6 +206,7 @@ const toOneOffPayment = (
   dueDate: fromApiDate(payment.dueDate),
   paidAt: payment.paidAt ? new Date(payment.paidAt) : null,
   balanceChange: payment.balanceChange ?? null,
+  paidAccount: payment.paidAccount ?? null,
   dueReminder: payment.dueReminder,
   dueReminderDays: reminderDays(payment.dueReminder, settings.paymentDays),
   account: payment.account ?? null,

@@ -34,12 +34,15 @@ export const balanceCorrection = (
   if (change === payment.signedAmount && from.id === to.id) return null;
 
   const taken = payment.balanceChange ?? payment.signedAmount;
-  const difference = [{ account: to, by: change - taken }];
+  // Where it really came off, which where pay lands moving since doesn't change
+  const paidFrom = accounts.find(account => account.id === payment.paidAccount) ?? from;
+  const target = from.id === to.id ? paidFrom : to;
+  const difference = [{ account: target, by: change - taken }];
   const swap = [
-    { account: from, by: -taken },
-    { account: to, by: change }
+    { account: paidFrom, by: -taken },
+    { account: target, by: change }
   ];
-  const changes = (from.id === to.id ? difference : swap).filter(
+  const changes = (paidFrom.id === target.id ? difference : swap).filter(
     // One logged without changing the balance still doesn't
     ({ account, by }) =>
       taken !== 0 && by !== 0 && !(account.balanceTypedInAt && account.balanceTypedInAt > paidAt)
@@ -56,6 +59,6 @@ export const balanceCorrection = (
     // Why nothing moves, when the amount having changed says it might
     stays: changes.length
       ? null
-      : `${several ? to.name : 'Bank balance'} stays at ${formatBalance(to.balance)}, as it already includes this`
+      : `${several ? target.name : 'Bank balance'} stays at ${formatBalance(target.balance)}, as it already includes this`
   };
 };

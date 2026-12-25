@@ -103,6 +103,20 @@ describe('editing a one-off that has been paid', () => {
     expect(api.db.budget?.accounts?.[0].balance).toBe(37.5);
   });
 
+  it('shows the account it came off, when pay lands somewhere else since', async () => {
+    const { api, form, typeAmount, save } = await openEdit(
+      { accounts: [joint] },
+      { paidAccount: 'joint' }
+    );
+    await typeAmount('50');
+    expect(form.getByRole('status')).toHaveTextContent('Joint£80.00 → £72.50');
+    await save();
+
+    expect(await screen.findByText('Saved Tesco · £7.50 off your balance')).toBeInTheDocument();
+    expect(api.db.budget?.accounts?.[0].balance).toBe(72.5);
+    expect(api.db.budget?.bankBalance).toBe(957.5);
+  });
+
   it.each([
     {
       why: 'was typed in since',

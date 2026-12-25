@@ -753,6 +753,11 @@ export type OneOffPayment = {
   id: Scalars['ID']['output'];
   name: Scalars['String']['output'];
   /**
+   * The account balanceChange went on, which stays the same if where pay lands moves. Null while
+   * it's unpaid, or when marking it paid changed no balance.
+   */
+  paidAccount: Maybe<Scalars['ID']['output']>;
+  /**
    * When it was marked paid. A paid one-off stays until the next payday, so it can be undone with
    * markPaymentsUnpaid; payday clears it away.
    */

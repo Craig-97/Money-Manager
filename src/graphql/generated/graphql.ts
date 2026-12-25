@@ -340,6 +340,7 @@ export type DeleteAccountMutation = {
         category: Types.PaymentCategory;
         paidAt: string | null;
         balanceChange: number | null;
+        paidAccount: string | null;
         account: string | null;
         iconUrl: string | null;
         dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
@@ -461,6 +462,7 @@ export type UpdateAccountMutation = {
         category: Types.PaymentCategory;
         paidAt: string | null;
         balanceChange: number | null;
+        paidAccount: string | null;
         account: string | null;
         iconUrl: string | null;
         dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
@@ -746,6 +748,7 @@ export type BudgetQuery = {
       category: Types.PaymentCategory;
       paidAt: string | null;
       balanceChange: number | null;
+      paidAccount: string | null;
       account: string | null;
       iconUrl: string | null;
       dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
@@ -881,6 +884,7 @@ export type BudgetFieldsFragment = {
     category: Types.PaymentCategory;
     paidAt: string | null;
     balanceChange: number | null;
+    paidAccount: string | null;
     account: string | null;
     iconUrl: string | null;
     dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
@@ -1026,6 +1030,7 @@ export type CreateBudgetMutation = {
         category: Types.PaymentCategory;
         paidAt: string | null;
         balanceChange: number | null;
+        paidAccount: string | null;
         account: string | null;
         iconUrl: string | null;
         dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
@@ -1235,6 +1240,7 @@ export type MarkPaymentsPaidMutation = {
       category: Types.PaymentCategory;
       paidAt: string | null;
       balanceChange: number | null;
+      paidAccount: string | null;
       account: string | null;
       iconUrl: string | null;
       dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
@@ -1328,6 +1334,7 @@ export type MarkPaymentsUnpaidMutation = {
       category: Types.PaymentCategory;
       paidAt: string | null;
       balanceChange: number | null;
+      paidAccount: string | null;
       account: string | null;
       iconUrl: string | null;
       dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
@@ -1468,6 +1475,7 @@ export type StartPaydayCycleMutation = {
         category: Types.PaymentCategory;
         paidAt: string | null;
         balanceChange: number | null;
+        paidAccount: string | null;
         account: string | null;
         iconUrl: string | null;
         dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
@@ -1781,6 +1789,7 @@ export type CreateOneOffPaymentMutation = {
       category: Types.PaymentCategory;
       paidAt: string | null;
       balanceChange: number | null;
+      paidAccount: string | null;
       account: string | null;
       iconUrl: string | null;
       dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
@@ -1877,6 +1886,7 @@ export type OneOffPaymentFieldsFragment = {
   category: Types.PaymentCategory;
   paidAt: string | null;
   balanceChange: number | null;
+  paidAccount: string | null;
   account: string | null;
   iconUrl: string | null;
   dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
@@ -1968,6 +1978,7 @@ export type UpdateOneOffPaymentMutation = {
       category: Types.PaymentCategory;
       paidAt: string | null;
       balanceChange: number | null;
+      paidAccount: string | null;
       account: string | null;
       iconUrl: string | null;
       dueReminder: { __typename: 'ReminderTiming'; off: boolean; days: number | null };
@@ -2515,6 +2526,7 @@ export const OneOffPaymentFieldsFragmentDoc = {
           { kind: 'Field', name: { kind: 'Name', value: 'category' } },
           { kind: 'Field', name: { kind: 'Name', value: 'paidAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'balanceChange' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'paidAccount' } },
           { kind: 'Field', name: { kind: 'Name', value: 'account' } },
           { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
           {
@@ -2888,6 +2900,7 @@ export const BudgetFieldsFragmentDoc = {
           { kind: 'Field', name: { kind: 'Name', value: 'category' } },
           { kind: 'Field', name: { kind: 'Name', value: 'paidAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'balanceChange' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'paidAccount' } },
           { kind: 'Field', name: { kind: 'Name', value: 'account' } },
           { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
           {
@@ -3729,6 +3742,7 @@ export const DeleteAccountDocument = {
           { kind: 'Field', name: { kind: 'Name', value: 'category' } },
           { kind: 'Field', name: { kind: 'Name', value: 'paidAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'balanceChange' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'paidAccount' } },
           { kind: 'Field', name: { kind: 'Name', value: 'account' } },
           { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
           {
@@ -3996,6 +4010,7 @@ export const UpdateAccountDocument = {
           { kind: 'Field', name: { kind: 'Name', value: 'category' } },
           { kind: 'Field', name: { kind: 'Name', value: 'paidAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'balanceChange' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'paidAccount' } },
           { kind: 'Field', name: { kind: 'Name', value: 'account' } },
           { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
           {
@@ -4774,6 +4789,7 @@ export const BudgetDocument = {
           { kind: 'Field', name: { kind: 'Name', value: 'category' } },
           { kind: 'Field', name: { kind: 'Name', value: 'paidAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'balanceChange' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'paidAccount' } },
           { kind: 'Field', name: { kind: 'Name', value: 'account' } },
           { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
           {
@@ -5173,6 +5189,7 @@ export const CreateBudgetDocument = {
           { kind: 'Field', name: { kind: 'Name', value: 'category' } },
           { kind: 'Field', name: { kind: 'Name', value: 'paidAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'balanceChange' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'paidAccount' } },
           { kind: 'Field', name: { kind: 'Name', value: 'account' } },
           { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
           {
@@ -5774,6 +5791,7 @@ export const MarkPaymentsPaidDocument = {
           { kind: 'Field', name: { kind: 'Name', value: 'category' } },
           { kind: 'Field', name: { kind: 'Name', value: 'paidAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'balanceChange' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'paidAccount' } },
           { kind: 'Field', name: { kind: 'Name', value: 'account' } },
           { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
           {
@@ -6018,6 +6036,7 @@ export const MarkPaymentsUnpaidDocument = {
           { kind: 'Field', name: { kind: 'Name', value: 'category' } },
           { kind: 'Field', name: { kind: 'Name', value: 'paidAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'balanceChange' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'paidAccount' } },
           { kind: 'Field', name: { kind: 'Name', value: 'account' } },
           { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
           {
@@ -6393,6 +6412,7 @@ export const StartPaydayCycleDocument = {
           { kind: 'Field', name: { kind: 'Name', value: 'category' } },
           { kind: 'Field', name: { kind: 'Name', value: 'paidAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'balanceChange' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'paidAccount' } },
           { kind: 'Field', name: { kind: 'Name', value: 'account' } },
           { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
           {
@@ -7380,6 +7400,7 @@ export const CreateOneOffPaymentDocument = {
           { kind: 'Field', name: { kind: 'Name', value: 'category' } },
           { kind: 'Field', name: { kind: 'Name', value: 'paidAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'balanceChange' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'paidAccount' } },
           { kind: 'Field', name: { kind: 'Name', value: 'account' } },
           { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
           {
@@ -7771,6 +7792,7 @@ export const UpdateOneOffPaymentDocument = {
           { kind: 'Field', name: { kind: 'Name', value: 'category' } },
           { kind: 'Field', name: { kind: 'Name', value: 'paidAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'balanceChange' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'paidAccount' } },
           { kind: 'Field', name: { kind: 'Name', value: 'account' } },
           { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
           {

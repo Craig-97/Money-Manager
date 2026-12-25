@@ -322,6 +322,7 @@ describe('one-off payments', () => {
     dueDate: day('2026-10-03'),
     paidAt: null,
     balanceChange: null,
+    paidAccount: null,
     dueReminder: { off: false, days: null },
     dueReminderDays: 1,
     account: null,

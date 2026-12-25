@@ -15,6 +15,7 @@ const payment = (
   category: 'GENERAL',
   paidAt: null,
   balanceChange: null,
+  paidAccount: null,
   dueDate: due ? new Date(`${due}T00:00:00`) : null,
   dueReminder: { off: false, days: null },
   dueReminderDays: 1,
