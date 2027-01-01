@@ -1,8 +1,8 @@
 import { CalendarDays } from 'lucide-react';
+import { FigureTile } from '~/components/figures';
 import { formatMoney, plural, roundPence } from '~/lib/format';
 import { Spending } from '../../../hooks';
 import { Change } from '../Change';
-import { FigureTile } from '../FigureTile';
 
 /* What a cycle usually comes to, and how this one is doing against it */
 export const UsualCycle = ({ spending }: { spending: Spending }) => {

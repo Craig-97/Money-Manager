@@ -38,6 +38,7 @@ import {
  *   duetoday - Spotify gone by unpaid, Netflix due today with its reminder cleared the day before,
  *              and broadband due today as well
  *   spending - six pay cycles of payments for the Spending page, a fortnight into the latest
+ *   design   - several accounts, debts, renewals and quarterly payments together, for the money pages
  *   signedout - nobody signed in, so / shows the landing page
  */
 
@@ -198,6 +199,42 @@ const demoJointPayments = (): FakeRecurringPayment[] => [
   })
 ];
 
+// Policies that renew each year, and cover paid for by the quarter
+const demoYearlyPayments = (): FakeRecurringPayment[] => [
+  mockPayment({
+    id: 'home-insurance',
+    name: 'Home insurance',
+    amount: 312,
+    category: 'BILLS',
+    frequency: 'ANNUALLY',
+    dueInDays: 75
+  }),
+  mockPayment({
+    id: 'car-tax',
+    name: 'Car tax',
+    amount: 195,
+    category: 'TRANSPORT',
+    frequency: 'ANNUALLY',
+    dueInDays: 132
+  }),
+  mockPayment({
+    id: 'boiler',
+    name: 'Boiler cover',
+    amount: 84,
+    category: 'BILLS',
+    frequency: 'QUARTERLY',
+    dueInDays: 48
+  }),
+  mockPayment({
+    id: 'breakdown',
+    name: 'Breakdown cover',
+    amount: 129,
+    category: 'TRANSPORT',
+    frequency: 'ANNUALLY',
+    dueInDays: 222
+  })
+];
+
 const demoHolidayPayments = (): FakeOneOffPayment[] => [
   {
     id: 'hotel',
@@ -240,8 +277,8 @@ const demoBudget = (scenario: string | null): FakeBudget => {
         name: 'Easy access',
         kind: 'SAVINGS',
         balance: 4200,
-        // Counted in the accounts scenario, so the bank balance opens as a dialog
-        counts: scenario === 'accounts',
+        // Counted in the accounts and design scenarios, so the bank balance opens as a dialog
+        counts: scenario === 'accounts' || scenario === 'design',
         // Paid yesterday, so the app adds it as it opens and asks to check it. Away for three
         // months in the interest scenario, so it adds three.
         interest: {
@@ -370,7 +407,7 @@ const demoBudget = (scenario: string | null): FakeBudget => {
         amount: 250,
         category: 'SAVINGS',
         dueInDays: 3,
-        startedInDays: -180,
+        firstPaymentDate: apiDate(toIsoDate(addMonths(addDays(startOfToday(), 3), -6))),
         paysInto: 'isa'
       })
     ],
@@ -442,6 +479,20 @@ const demoBudget = (scenario: string | null): FakeBudget => {
         ...demoManyBills()
       ],
       oneOffPayments: [...budget.oneOffPayments, ...demoManyOneOffs()]
+    };
+  }
+  if (scenario === 'design') {
+    // A bit of everything the money pages show: several accounts, debts, renewals and quarterly bills
+    return {
+      ...budget,
+      accounts: [...demoSpendingAccounts(), ...(budget.accounts ?? [])],
+      recurringPayments: [
+        ...budget.recurringPayments,
+        ...demoJointPayments(),
+        ...demoDebts().filter(debt => debt.id !== 'mortgage'),
+        ...demoYearlyPayments()
+      ],
+      oneOffPayments: [...budget.oneOffPayments, ...demoHolidayPayments()]
     };
   }
   if (scenario === 'accounts') {

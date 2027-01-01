@@ -1,7 +1,7 @@
-import { tileLift } from '~/components/ui';
 import { cn } from '~/lib/cn';
+import { tileLift } from './Tile';
 
-/* The chart, category and payment tiles: closer in on a phone */
+/* A page's tiles for lists, charts and categories: closer in on a phone */
 export const tileClasses = (compact: boolean) =>
   cn(
     'flex min-w-0 flex-col rounded-3xl border border-border bg-surface',

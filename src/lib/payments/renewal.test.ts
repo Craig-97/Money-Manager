@@ -7,8 +7,7 @@ import {
   renewalOf,
   renewalDay,
   renewalTag,
-  renewalWhen,
-  renewalWindow
+  renewalWhen
 } from './renewal';
 import { recurringPayment } from '~/test/builders';
 import { day, TODAY } from '~/test/dates';
@@ -119,40 +118,6 @@ describe('renewal labels', () => {
     expect(renewalNote(payment({ renewalDate: day('2026-10-24') }), TODAY)).toBe(
       'Renews in 22 days'
     );
-  });
-});
-
-describe('renewalWindow', () => {
-  const item = (days: number, passed = false) => ({ next: renewal(days, { passed }) });
-
-  it('uses the shortest window that holds the soonest three', () => {
-    const items = [item(5), item(12), item(20), item(200)];
-    expect(renewalWindow(items)).toMatchObject({ label: 'Next month', count: 3 });
-  });
-
-  it('widens to fit renewals that are spread out', () => {
-    expect(renewalWindow([item(40), item(150), item(170)]).label).toBe('Next 6 months');
-    expect(renewalWindow([item(40), item(500)]).label).toBe('Next 2 years');
-  });
-
-  it('settles for a window holding the next one when the rest are further off', () => {
-    const result = renewalWindow([item(10), item(900), item(1000)]);
-    expect(result).toMatchObject({ label: 'Next month', count: 1 });
-    expect(result.shown).toHaveLength(1);
-  });
-
-  it('puts ones that need renewing first, without letting them set the window', () => {
-    const result = renewalWindow([item(100), item(-3, true)]);
-    expect(result.shown.map(entry => entry.next.days)).toEqual([-3, 100]);
-    expect(result).toMatchObject({ label: 'Next 6 months', count: 2 });
-  });
-
-  it('names the month when even the soonest is more than two years away', () => {
-    const far = { next: { ...renewal(900), date: day('2029-03-21') } };
-    expect(renewalWindow([far])).toMatchObject({
-      label: 'Next in Mar 2029',
-      count: 0
-    });
   });
 });
 

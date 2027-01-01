@@ -167,20 +167,21 @@ describe('recurring page', () => {
   it('sums up the recurring payments', async () => {
     renderRecurring();
 
-    const summary = await screen.findByRole('region', { name: 'Summary' });
+    const summary = await screen.findByRole('region', { name: 'Key figures' });
     // £20 + £21 + £7.50 a month, and £50 a week at its monthly average
     expect(summary).toHaveTextContent('About £265.17 /mo');
-    expect(summary).toHaveTextContent('5 recurring payments · + £612.00/yr annual');
+    expect(summary).toHaveTextContent('5 payments · 11% of your pay');
     // Netflix today, the cleaner four times, home insurance, car insurance and breakdown cover
     expect(summary).toHaveTextContent('£860.505 payments by Fri 30 Oct');
-    expect(summary).toHaveTextContent('Next: Car insurance, Sat 24 Oct');
+    // October has the car insurance as well as the monthly and weekly payments
+    expect(summary).toHaveTextContent('October 2026, with Car insurance');
+    expect(summary).toHaveTextContent('£612.00 /yrNext: Car insurance, Sat 24 Oct');
   });
 
   it('lists renewals, with one that has gone by first', async () => {
     renderRecurring();
 
-    const tile = await screen.findByRole('region', { name: 'Renewals coming up' });
-    expect(within(tile).getByText('Next 6 months')).toBeInTheDocument();
+    const tile = await screen.findByRole('region', { name: 'Renewals' });
     const rows = within(tile)
       .getAllByRole('button', { name: /insurance|cover/ })
       .map(row => row.textContent);
@@ -194,7 +195,7 @@ describe('recurring page', () => {
   it('shows the renewals in the table from the tile', async () => {
     const { user } = renderRecurring();
 
-    await user.click(await screen.findByRole('button', { name: 'View in payments' }));
+    await user.click(await screen.findByRole('button', { name: 'View all renewals' }));
 
     expect(screen.getByRole('radio', { name: /Renewals/ })).toBeChecked();
     const table = screen.getByRole('table', { name: 'Recurring payments' });
@@ -233,7 +234,7 @@ describe('recurring page', () => {
   it('lists rate ends in the Renewals tab and tile, but not payments that stop', async () => {
     const { user } = renderRecurring(withEnds('2026-10-20'));
 
-    const tile = await screen.findByRole('region', { name: 'Renewals coming up' });
+    const tile = await screen.findByRole('region', { name: 'Renewals' });
     expect(await within(tile).findByRole('button', { name: /Mortgage/ })).toHaveTextContent(
       'MortgageTue 20 Oct · £750.00 a monthRate ends in 18 days'
     );
@@ -300,25 +301,120 @@ describe('recurring page', () => {
     expect(screen.getByRole('button', { name: 'Sort: Amount ↓' })).toBeInTheDocument();
   });
 
-  it('keeps the category legend the same height on its last, shorter page', async () => {
-    // A fifth category makes two pages of four beside the renewals
+  it('keeps the category list the same height on its last, shorter page', async () => {
+    // Seven categories make two pages of six
     const data = budget();
     data.recurringPayments.push(
-      fakeRecurring({ id: 'gym', name: 'Gym', amount: 34, category: 'ENTERTAINMENT' })
+      fakeRecurring({ id: 'gym', name: 'Gym', amount: 34, category: 'ENTERTAINMENT' }),
+      fakeRecurring({ id: 'club', name: 'Swim club', amount: 3, category: 'FAMILY' }),
+      fakeRecurring({ id: 'oxfam', name: 'Oxfam', amount: 2, category: 'CHARITY' })
     );
     const { user } = renderRecurring(data);
 
     const tile = await screen.findByRole('region', { name: 'By category' });
-    const rows = () => tile.querySelectorAll('ul > li');
-    expect(within(tile).getByText('1–4 of 5')).toBeInTheDocument();
-    expect(rows()).toHaveLength(4);
+    const height = () => within(tile).getByRole('list').style.minHeight;
+    expect(within(tile).getByText('1–6 of 7')).toBeInTheDocument();
+    expect(within(tile).getAllByRole('listitem')).toHaveLength(6);
+    const full = height();
+    expect(full).not.toBe('');
 
     await user.click(within(tile).getByRole('button', { name: 'Next categories' }));
 
-    expect(within(tile).getByText('5–5 of 5')).toBeInTheDocument();
-    // One category, and room kept for three more
+    expect(within(tile).getByText('7–7 of 7')).toBeInTheDocument();
     expect(within(tile).getAllByRole('listitem')).toHaveLength(1);
-    expect(rows()).toHaveLength(4);
+    expect(height()).toBe(full);
+  });
+
+  it("lists a category's payments when it is picked, and all of them when it is picked again", async () => {
+    const { user } = renderRecurring();
+    await user.click(await screen.findByRole('radio', { name: /Before payday/ }));
+    await user.type(screen.getByRole('searchbox', { name: 'Search payments' }), 'net');
+
+    const tile = screen.getByRole('region', { name: 'By category' });
+    const finances = within(tile).getByRole('button', { name: /^Finances/ });
+    await user.click(finances);
+
+    expect(finances).toHaveAttribute('aria-pressed', 'true');
+    // Nothing else narrows them
+    expect(screen.getByRole('radio', { name: /^All/ })).toBeChecked();
+    expect(screen.getByRole('searchbox', { name: 'Search payments' })).toHaveValue('');
+    const table = screen.getByRole('table', { name: 'Recurring payments' });
+    expect(within(table).getByRole('button', { name: 'Car insurance' })).toBeInTheDocument();
+    expect(within(table).queryByRole('button', { name: 'Netflix' })).not.toBeInTheDocument();
+
+    await user.click(finances);
+
+    expect(finances).toHaveAttribute('aria-pressed', 'false');
+    expect(within(table).getByRole('button', { name: 'Netflix' })).toBeInTheDocument();
+  });
+
+  it('lists what is due in the next seven days, opening a payment from it', async () => {
+    const data = budget();
+    data.recurringPayments.push(
+      fakeRecurring({ id: 'six', name: 'Six days', firstPaymentDate: apiDate('2026-01-08') }),
+      fakeRecurring({ id: 'seven', name: 'Seven days', firstPaymentDate: apiDate('2026-01-09') })
+    );
+    const { user } = renderRecurring(data);
+
+    const week = await screen.findByRole('region', { name: 'Next 7 days' });
+    expect(within(week).getByText(/3 payments/)).toHaveTextContent('3 payments · £90.00');
+    expect(
+      within(week)
+        .getAllByRole('listitem')
+        .map(item => item.textContent)
+    ).toEqual([
+      expect.stringContaining('NetflixFri 2 Oct · today£20.00'),
+      expect.stringContaining('CleanerWed 7 Oct · in 5 days£50.00'),
+      expect.stringContaining('Six daysThu 8 Oct · in 6 days£20.00')
+    ]);
+
+    await user.click(within(week).getByRole('button', { name: /Cleaner/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit recurring payment' });
+    expect(within(dialog).getByRole('textbox', { name: /Name/ })).toHaveValue('Cleaner');
+  });
+
+  it('goes to everything before payday from the next seven days', async () => {
+    const { user } = renderRecurring();
+
+    await user.type(await screen.findByRole('searchbox', { name: 'Search payments' }), 'net');
+    await user.click(screen.getByRole('button', { name: 'View all before payday' }));
+
+    expect(screen.getByRole('radio', { name: /Before payday/ })).toBeChecked();
+    expect(screen.getByRole('searchbox', { name: 'Search payments' })).toHaveValue('');
+  });
+
+  it('shows three of each on a phone, above the payments', async () => {
+    setViewportWidth(390);
+    const data = budget();
+    for (const name of ['One', 'Two', 'Three']) {
+      data.recurringPayments.push(
+        fakeRecurring({ id: name, name, renewalDate: apiDate('2026-12-01') })
+      );
+    }
+    renderRecurring(data);
+
+    const week = await screen.findByRole('region', { name: 'Next 7 days' });
+    expect(within(week).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(week).getByText(/5 payments/)).toHaveTextContent('5 payments · £130.00');
+    const renewals = screen.getByRole('region', { name: 'Renewals' });
+    expect(within(renewals).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(renewals).getByText('Soonest 3 of 6')).toBeInTheDocument();
+
+    // One purple card holds all four figures
+    const figures = screen.getByRole('region', { name: 'Key figures' });
+    expect(figures).toHaveTextContent('Biggest month ahead£920.50');
+    expect(figures).toHaveTextContent('Quarterly and yearly£612.00 /yr');
+  });
+
+  it('still makes sense with nothing set', async () => {
+    renderRecurring({ ...budget(), recurringPayments: [] });
+
+    const figures = await screen.findByRole('region', { name: 'Key figures' });
+    expect(figures).toHaveTextContent('Monthly recurring£0.00 /mo0 payments');
+    expect(figures).toHaveTextContent('Biggest month ahead£0.00Nothing set to go out');
+    expect(figures).toHaveTextContent('Quarterly and yearly£0.00 /yrNone set');
+    expect(screen.getByText('Nothing due this week.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /View all/ })).not.toBeInTheDocument();
   });
 
   it('switches the categories to a month, keeping yearly payments apart', async () => {
@@ -349,10 +445,11 @@ describe('recurring page', () => {
   it('leaves money moved between accounts that count out of the totals, as the dashboard does', async () => {
     const { user } = renderRecurring(withJoint());
 
-    const summary = await screen.findByRole('region', { name: 'Summary' });
+    const summary = await screen.findByRole('region', { name: 'Key figures' });
     // The same as without the top-up, which is still counted as a payment
     expect(summary).toHaveTextContent('About £265.17 /mo');
-    expect(summary).toHaveTextContent('6 recurring payments · + £612.00/yr annual');
+    expect(summary).toHaveTextContent('6 payments · 11% of your pay');
+    expect(summary).toHaveTextContent('£612.00 /yr');
     expect(summary).toHaveTextContent('£860.505 payments by Fri 30 Oct');
     // Nor is it spending by category: Bills is just the cleaner, £50 a week
     const categories = screen.getByRole('region', { name: 'By category' });
@@ -374,7 +471,7 @@ describe('recurring page', () => {
   it('shows the same monthly figure as the dashboard', async () => {
     const api = createFakeApi({ budget: withJoint() });
     const { unmount } = renderApp({ route: '/recurring', api });
-    const summary = await screen.findByRole('region', { name: 'Summary' });
+    const summary = await screen.findByRole('region', { name: 'Key figures' });
     expect(summary).toHaveTextContent('About £265.17 /mo');
     unmount();
 

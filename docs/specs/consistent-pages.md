@@ -103,9 +103,10 @@ gains a `design` scenario with several accounts, debts, renewals and quarterly p
 Each stage is its own pull request, in this order. Stage 1 waits for the Spending page and the three
 fixes to merge.
 
-1. **Shared pieces and Recurring** (app): move the shared pieces out of `pages/Spending`, then Recurring.
+1. **Shared pieces and Recurring** (app): move the cards, category list and tile styles out of
+   `pages/Spending`, then Recurring.
 2. **Accounts** (app).
-3. **Debts** (app).
+3. **Debts** (app): share Spending's line chart first, as this is the first page to need it.
 4. **Forecast** (app): `forecastModel.ts` first with its tests, then the page.
 
 Each stage removes the components it replaces, and updates the page's loading skeleton and the tour
@@ -185,3 +186,7 @@ None left.
 - 2027-01-01: Craig approved this spec as written.
 - 2027-01-01: Accounts stays as separate lists, Debts puts the debts before the plan, and Recurring keeps
   its quick view of what's coming up.
+- 2027-01-01, while building Recurring: Biggest month ahead runs from what's left of this month to the same
+  month next year, so a yearly payment that has just gone out still shows. Next 7 days leaves out overdue
+  payments, which lead the table. Picking a category also clears the search and goes back to the All tab,
+  so its payments always show.
