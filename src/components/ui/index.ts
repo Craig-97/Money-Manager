@@ -28,5 +28,6 @@ export * from './Skeleton';
 export * from './Spinner';
 export * from './Switch';
 export * from './Tile';
+export * from './tileClasses';
 export * from './Toaster';
 export * from './Tooltip';

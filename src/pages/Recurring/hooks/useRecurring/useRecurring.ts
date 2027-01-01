@@ -16,17 +16,29 @@ import {
   toPayments
 } from '~/lib/payments';
 import {
+  biggestMonthAhead,
   categoryBreakdown,
   CategoryPeriod,
   filterPayments,
   listTotals,
+  nextSevenDays,
+  nextYearlyPayment,
   RecurringTab,
+  shareOfPay,
   tabCounts,
   upcomingRenewals
 } from '../../recurringModel';
 
-// The payments table's heading, which "View all renewals" scrolls to
+// The payments' heading, which the Coming up links scroll to
 export const PAYMENTS_HEADING_ID = 'recurring-payments-title';
+// A phone's search and categories, above the payments, which By category scrolls to
+export const PAYMENT_FILTERS_ID = 'recurring-payment-filters';
+
+const scrollTo = (...ids: string[]) =>
+  ids
+    .map(id => document.getElementById(id))
+    .find(element => element)
+    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 /* Everything the recurring page shows and does, worked out from the budget */
 export const useRecurring = (budget: Budget) => {
@@ -40,6 +52,7 @@ export const useRecurring = (budget: Budget) => {
   const [categoryPeriod, setCategoryPeriod] = useState<CategoryPeriod>('year');
 
   const payments = toPayments(budget, { today, holidays }).filter(isRecurring);
+  const totals = listTotals(payments, { cycle, today });
   const paymentNotes = notesByPayment(toNotes(budget.notes));
   const listed = filterPayments(payments, { tab, query, category, cycle, today, sort });
   const selection = usePaymentSelection(listed);
@@ -64,7 +77,11 @@ export const useRecurring = (budget: Budget) => {
     // The ones paying off a loan or card, for the Debts card
     debts: payments.filter(isDebt),
     isEmpty: payments.length === 0,
-    totals: listTotals(payments, { cycle, today }),
+    totals,
+    payShare: shareOfPay(totals.monthly, budget.monthlyIncome),
+    biggestMonth: biggestMonthAhead(payments, today),
+    nextYearly: nextYearlyPayment(payments),
+    week: nextSevenDays(payments, { cycle, today }),
     renewals: upcomingRenewals(payments, { today }),
     // By category, over a year or a month
     breakdown: categoryBreakdown(payments, categoryPeriod),
@@ -94,16 +111,22 @@ export const useRecurring = (budget: Budget) => {
     // Payments with nothing left this cycle are left out, so they aren't paid ahead
     paySelected: () =>
       actions.pay(selection.selectedPayments.filter(payment => canPay(payment, cycle))),
-    // "View all renewals": the table's Renewals tab with nothing else narrowing it
-    showRenewals: () => {
-      setTab('renewals');
+    // From Coming up: that tab of the payments, with nothing else narrowing it
+    showTab: (next: RecurringTab) => {
+      narrow(setTab)(next);
       setQuery('');
       setCategory(ALL_CATEGORIES);
-      selection.clear();
-      table.reset();
-      document
-        .getElementById(PAYMENTS_HEADING_ID)
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      scrollTo(PAYMENTS_HEADING_ID);
+    },
+    // From By category: lists that category's payments and goes to them, or lists them all again
+    showCategory: (next: string) => {
+      const off = next === category;
+      narrow(setCategory)(off ? ALL_CATEGORIES : next);
+      if (off) return;
+      // Its amount covers every payment in it, so nothing else narrows the list
+      setTab('all');
+      setQuery('');
+      scrollTo(PAYMENT_FILTERS_ID, PAYMENTS_HEADING_ID);
     }
   };
 };

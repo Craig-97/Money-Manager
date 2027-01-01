@@ -20,6 +20,7 @@ import {
   Utensils
 } from 'lucide-react';
 import { PaymentCategory } from '~/graphql/generated';
+import { cn } from '~/lib/cn';
 
 const ICONS: Record<PaymentCategory, LucideIcon> = {
   BILLS: House,
@@ -44,18 +45,21 @@ const ICONS: Record<PaymentCategory, LucideIcon> = {
 
 interface CategoryIconProps {
   category: PaymentCategory;
-  // As its slice of the bar
-  colour: string;
+  // As its slice of the bar; null for money in, which the bar leaves out
+  colour: string | null;
 }
 
-/* A category's icon in the colour of its slice of the bar */
+/* A category's icon in the colour of its slice of the bar, or green for money in */
 export const CategoryIcon = ({ category, colour }: CategoryIconProps) => {
   const Icon = ICONS[category];
   return (
     <span
       aria-hidden="true"
-      style={{ background: colour }}
-      className="inline-flex size-8 shrink-0 items-center justify-center rounded-[10px] text-on-accent">
+      style={colour ? { background: colour } : undefined}
+      className={cn(
+        'inline-flex size-8 shrink-0 items-center justify-center rounded-[10px]',
+        colour ? 'text-on-accent' : 'bg-income-bg text-income'
+      )}>
       <Icon size={16} />
     </span>
   );

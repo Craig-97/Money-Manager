@@ -1,4 +1,6 @@
 export * from './CategoryBar';
+export * from './CategoryIcon';
+export * from './CategoryList';
 export * from './DeletePaymentDialog';
 export * from './MobilePaymentFilters';
 export * from './PaymentControls';

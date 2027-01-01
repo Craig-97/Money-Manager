@@ -1,56 +1,40 @@
 import { useState } from 'react';
-import { CategoryBar } from '~/components/payments';
-import { Pager, SegmentedControl, tileLift } from '~/components/ui';
+import { CategoryBar, CategoryList } from '~/components/payments';
+import { SegmentedControl, tileClasses, tileTitle } from '~/components/ui';
 import { cn } from '~/lib/cn';
 import { formatMoney } from '~/lib/format';
-import { pageOf } from '~/lib/paging';
 import { Recurring } from '../../hooks';
 import { CATEGORY_PERIODS, CategoryPeriod, signedTotal } from '../../recurringModel';
-import { CategoryLegend } from '../CategoryLegend';
 
 interface CategoryTileProps {
   recurring: Recurring;
-  // Beside the renewals, or on mobile: one column, four at a time. Full width: two columns of four.
-  narrow: boolean;
   compact?: boolean;
 }
 
 /*
- * Recurring payments by category, a year or a month of them: one bar, and a legend that pages so
- * the height holds. A month leaves quarterly and yearly payments out, giving them as a yearly
- * figure under the total.
+ * Recurring payments by category, a year or a month of them: one bar, then each with its share of
+ * money out. A month leaves quarterly and yearly payments out, giving them as a yearly figure under
+ * the title. Picking a category lists its payments below.
  */
-export const CategoryTile = ({ recurring, narrow, compact = false }: CategoryTileProps) => {
+export const CategoryTile = ({ recurring, compact = false }: CategoryTileProps) => {
   const { breakdown, categoryPeriod: period } = recurring;
   const [page, setPage] = useState(0);
-  const pageSize = narrow ? 4 : 8;
-  const legend = pageOf(breakdown.items, { size: pageSize, page });
   if (!recurring.hasCategories) return null;
 
-  // The categories change between a year and a month, so the legend starts again
+  // The categories change between a year and a month, so the list starts again
   const changePeriod = (next: CategoryPeriod) => {
     recurring.setCategoryPeriod(next);
     setPage(0);
   };
 
   return (
-    <section
-      aria-labelledby="categories-title"
-      className={cn(
-        'flex flex-col gap-3 rounded-3xl border border-border bg-surface',
-        compact ? 'p-3.5' : cn(tileLift, 'p-5')
-      )}>
+    <section aria-labelledby="categories-title" className={cn(tileClasses(compact), 'gap-3')}>
       <div className="flex items-start justify-between gap-3 px-1">
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <h2
-            id="categories-title"
-            className={cn(
-              'font-extrabold tracking-[-0.02em]',
-              compact ? 'text-base' : 'text-[19px]'
-            )}>
+        <div className="min-w-0">
+          <h2 id="categories-title" className={tileTitle(compact)}>
             By category
           </h2>
-          <p className="text-xs font-semibold text-muted">
+          <p className="mt-0.5 text-xs font-semibold text-muted">
             {breakdown.averaged ? '≈ ' : null}
             <span className={cn('num font-bold', breakdown.net >= 0 ? 'text-income' : 'text-text')}>
               {signedTotal(breakdown.net)}
@@ -74,28 +58,38 @@ export const CategoryTile = ({ recurring, narrow, compact = false }: CategoryTil
         />
       </div>
       {breakdown.spending.length ? (
-        <CategoryBar
-          aria-label={period === 'year' ? 'Yearly spend by category' : 'Monthly spend by category'}
-          slices={breakdown.spending}
-          per={`a ${period}`}
-        />
+        <div className="px-1">
+          <CategoryBar
+            aria-label={
+              period === 'year' ? 'Yearly spend by category' : 'Monthly spend by category'
+            }
+            slices={breakdown.spending}
+            per={`a ${period}`}
+          />
+        </div>
       ) : null}
       {breakdown.items.length ? null : (
         <p className="px-1 pb-2 text-[13px] font-medium text-muted">
-          Only quarterly and yearly payments, which aren't counted by the month.
+          Only quarterly and yearly payments, which aren&apos;t counted by the month.
         </p>
       )}
-      <div className="flex flex-1 flex-col gap-2">
-        <CategoryLegend
-          items={legend.items}
-          columns={narrow ? 1 : 2}
-          // Every page keeps a full page's height, so paging doesn't resize the tile
-          slots={legend.paged ? pageSize : 0}
-        />
-        {legend.paged ? (
-          <Pager paging={legend} onPage={setPage} of="categories" variant="legend" />
-        ) : null}
-      </div>
+      <CategoryList
+        items={breakdown.items}
+        page={page}
+        onPage={setPage}
+        picked={recurring.category}
+        onPick={recurring.showCategory}>
+        {({ amount, share }) => (
+          <>
+            <span className={cn('num font-bold', share === null && 'text-income')}>
+              {signedTotal(amount)}
+            </span>
+            <span className="w-9 text-right num text-xs font-semibold text-muted">
+              {share === null ? null : `${Math.round(share * 100)}%`}
+            </span>
+          </>
+        )}
+      </CategoryList>
     </section>
   );
 };

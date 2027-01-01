@@ -82,7 +82,7 @@ describe('BottomNav', () => {
 
   it.each([
     { route: '/dashboard', label: 'Add payment', heading: 'Dashboard' },
-    { route: '/recurring', label: 'Add recurring payment', heading: 'Recurring payments' },
+    { route: '/recurring', label: 'Add recurring payment', heading: 'Recurring' },
     { route: '/debts', label: 'Add a debt', heading: 'Debts' },
     { route: '/notes', label: 'Add note', heading: 'Notes' }
   ])('on $route the add button is $label', async ({ route, label, heading }) => {

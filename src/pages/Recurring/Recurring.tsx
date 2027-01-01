@@ -13,7 +13,7 @@ export const Recurring = () => {
   return (
     <>
       <PageHeader
-        title="Recurring payments"
+        title="Recurring"
         actions={
           budget ? (
             <Button

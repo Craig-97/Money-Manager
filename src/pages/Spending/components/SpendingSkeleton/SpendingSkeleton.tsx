@@ -1,3 +1,4 @@
+import { FiguresSkeleton } from '~/components/figures';
 import { TableSkeletonRows } from '~/components/table';
 import { Skeleton } from '~/components/ui';
 import { cn } from '~/lib/cn';
@@ -11,25 +12,7 @@ export const SpendingSkeleton = () => (
       Loading your spending
     </span>
 
-    <section
-      aria-hidden="true"
-      className="grid gap-4 min-[35rem]:grid-cols-2 min-[68.8125rem]:grid-cols-4">
-      <div className="flex min-h-[216px] flex-col gap-3 rounded-3xl bg-hero-bg p-5 md:min-h-[158px]">
-        <Skeleton tone="hero" className="my-2 h-4 w-[90px]" />
-        <Skeleton tone="hero" className="h-8 w-[150px]" />
-        <Skeleton tone="hero" className="mt-auto h-3.5 w-[190px]" />
-      </div>
-      {[0, 1, 2].map(index => (
-        <div key={index} className={cn(card, 'min-h-[158px] gap-3 p-5 max-md:hidden')}>
-          <div className="flex items-center gap-2.5">
-            <Skeleton className="size-8 rounded-[10px]" />
-            <Skeleton className="h-4 w-[90px]" />
-          </div>
-          <Skeleton className="h-8 w-[140px]" />
-          <Skeleton className="mt-auto h-3.5 w-[150px]" />
-        </div>
-      ))}
-    </section>
+    <FiguresSkeleton phoneHeight="min-h-[216px]" />
 
     <section
       aria-hidden="true"

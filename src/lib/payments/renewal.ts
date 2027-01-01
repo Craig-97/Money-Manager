@@ -1,5 +1,5 @@
 import { PaymentFrequency } from '~/graphql/generated';
-import { daysBetween, formatDayMonth, formatDayMonthYear, formatMonthYear, inDays } from '../dates';
+import { daysBetween, formatDayMonth, formatDayMonthYear, inDays } from '../dates';
 import { capitalise } from '../format';
 import { Payment, RecurringPayment } from './payments';
 
@@ -59,16 +59,21 @@ export const renewalOf = (payment: RecurringPayment, today: Date): Renewal | nul
 export const dayMonthUnlessThisYear = (date: Date, today: Date) =>
   date.getFullYear() === today.getFullYear() ? formatDayMonth(date) : formatDayMonthYear(date);
 
+// A yearly payment renews with its next one, so when that has gone by it's the payment that's late
+const isLate = (renewal: Renewal) => !renewal.passed && renewal.days < 0;
+
 /* For the Renewal column, whose heading says what it is: "In 22 days", "19 Jan", "Needs renewing" */
 export const renewalDay = (renewal: Renewal, today: Date) => {
   if (renewal.passed) return 'Needs renewing';
+  if (isLate(renewal)) return 'Overdue';
   if (!renewal.soon) return dayMonthUnlessThisYear(renewal.date, today);
   return capitalise(inDays(renewal.days));
 };
 
-/* "Renews in 22 days", "Renews 19 Jan", "Needs renewing" */
+/* "Renews in 22 days", "Renews 19 Jan", "Needs renewing", "Overdue" */
 export const renewalTag = (renewal: Renewal, today: Date) => {
   if (renewal.passed) return 'Needs renewing';
+  if (isLate(renewal)) return 'Overdue';
   const day = renewalDay(renewal, today);
   return `Renews ${day.charAt(0).toLowerCase()}${day.slice(1)}`;
 };
@@ -80,13 +85,15 @@ export const renewalHeading = (
 ) =>
   renewal.passed
     ? `${payment.name} has renewed`
-    : `${payment.name} ${renewalTag(renewal, today).toLowerCase()}`;
+    : isLate(renewal)
+      ? `${payment.name} is overdue`
+      : `${payment.name} ${renewalTag(renewal, today).toLowerCase()}`;
 
 /* How long until it renews, for the renewals list: "22 days", "17 weeks", "8 months", "2 years" */
 export const renewalWhen = (renewal: Renewal) => {
   const { days } = renewal;
   if (renewal.passed) return 'Needs renewing';
-  return timeUntil(days);
+  return isLate(renewal) ? 'Overdue' : timeUntil(days);
 };
 
 /* "Today", "Tomorrow", "22 days", "17 weeks", "8 months", "2 years" */
@@ -97,58 +104,6 @@ export const timeUntil = (days: number) => {
   if (days < 182) return `${Math.round(days / 7)} weeks`;
   if (days < 730) return `${Math.round(days / 30.44)} months`;
   return `${Math.round(days / 365.25)} years`;
-};
-
-// The windows the renewals list can cover, shortest first
-const WINDOWS = [
-  { days: 31, label: 'Next month' },
-  { days: 92, label: 'Next 3 months' },
-  { days: 183, label: 'Next 6 months' },
-  { days: 366, label: 'Next year' },
-  { days: 731, label: 'Next 2 years' }
-];
-
-interface RenewalWindow<T> {
-  // What the list shows: any that need renewing, then the ones in the window
-  shown: T[];
-  // Any that need renewing plus the ones in the window, for the summary's count
-  count: number;
-  // "Next 6 months", or when even the soonest is further off, "Next in Mar 2029"
-  label: string;
-}
-
-// How many renewals the window aims to hold
-const SHOWN = 3;
-
-/*
- * The shortest window that holds the soonest few renewals, so the list always reads sensibly: a
- * month when several are close, up to two years when they're spread out. Ones that need renewing
- * always come first and don't decide the window.
- */
-export const renewalWindow = <T extends { next: Renewal }>(items: T[]): RenewalWindow<T> => {
-  const sorted = items.toSorted((a, b) => a.next.date.getTime() - b.next.date.getTime());
-  const passed = sorted.filter(item => item.next.passed);
-  const coming = sorted.filter(item => !item.next.passed);
-  if (coming.length === 0)
-    return { shown: passed.slice(0, SHOWN), count: passed.length, label: '' };
-
-  const target = coming[Math.min(SHOWN, coming.length) - 1].next.days;
-  // The window holding the soonest few; failing that, one holding at least the next
-  const window =
-    WINDOWS.find(w => target <= w.days) ?? WINDOWS.find(w => coming[0].next.days <= w.days);
-  if (!window) {
-    return {
-      shown: [...passed, coming[0]].slice(0, SHOWN),
-      count: passed.length,
-      label: `Next in ${formatMonthYear(coming[0].next.date)}`
-    };
-  }
-  const inWindow = coming.filter(item => item.next.days <= window.days);
-  return {
-    shown: [...passed, ...inWindow].slice(0, SHOWN),
-    count: passed.length + inWindow.length,
-    label: window.label
-  };
 };
 
 /* Close enough to show, or gone by without the next date being set */

@@ -1,14 +1,19 @@
+import { PaymentCategory } from '~/graphql/generated';
 import { sliceColour } from '~/lib/charts';
-import { formatMoney, roundPence } from '~/lib/format';
+import { addDays, daysBetween } from '~/lib/dates';
+import { amountsDue } from '~/lib/debts';
+import { formatMoney, joinNames, roundPence } from '~/lib/format';
 import { PayCycle } from '~/lib/payday';
 import {
   activeRecurringCount,
   categoryLabel,
+  datesDue,
   forFreeToSpend,
   isInCycle,
   isInTotals,
   isYearly,
   matchesFilters,
+  occurrencesBetween,
   PaymentFilters,
   PaymentSort,
   PER_MONTH,
@@ -16,7 +21,8 @@ import {
   RecurringPayment,
   RenewalChange,
   renewalChangeOf,
-  renewalWindow,
+  scheduledFor,
+  signed,
   sortPayments,
   summarise
 } from '~/lib/payments';
@@ -115,14 +121,14 @@ export const CATEGORY_PERIODS: { value: CategoryPeriod; label: string }[] = [
   { value: 'month', label: 'Month' }
 ];
 
-export interface CategoryShare {
-  category: string;
+interface CategoryShare {
+  category: PaymentCategory;
   label: string;
   // The category's payments over the period: negative for money out, positive for money in
   amount: number;
   // Of all money out, for the bar; null for money in
   share: number | null;
-  // Its slice of the bar, and its dot in the legend; null for money in
+  // Its slice of the bar, and its icon's; null for money in
   colour: string | null;
 }
 
@@ -133,7 +139,7 @@ export interface CategoryShare {
  * out, as the summary does, giving what they come to a year on its own.
  */
 export const categoryBreakdown = (payments: RecurringPayment[], period: CategoryPeriod) => {
-  const byCategory = new Map<string, number>();
+  const byCategory = new Map<PaymentCategory, number>();
   let averaged = false;
   let annual = 0;
   for (const payment of payments) {
@@ -173,16 +179,139 @@ export const categoryBreakdown = (payments: RecurringPayment[], period: Category
   };
 };
 
-export interface RenewalItem {
+interface RenewalItem {
   payment: RecurringPayment;
   next: RenewalChange;
 }
 
-/* The payments with a renewal or a rate end, and the soonest few in a window that makes sense of them */
-export const upcomingRenewals = (payments: RecurringPayment[], { today }: { today: Date }) => {
-  const items = payments.flatMap(payment => {
-    const next = renewalChangeOf(payment, today);
-    return next ? [{ payment, next }] : [];
-  });
-  return { ...renewalWindow(items), total: items.length };
+/* The payments with a renewal or a rate end, soonest first, so one that has gone by leads */
+export const upcomingRenewals = (
+  payments: RecurringPayment[],
+  { today }: { today: Date }
+): RenewalItem[] =>
+  payments
+    .flatMap(payment => {
+      const next = renewalChangeOf(payment, today);
+      return next ? [{ payment, next }] : [];
+    })
+    .toSorted((a, b) => a.next.date.getTime() - b.next.date.getTime());
+
+// "Next 7 days": today and the six after it
+const WEEK = 7;
+
+export interface DueItem {
+  payment: RecurringPayment;
+  date: Date;
+  days: number;
+  // What this date takes or brings in: a debt's last payment is less than its usual amount
+  amount: number;
+}
+
+/*
+ * Every date due from today to six days ahead, past payday too, soonest first. The total is what
+ * they come to for free to spend, negative for money out, so it leaves out what the totals do.
+ */
+export const nextSevenDays = (
+  payments: RecurringPayment[],
+  { cycle, today }: { cycle: PayCycle; today: Date }
+) => {
+  const week = { ...cycle, end: addDays(today, WEEK) };
+  const items: DueItem[] = payments
+    .flatMap(payment => {
+      const dates = datesDue(payment, week);
+      const amounts = amountsDue(payment, { dates, today });
+      return dates.map((date, index) => ({
+        payment,
+        date,
+        days: daysBetween(today, date),
+        amount: amounts[index]
+      }));
+    })
+    // A debt cleared by an earlier date has nothing left to pay on this one
+    .filter(item => item.days >= 0 && item.amount > 0)
+    .toSorted((a, b) => a.date.getTime() - b.date.getTime());
+  const counted = items.filter(item => isInTotals(item.payment));
+  return {
+    items,
+    total: roundPence(
+      counted.reduce((total, { payment, amount }) => total + signed(amount, payment.type), 0)
+    )
+  };
 };
+
+// How far ahead the biggest month looks: a year on from what's left of this month
+const MONTHS_AHEAD = 12;
+
+interface MonthOut {
+  // Its first day
+  month: Date;
+  amount: number;
+  // The quarterly and yearly payments in it, by name
+  yearly: string[];
+}
+
+/*
+ * The calendar month with the most still to go out, from this one to the same month next year, or
+ * null when nothing goes out. Payments count on the date they're set for: a weekend moving one into
+ * the next month would otherwise give one month two of them and the other none.
+ */
+export const biggestMonthAhead = (payments: RecurringPayment[], today: Date): MonthOut | null => {
+  const months: (MonthOut & { yearlyAmount: number })[] = Array.from(
+    { length: MONTHS_AHEAD + 1 },
+    (_, index) => ({
+      month: new Date(today.getFullYear(), today.getMonth() + index, 1),
+      amount: 0,
+      yearly: [],
+      yearlyAmount: 0
+    })
+  );
+  const to = new Date(today.getFullYear(), today.getMonth() + MONTHS_AHEAD + 1, 0);
+
+  for (const payment of forFreeToSpend(payments)) {
+    if (payment.type !== 'EXPENSE' || !payment.dueDate) continue;
+    const asSet: RecurringPayment = { ...payment, move: { ...payment.move, rule: 'ON_DAY' } };
+    const dates = occurrencesBetween(asSet, { from: scheduledFor(payment, payment.dueDate), to });
+    const amounts = amountsDue(asSet, { dates, today });
+    dates.forEach((date, index) => {
+      // One that's overdue is still to go out, so it counts now
+      const monthsAhead =
+        (date.getFullYear() - today.getFullYear()) * 12 + date.getMonth() - today.getMonth();
+      const month = months[Math.max(0, monthsAhead)];
+      month.amount += amounts[index];
+      if (!isYearly(payment.frequency) || !amounts[index]) return;
+      month.yearlyAmount += amounts[index];
+      if (!month.yearly.includes(payment.name)) month.yearly.push(payment.name);
+    });
+  }
+
+  // The same month next year has everything this one started with. While most of its quarterly and
+  // yearly money is still to come this month, this month is the one to know about.
+  const [thisMonth, nextYear] = [months[0], months[MONTHS_AHEAD]];
+  const repeats = thisMonth.yearlyAmount * 2 >= nextYear.yearlyAmount;
+  const biggest = (repeats ? months.slice(0, -1) : months).reduce((most, month) =>
+    roundPence(month.amount) > roundPence(most.amount) ? month : most
+  );
+  const { month, yearly } = biggest;
+  const amount = roundPence(biggest.amount);
+  return amount > 0 ? { month, amount, yearly } : null;
+};
+
+// How many payments a month's card names before it counts the rest
+const NAMED = 2;
+
+/* "Car tax and Boiler cover", or "Car tax, Boiler cover and 2 more" */
+export const namesText = (names: readonly string[]) =>
+  joinNames(
+    names.length > NAMED ? [...names.slice(0, NAMED), `${names.length - NAMED} more`] : names
+  );
+
+/* The next quarterly or yearly payment the yearly total counts */
+export const nextYearlyPayment = (payments: RecurringPayment[]) =>
+  forFreeToSpend(payments)
+    .filter(payment => isYearly(payment.frequency) && payment.dueDate)
+    .toSorted((a, b) => a.dueDate!.getTime() - b.dueDate!.getTime())
+    .at(0) ?? null;
+
+/* What share of a month's pay goes on recurring payments, or null when there's none to compare */
+export const shareOfPay = (monthly: number, income: number) =>
+  monthly < 0 && income > 0 ? Math.round((-monthly / income) * 100) : null;

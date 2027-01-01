@@ -1,11 +1,10 @@
 import { PaymentIcon } from '~/components/payments';
 import { MobileList, MobileListRow } from '~/components/table';
-import { ShowOlder } from '~/components/ui';
+import { ShowOlder, tileClasses, tileTitle } from '~/components/ui';
 import { cn } from '~/lib/cn';
 import { formatShortDate, isSameDay, toIsoDate } from '~/lib/dates';
 import { PAYMENTS_HEADING_ID, Spending } from '../../../hooks';
 import { PaidPayment } from '../../../spendingModel';
-import { tileClasses, tileTitle } from '../../tileClasses';
 import { NoPayments } from '../NoPayments';
 import { PaidAmount } from '../PaidAmount';
 import { PaidDetail } from '../PaidDetail';
