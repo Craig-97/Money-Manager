@@ -383,6 +383,40 @@ describe('several accounts to spend from', () => {
     );
   });
 
+  it('says the first day an account goes below £0, and how low it gets after that', async () => {
+    const data = several();
+    const hotel = data.oneOffPayments[0];
+    const { user } = renderAccounts({
+      ...data,
+      oneOffPayments: [
+        { ...hotel, dueDate: apiDate('2026-10-05') },
+        { ...hotel, id: 'taxi', name: 'Taxi', amount: 50, dueDate: apiDate('2026-10-20') }
+      ]
+    });
+
+    await user.click(await screen.findByRole('radio', { name: 'Before payday' }));
+
+    const text = 'Goes below £0 on Mon 5 Oct, down to −£90.00 on Tue 20 Oct';
+    expect(screen.getByRole('button', { name: /Holiday spending/ })).toHaveTextContent(text);
+    expect(
+      screen.getByRole('region', { name: 'Holiday spending before payday' })
+    ).toHaveTextContent(`${text}. Move money in before Mon 5 Oct.`);
+  });
+
+  it('says to move money in today when an account goes below £0 today', async () => {
+    const data = several();
+    const { user } = renderAccounts({
+      ...data,
+      oneOffPayments: [{ ...data.oneOffPayments[0], dueDate: apiDate('2026-10-02') }]
+    });
+
+    await user.click(await screen.findByRole('radio', { name: 'Before payday' }));
+
+    expect(
+      screen.getByRole('region', { name: 'Holiday spending before payday' })
+    ).toHaveTextContent('Goes below £0 on Fri 2 Oct (−£40.00). Move money in today.');
+  });
+
   it('shows money coming in as part of an account’s sum, and leaves it out when there’s none', async () => {
     const data = several();
     const topUp: FakeBudget = {
