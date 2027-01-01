@@ -89,7 +89,7 @@ Out (not this time):
     too high. A line under the field says what it's made of.
   - The page starts on "Usual". Until there's a full finished cycle, or if past payments can't be read,
     it starts from today's figure (recurring rounded up to the next £500) and "Usual" is left out.
-  - With weekly, two-weekly or four-weekly pay, a cycle's figure is scaled up to a month.
+  - When pay isn't monthly, a cycle's figure is scaled to a month.
 - **Month by month:** Month, Payday, Quarterly and yearly, Change in pounds, and Balance. Before or After
   payday stays. On a phone, six months show at a time, with "Show more months".
 
