@@ -1,6 +1,6 @@
 # Spending page
 
-Status: Draft
+Status: Approved
 Branch: `claude/project-thread-yx95mq` (app) · `claude/project-thread-yx95mq` (API)
 
 ## Why
@@ -248,11 +248,12 @@ twice must not add a second cycle.
 
 ## Open questions
 
-1. **Should yearly payments be part of the usual cycle?** Recommended: no, as the app never averages
-   yearly payments in. They still count in the cycle they're paid. Alternative: include them, which
-   makes the usual cycle higher after a month with a yearly payment.
+None left.
 
 ## Decisions
 
 - 2027-01-01: Craig approved design version 2 and building it with `/feature`.
 - 2027-01-01: Craig agreed to keep all payment history, with no expiry.
+- 2027-01-01: Craig approved this spec as written, with yearly payments left out of the usual cycle.
+- 2027-01-01: The pull request also carries a small display fix from the review of PR 87: payments from a
+  kept-out account are grey on the dashboard's cycle bar, whose key says "Not in totals".
