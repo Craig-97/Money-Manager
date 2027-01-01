@@ -1,6 +1,13 @@
 import { AccountIcon, PendingInterestTag } from '~/components/accounts';
 import { Switch } from '~/components/ui';
-import { Account, accountMeta, interestLine, isStale, updatedText } from '~/lib/accounts';
+import {
+  Account,
+  accountMeta,
+  belowZeroOn,
+  interestLine,
+  isStale,
+  updatedText
+} from '~/lib/accounts';
 import { cn } from '~/lib/cn';
 import { formatBalance } from '~/lib/format';
 import { useAccountViewStore } from '~/state/accountView';
@@ -12,6 +19,8 @@ interface AccountRowProps {
   today: Date;
   // More than one account to spend from: say which one pay lands in
   several: boolean;
+  // The first day before payday that it goes below £0, if one does
+  belowFrom: Date | null;
   onCounts: (counts: boolean) => void;
 }
 
@@ -19,10 +28,11 @@ interface AccountRowProps {
  * Desktop: one account. Its name opens its view; the switch counts it in free to spend, which
  * where pay lands always is. How old the balance is sits under the name below 1101px.
  */
-export const AccountRow = ({ account, today, several, onCounts }: AccountRowProps) => {
+export const AccountRow = ({ account, today, several, belowFrom, onCounts }: AccountRowProps) => {
   const openView = useAccountViewStore(s => s.openFor);
   const stale = isStale(account, today);
   const interest = interestLine(account, today);
+  const meta = accountMeta(account, { several });
   const updated = (
     <span
       className={cn(
@@ -34,7 +44,7 @@ export const AccountRow = ({ account, today, several, onCounts }: AccountRowProp
   );
 
   return (
-    <div className="grid min-h-[72px] grid-cols-[minmax(0,1fr)_minmax(120px,auto)_150px_44px] items-center gap-x-4 rounded-2xl px-2 transition-colors hover:bg-hover wide:grid-cols-[minmax(0,1fr)_auto_minmax(130px,auto)_150px_44px]">
+    <div className="grid min-h-[72px] grid-cols-[minmax(0,1fr)_minmax(120px,auto)_150px_44px] items-center gap-x-4 rounded-2xl px-2 py-2 transition-colors hover:bg-hover wide:grid-cols-[minmax(0,1fr)_auto_minmax(130px,auto)_150px_44px]">
       <div className="flex min-w-0 items-center gap-3.5">
         <AccountIcon account={account} />
         <div className="min-w-0">
@@ -48,21 +58,22 @@ export const AccountRow = ({ account, today, several, onCounts }: AccountRowProp
             </button>
             {several && account.paidInto ? <PaidIntoTag /> : null}
           </div>
-          <p className="mt-0.5 text-xs font-semibold text-muted">
-            {accountMeta(account, { several })}
-          </p>
-          {interest?.tone === 'earning' ? (
-            <div className="mt-1">
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold text-muted empty:hidden">
+            {meta ? <p>{meta}</p> : null}
+            {belowFrom ? (
+              <p className="font-bold text-warn">{belowZeroOn(belowFrom, today)}</p>
+            ) : null}
+            {interest?.tone === 'earning' ? (
               <PendingInterestTag
                 text={interest.short}
                 since={interest.since}
                 added={interest.added}
                 today={today}
               />
-            </div>
-          ) : interest ? (
-            <p className="mt-0.5 text-xs font-bold text-warn">{interest.short}</p>
-          ) : null}
+            ) : interest ? (
+              <p className="font-bold text-warn">{interest.short}</p>
+            ) : null}
+          </div>
           <div className="mt-1.5 wide:hidden">{updated}</div>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { FiguresSkeleton } from '~/components/figures';
 import { Skeleton } from '~/components/ui';
 
 /* The accounts page's shape while the budget loads */
@@ -6,20 +7,27 @@ export const AccountsSkeleton = () => (
     <span role="status" className="sr-only">
       Loading your budget
     </span>
-    <div aria-hidden="true" className="h-[220px] rounded-3xl bg-hero-bg opacity-55 md:h-[300px]" />
-    <article
-      aria-hidden="true"
-      className="flex flex-col gap-3 rounded-3xl border border-border bg-surface p-5 md:p-6">
-      <Skeleton className="h-6 w-[140px]" />
-      {[0, 1, 2].map(row => (
-        <div key={row} className="flex min-h-14 items-center justify-between gap-3">
-          <div className="flex flex-1 flex-col gap-1.5">
-            <Skeleton className="h-4 w-[40%]" />
-            <Skeleton className="h-3 w-[55%]" />
-          </div>
-          <Skeleton className="h-5 w-[80px]" />
+    <FiguresSkeleton phoneHeight="min-h-[262px]" />
+    {[0, 1].map(list => (
+      <article
+        key={list}
+        aria-hidden="true"
+        className="flex flex-col gap-1 rounded-3xl border border-border bg-surface px-4 py-1.5 md:px-7 md:py-5">
+        <div className="flex min-h-11 items-center justify-between gap-3">
+          <Skeleton className="h-5 w-[90px]" />
+          <Skeleton className="h-4 w-[80px]" />
         </div>
-      ))}
-    </article>
+        {[0, 1].map(row => (
+          <div key={row} className="flex min-h-[72px] items-center gap-3.5">
+            <Skeleton className="size-[38px] rounded-xl" />
+            <div className="flex flex-1 flex-col gap-1.5">
+              <Skeleton className="h-4 w-[40%]" />
+              <Skeleton className="h-3 w-[55%]" />
+            </div>
+            <Skeleton className="h-5 w-[80px]" />
+          </div>
+        ))}
+      </article>
+    ))}
   </section>
 );

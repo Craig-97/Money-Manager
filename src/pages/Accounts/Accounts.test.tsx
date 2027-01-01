@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { useSetupAccountsStore } from '~/state/setupAccounts';
 import { apiDate } from '~/test/dates';
@@ -52,16 +52,16 @@ describe('accounts', () => {
   it('shows everything you have, what counts in free to spend, and each account', async () => {
     renderAccounts();
 
-    const hero = await screen.findByRole('article', { name: 'Everything you have' });
+    const hero = await screen.findByRole('region', { name: 'Key figures' });
     // £1,000 + £8,650 + £1,240
-    expect(hero).toHaveTextContent('£10,890.00');
-    const counted = screen.getByRole('region', { name: 'Counted in free to spend' });
-    expect(counted).toHaveTextContent('1 account');
-    expect(counted).toHaveTextContent('£1,000.00');
+    expect(hero).toHaveTextContent('Everything you have£10,890.003 accounts');
+    expect(hero).toHaveTextContent('Spending£1,000.001 account');
+    expect(hero).toHaveTextContent('Savings£9,890.002 accounts');
+    expect(hero).toHaveTextContent('Counted in free to spend£1,000.00');
 
     const savingsGroup = screen.getByRole('region', { name: 'Savings' });
-    expect(within(savingsGroup).getByText('Savings · 4.5%')).toBeInTheDocument();
-    expect(within(savingsGroup).getByText('Savings · For yearly bills')).toBeInTheDocument();
+    expect(within(savingsGroup).getByText('4.5%')).toBeInTheDocument();
+    expect(within(savingsGroup).getByText('For yearly bills')).toBeInTheDocument();
     expect(within(savingsGroup).getAllByText('Updated 5 weeks ago')).not.toHaveLength(0);
     const spending = screen.getByRole('region', { name: 'Spending' });
     expect(within(spending).getByText('Always counts')).toBeInTheDocument();
@@ -77,8 +77,8 @@ describe('accounts', () => {
 
     expect(await screen.findByText('Cash ISA now counts in free to spend')).toBeInTheDocument();
     expect(api.callsTo('UpdateAccount')).toEqual([{ id: 'isa', input: { counts: true } }]);
-    expect(screen.getByRole('region', { name: 'Counted in free to spend' })).toHaveTextContent(
-      '£9,650.00'
+    expect(screen.getByRole('region', { name: 'Key figures' })).toHaveTextContent(
+      'Counted in free to spend£9,650.00'
     );
   });
 
@@ -256,8 +256,8 @@ describe('accounts', () => {
     const savingsGroup = await screen.findByRole('region', { name: 'Savings' });
     expect(savingsGroup).toHaveTextContent('No savings yet.');
     expect(screen.queryByRole('region', { name: 'Owed' })).not.toBeInTheDocument();
-    expect(screen.getByRole('article', { name: 'Everything you have' })).not.toHaveTextContent(
-      'After what you owe'
+    expect(screen.getByRole('region', { name: 'Key figures' })).not.toHaveTextContent(
+      'After debts'
     );
   });
 });
@@ -269,12 +269,12 @@ describe('accounts on mobile', () => {
   it('shows what counts, flags an old balance on its row, and opens it to update', async () => {
     const { user } = renderAccounts();
 
-    const counted = await screen.findByRole('region', { name: 'Counted in free to spend' });
-    expect(counted).toHaveTextContent('£1,000.00');
+    const counted = await screen.findByRole('region', { name: 'Key figures' });
+    expect(counted).toHaveTextContent('Counted in free to spend£1,000.00');
     const isa = screen.getByRole('button', { name: /^Cash ISA/ });
     // The Savings heading says what it is, so its subtitle starts with the rate
     expect(isa).toHaveTextContent('4.5%');
-    expect(isa).not.toHaveTextContent('Savings ·');
+    expect(isa).not.toHaveTextContent('Savings');
     expect(isa).toHaveTextContent('Updated 5 weeks ago');
     expect(isa).toHaveTextContent('Kept out');
     await user.click(isa);
@@ -354,13 +354,63 @@ describe('several accounts to spend from', () => {
 
     const spendingGroup = await screen.findByRole('region', { name: 'Spending' });
     expect(within(spendingGroup).getByText('Where you get paid')).toBeInTheDocument();
-    expect(
-      within(spendingGroup).getByText('Spending · Shared household bills')
-    ).toBeInTheDocument();
+    expect(within(spendingGroup).getByText('Shared household bills')).toBeInTheDocument();
     // Payments always say their account now, so nothing asks about ones that don't
     expect(
       screen.queryByRole('region', { name: 'Payments without an account' })
     ).not.toBeInTheDocument();
+  });
+
+  it('says in Balances when an account will go below £0, on the date Before payday gives', async () => {
+    const { user } = renderAccounts(several());
+
+    const group = await screen.findByRole('region', { name: 'Spending' });
+    expect(within(group).getAllByText(/Goes below £0/)).toHaveLength(1);
+    expect(within(group).getByText('Goes below £0 on Fri 23 Oct')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: 'Before payday' }));
+    expect(screen.getByRole('button', { name: /Holiday spending/ })).toHaveTextContent(
+      'Goes below £0 on Fri 23 Oct (−£40.00)'
+    );
+  });
+
+  it('doesn’t say an account will go below £0 when its balance already is', async () => {
+    const data = several();
+    data.accounts = data.accounts!.map(account =>
+      account.id === 'holiday' ? { ...account, balance: -5 } : account
+    );
+    renderAccounts(data);
+
+    const group = await screen.findByRole('region', { name: 'Spending' });
+    expect(within(group).getByText('−£5.00')).toBeInTheDocument();
+    expect(within(group).queryByText(/Goes below £0/)).not.toBeInTheDocument();
+  });
+
+  it('shows the days to payday, what goes out and the pay that follows', async () => {
+    const { user } = renderAccounts(several());
+    await user.click(await screen.findByRole('radio', { name: 'Before payday' }));
+
+    const figures = screen.getByRole('region', { name: 'Key figures' });
+    expect(figures).toHaveTextContent('Across 3 spending accounts, by Fri 30 Oct');
+    expect(figures).toHaveTextContent('Balance now£3,285.00');
+    expect(figures).toHaveTextContent('Goes out£1,090.00Before Fri 30 Oct');
+    expect(figures).toHaveTextContent('On payday+£2,500.00Pay into Current account');
+  });
+
+  it('shares the figures in one card on a phone, with the switch above them', async () => {
+    setViewportWidth(390);
+    onTestFinished(() => setViewportWidth(1440));
+    const { user } = renderAccounts(several());
+
+    await screen.findByRole('region', { name: 'Key figures' });
+    // The header has a switch too, which a phone hides
+    const page = within(screen.getByRole('region', { name: 'Accounts' }));
+    await user.click(page.getByRole('radio', { name: 'Before payday' }));
+    expect(screen.getByRole('region', { name: 'Key figures' })).toHaveTextContent(
+      'Balance now£3,285.00Goes out−£1,090.00On payday+£2,500.00'
+    );
+    await user.click(page.getByRole('radio', { name: 'Balances' }));
+    expect(screen.getByText('Goes below £0 on Fri 23 Oct')).toBeInTheDocument();
   });
 
   it('shows what each account has left by payday, opening one that would go below £0', async () => {
@@ -369,7 +419,9 @@ describe('several accounts to spend from', () => {
     await user.click(await screen.findByRole('radio', { name: 'Before payday' }));
 
     // £1,000 + £2,105 + £180, less the mortgage, energy and the hotel deposit
-    expect(screen.getByRole('article', { name: 'Left at payday' })).toHaveTextContent('£2,195.00');
+    expect(screen.getByRole('region', { name: 'Key figures' })).toHaveTextContent(
+      'Left at payday28 days£2,195.00'
+    );
     const holiday = screen.getByRole('button', { name: /Holiday spending/ });
     expect(holiday).toHaveAttribute('aria-expanded', 'true');
     expect(
@@ -491,8 +543,8 @@ describe('several accounts to spend from', () => {
     await user.click(await screen.findByRole('radio', { name: 'Before payday' }));
 
     // £7,195.00 is the £2,195.00 left without the bonus, and the £600 changes nothing
-    expect(screen.getByRole('article', { name: 'Left at payday' })).toHaveTextContent(
-      'Balance now£3,285.00+ Comes in£5,000.00− Goes out£1,090.00= Left at payday£7,195.00'
+    expect(screen.getByRole('region', { name: 'Key figures' })).toHaveTextContent(
+      /£7,195\.00.*Balance now£3,285\.00Plus £5,000\.00 coming inGoes out£1,090\.00/
     );
   });
 
@@ -515,7 +567,7 @@ describe('several accounts to spend from', () => {
 
     await user.click(await screen.findByRole('radio', { name: 'Before payday' }));
 
-    const list = await screen.findByRole('region', { name: /Spending accounts/ });
+    const list = await screen.findByRole('region', { name: 'Spending' });
     expect(within(list).getByText('Holiday spending')).toBeInTheDocument();
     expect(within(list).getByText('Nothing goes out before payday')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Holiday spending/ })).not.toBeInTheDocument();
@@ -538,7 +590,7 @@ describe('several accounts to spend from', () => {
 
     await user.click(await screen.findByRole('radio', { name: 'Before payday' }));
 
-    const list = await screen.findByRole('region', { name: /Spending accounts/ });
+    const list = await screen.findByRole('region', { name: 'Spending' });
     expect(within(list).getByText('Already below £0 (−£40.00)')).toBeInTheDocument();
     expect(within(list).queryByText('Nothing goes out before payday')).not.toBeInTheDocument();
   });
@@ -581,8 +633,8 @@ describe('several accounts to spend from', () => {
     ).toBeInTheDocument();
     expect(api.callsTo('UpdateAccount')).toEqual([{ id: 'holiday', input: { counts: false } }]);
     // £1,000 + £2,105
-    expect(screen.getByRole('region', { name: 'Counted in free to spend' })).toHaveTextContent(
-      '£3,105.00'
+    expect(screen.getByRole('region', { name: 'Key figures' })).toHaveTextContent(
+      'Counted in free to spend£3,105.00'
     );
   });
 

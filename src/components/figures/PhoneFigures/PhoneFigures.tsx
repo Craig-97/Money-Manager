@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { splitFigure } from '~/lib/format';
-import { HeroTile } from '../../ui';
+import { heroPillClasses, HeroTile } from '../../ui';
 
 interface PhoneFiguresProps {
   title: string;
@@ -8,6 +8,8 @@ interface PhoneFiguresProps {
   figure: string;
   // Before the figure: "≈"
   mark?: ReactNode;
+  // Across from the title: "After debts"
+  pill?: string;
   // Under the figure
   children?: ReactNode;
   // The page's other figures. The unit follows the figure: "/yr".
@@ -15,11 +17,21 @@ interface PhoneFiguresProps {
 }
 
 /* Mobile: a page's key figures in one purple card, the first one large and the rest as rows */
-export const PhoneFigures = ({ title, figure, mark, children, others }: PhoneFiguresProps) => {
+export const PhoneFigures = ({
+  title,
+  figure,
+  mark,
+  pill,
+  children,
+  others
+}: PhoneFiguresProps) => {
   const [whole, pence] = splitFigure(figure);
   return (
     <HeroTile size="sm" as="section" aria-label="Key figures">
-      <h2 className="relative text-[13px] font-semibold text-hero-muted">{title}</h2>
+      <div className="relative flex items-center justify-between gap-2">
+        <h2 className="text-[13px] font-semibold text-hero-muted">{title}</h2>
+        {pill ? <span className={heroPillClasses}>{pill}</span> : null}
+      </div>
       <div className="relative">
         <p className="num text-[40px] leading-none font-extrabold tracking-[-0.04em]">
           {mark}

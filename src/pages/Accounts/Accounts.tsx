@@ -8,11 +8,6 @@ import { useAccountDialogStore } from '~/state/accountDialog';
 import { AccountsContent, AccountsSkeleton } from './components';
 import { ACCOUNTS_VIEWS, useAccountsView } from './hooks';
 
-const DESCRIPTIONS = {
-  balances: 'Your spending accounts, savings and what you owe, all in one place.',
-  before: 'What each account has left by payday, once its own payments go out.'
-} as const;
-
 export const Accounts = () => {
   const { budget, loading, retry } = useBudget();
   const openAdd = useAccountDialogStore(s => s.openAdd);
@@ -22,7 +17,6 @@ export const Accounts = () => {
     <>
       <PageHeader
         title="Accounts"
-        description={DESCRIPTIONS[views.view]}
         actions={
           budget ? (
             <>

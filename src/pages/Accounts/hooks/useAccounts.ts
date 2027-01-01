@@ -2,6 +2,7 @@ import { useAccountActions } from '~/hooks/useAccountActions';
 import { Budget } from '~/hooks/useBudget';
 import { usePayCycle } from '~/hooks/usePayCycle';
 import {
+  Account,
   accountTotals,
   beforePaydayByAccount,
   hasSeveralSpending,
@@ -29,7 +30,7 @@ export const useAccounts = (budget: Budget) => {
   const byAccount = beforePaydayByAccount(accounts, { payments, cycle, today });
   const spendingRows = byAccount.filter(row => isSpending(row.account));
   const savingsRows = byAccount.filter(row => !isSpending(row.account));
-  // The hero adds up the spending accounts that count in free to spend, as the board does
+  // The figures add up the spending accounts that count in free to spend, as the board does
   const countedRows = spendingRows.filter(row => row.account.counts);
   const now = roundPence(countedRows.reduce((sum, row) => sum + row.account.balance, 0));
   const left = roundPence(countedRows.reduce((sum, row) => sum + row.left, 0));
@@ -54,21 +55,21 @@ export const useAccounts = (budget: Budget) => {
     totals,
     beforePayday: {
       spending: spendingRows,
-      // The accounts the hero's figures are across
+      // The accounts the figures are across
       counted: countedRows.map(row => row.account),
       savings: savingsRows,
       now,
       left,
       comesIn,
       goesOut: roundPence(now + comesIn - left),
-      monthlyIncome: budget.monthlyIncome,
-      // Money moving on payday itself, into or out of the spending accounts
-      onPayday: spendingRows.flatMap(row =>
-        row.onPayday
-          .filter(item => item.amount > 0)
-          .map(item => ({ ...item, account: row.account }))
-      )
+      monthlyIncome: budget.monthlyIncome
     },
+    // For its row in Balances: the first day before payday that it goes below £0. One that's already
+    // there says so in red.
+    belowFromOf: (account: Account) =>
+      account.balance < 0
+        ? null
+        : (spendingRows.find(row => row.account.id === account.id)?.belowFrom ?? null),
     // Switching an account in or out of free to spend, straight from its row
     setCounts
   };
