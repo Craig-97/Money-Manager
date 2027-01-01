@@ -86,6 +86,10 @@ export const DESKTOP_STEPS: readonly TourStep[] = [
     title: 'Recurring',
     text: 'All your regular payments and income in one place: what is still to pay this cycle, renewals coming up, and where the money goes by category.'
   }),
+  pageStep('spending', {
+    title: 'Spending',
+    text: 'What went out in each pay cycle, by category and next to the one before, with every past payment to search.'
+  }),
   pageStep('forecast', {
     title: 'Forecast',
     text: 'Looks ahead month by month, so you can see roughly where your balance will be after each payday.'
@@ -145,6 +149,10 @@ export const MOBILE_STEPS: readonly TourStep[] = [
   pageStep('forecast', {
     title: 'Forecast',
     text: 'Looks ahead month by month, so you can see roughly where your balance will be after each payday.'
+  }),
+  moreStep('spending', {
+    title: 'Spending',
+    text: 'What went out in each pay cycle, by category and next to the one before. Search every past payment here too.'
   }),
   moreStep('accounts', {
     title: 'Accounts',

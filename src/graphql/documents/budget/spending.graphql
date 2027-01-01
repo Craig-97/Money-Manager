@@ -1,0 +1,27 @@
+# What was paid in each pay cycle, newest first, for the Spending page. Asked for apart from the
+# budget, as only that page needs it.
+query Spending {
+  budget {
+    id
+    payCycles {
+      start
+      end
+      recordedFrom
+      payments {
+        id
+        kind
+        recurringPaymentId
+        name
+        category
+        type
+        date
+        amount
+        estimated
+        frequency
+        iconUrl
+        account
+        paysInto
+      }
+    }
+  }
+}

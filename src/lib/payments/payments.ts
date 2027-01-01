@@ -125,10 +125,10 @@ export const signed = (amount: number, type: PaymentType) => (type === 'INCOME' 
 
 const CYCLE_KINDS = { PAID: 'paid', SKIPPED: 'skipped' } as const;
 
-type PaymentAccount = Pick<AccountFieldsFragment, 'id' | 'name' | 'counts'>;
+export type PaymentAccount = Pick<AccountFieldsFragment, 'id' | 'name' | 'counts'>;
 
 /* The name of the account a payment uses when it's kept out. Where pay lands always counts. */
-const keptOutOf = (
+export const keptOutOf = (
   payment: { account?: string | null },
   accounts: readonly PaymentAccount[]
 ): string | null =>
@@ -261,28 +261,36 @@ export const toPayments = (
 export const isRecurring = (payment: Payment): payment is RecurringPayment =>
   payment.kind === 'recurring';
 
+// A payment, due or already paid, as far as where its money goes
+interface Movable {
+  kind: Payment['kind'];
+  into?: RecurringPayment['into'];
+}
+
 /*
  * The account a payment moves money into when that counts too, so it isn't spent and the totals
  * leave it out: "Joint bills". Null for anything else.
  */
-export const movesTo = (payment: Payment) =>
+export const movesTo = (payment: Movable) =>
   payment.kind === 'recurring' && payment.into?.counts ? payment.into.name : null;
 
 /*
  * Whether a payment changes what's free to spend, so the totals count it. Money moving into an
  * account that counts isn't spent, and an account that's kept out pays from its own balance.
  */
-export const isInTotals = (payment: Payment) => !payment.keptOut && !movesTo(payment);
+export const isInTotals = (payment: Movable & Pick<Payment, 'keptOut'>) =>
+  !payment.keptOut && !movesTo(payment);
 
 /* " · Not in totals", ending the line under a payment's name where there's no hover card to say so */
-export const notInTotals = (payment: Payment) => (isInTotals(payment) ? '' : ' · Not in totals');
+export const notInTotals = (payment: Parameters<typeof isInTotals>[0]) =>
+  isInTotals(payment) ? '' : ' · Not in totals';
 
 /* The payments the totals count: what comes off free to spend, or goes onto it */
 export const forFreeToSpend = <T extends Payment>(payments: readonly T[]) =>
   payments.filter(isInTotals);
 
 /* "Into Cash ISA" for a payment into one of the accounts, shown in place of its category */
-export const intoText = (payment: Payment) =>
+export const intoText = (payment: Movable) =>
   payment.kind === 'recurring' && payment.into ? `Into ${payment.into.name}` : null;
 
 /* Recurring payments still running, moves between accounts included */

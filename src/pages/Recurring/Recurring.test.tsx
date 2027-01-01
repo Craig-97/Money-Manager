@@ -385,7 +385,7 @@ describe('recurring page', () => {
     // Its day on the cycle bar is grey, as it neither goes out nor comes in
     const day = screen.getAllByRole('button', { name: /Joint bills top-up/ })[0];
     expect(day.firstElementChild).toHaveClass('bg-muted');
-    expect(screen.getByText('Moved')).toBeInTheDocument();
+    expect(screen.getByText('Not in totals')).toBeInTheDocument();
   });
 
   it('sets a renewal on a payment', async () => {

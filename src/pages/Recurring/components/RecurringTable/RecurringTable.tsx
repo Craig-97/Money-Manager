@@ -1,4 +1,4 @@
-import { PaymentsTile, PaymentTableHead } from '~/components/payments';
+import { PaymentFilters, PaymentsTile, PaymentTableHead } from '~/components/payments';
 import { TableBody } from '~/components/table';
 import { SegmentedControl } from '~/components/ui';
 import { usePaymentDialogStore } from '~/state/paymentDialog';
@@ -6,7 +6,6 @@ import { PAYMENTS_HEADING_ID, Recurring } from '../../hooks';
 import { tabOptions } from '../../recurringModel';
 import { ListFoot } from '../ListFoot';
 import { NoMatches } from '../NoMatches';
-import { PaymentFilters } from '../PaymentFilters';
 import { RecurringRow, recurringColumns } from '../RecurringRow';
 
 /* Desktop: every recurring payment, with tabs, search, category, sorting and bulk actions */
@@ -29,7 +28,7 @@ export const RecurringTable = ({ recurring }: { recurring: Recurring }) => {
       addLabel="Add recurring payment"
       sort={sort}
       onSort={setSort}>
-      {recurring.isEmpty ? null : <PaymentFilters recurring={recurring} />}
+      {recurring.isEmpty ? null : <PaymentFilters filters={recurring} />}
 
       <div role="table" aria-label="Recurring payments">
         {listed.length || recurring.selection.selectedPayments.length ? (

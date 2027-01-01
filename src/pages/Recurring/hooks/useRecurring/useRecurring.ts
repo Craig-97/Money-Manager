@@ -6,10 +6,16 @@ import { usePaymentSelection } from '~/hooks/usePaymentSelection';
 import { TABLE_SIZES, useTablePaging } from '~/hooks/useTablePaging';
 import { isDebt } from '~/lib/debts';
 import { notesByPayment, toNotes } from '~/lib/notes';
-import { canPay, DEFAULT_SORT, isRecurring, PaymentSort, toPayments } from '~/lib/payments';
 import {
   ALL_CATEGORIES,
+  canPay,
   categoriesUsed,
+  DEFAULT_SORT,
+  isRecurring,
+  PaymentSort,
+  toPayments
+} from '~/lib/payments';
+import {
   categoryBreakdown,
   CategoryPeriod,
   filterPayments,

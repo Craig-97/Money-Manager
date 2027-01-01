@@ -1,11 +1,20 @@
-import { SearchInput, Select } from '~/components/form';
-import { categoryLabel } from '~/lib/payments';
-import { Recurring } from '../../hooks';
-import { ALL_CATEGORIES } from '../../recurringModel';
+import { ALL_CATEGORIES, categoryLabel } from '~/lib/payments';
+import { SearchInput, Select } from '../../form';
+
+export interface PaymentFiltersProps {
+  // The search and category picked, and the categories there are to pick from
+  filters: {
+    query: string;
+    setQuery: (query: string) => void;
+    category: string;
+    setCategory: (category: string) => void;
+    categories: readonly string[];
+  };
+}
 
 /* Desktop: search by name or category, and narrow to one category */
-export const PaymentFilters = ({ recurring }: { recurring: Recurring }) => {
-  const { query, setQuery, category, setCategory, categories } = recurring;
+export const PaymentFilters = ({ filters }: PaymentFiltersProps) => {
+  const { query, setQuery, category, setCategory, categories } = filters;
   const options = [
     { value: ALL_CATEGORIES, label: 'All categories' },
     ...categories.map(value => ({ value, label: categoryLabel(value) }))

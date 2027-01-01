@@ -38,6 +38,7 @@ describe('BottomNav', () => {
     const links = within(sheet).getAllByRole('link');
     // Each with a line saying what's there
     expect(links.map(link => link.textContent)).toEqual([
+      'SpendingWhat went out each pay cycle',
       'Accounts1 account',
       'DebtsLoans and cards you’re paying off',
       expect.stringMatching(/^Notes(\d+ notes?|Nothing written yet)$/),
@@ -45,7 +46,7 @@ describe('BottomNav', () => {
       'ProfileTest Account'
     ]);
 
-    await user.click(links[1]);
+    await user.click(links[2]);
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Debts' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: 'More' })).not.toBeInTheDocument();

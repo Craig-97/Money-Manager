@@ -1,16 +1,24 @@
-import { SearchInput } from '~/components/form';
+import { useEffect, useRef } from 'react';
 import { cn } from '~/lib/cn';
-import { categoryLabel } from '~/lib/payments';
-import { Recurring } from '../../hooks';
-import { ALL_CATEGORIES } from '../../recurringModel';
+import { ALL_CATEGORIES, categoryLabel } from '~/lib/payments';
+import { SearchInput } from '../../form';
+import { PaymentFiltersProps } from '../PaymentFilters';
 
 /* Mobile: the search box, then the categories as a row of chips that scrolls sideways */
-export const MobileFilters = ({ recurring }: { recurring: Recurring }) => {
-  const { query, setQuery, category, setCategory, categories } = recurring;
+export const MobilePaymentFilters = ({ filters }: PaymentFiltersProps) => {
+  const { query, setQuery, category, setCategory, categories } = filters;
   const chips = [
     { value: ALL_CATEGORIES, label: 'All' },
     ...categories.map(value => ({ value, label: categoryLabel(value) }))
   ];
+
+  // One picked elsewhere on the page can be out of sight along the row
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const chip = row.current?.querySelector<HTMLElement>('[aria-pressed=true]');
+    if (!row.current || !chip) return;
+    row.current.scrollLeft = chip.offsetLeft - (row.current.clientWidth - chip.offsetWidth) / 2;
+  }, [category]);
 
   return (
     <div className="flex flex-col gap-2.5">
@@ -22,9 +30,10 @@ export const MobileFilters = ({ recurring }: { recurring: Recurring }) => {
         onClear={() => setQuery('')}
       />
       <div
+        ref={row}
         role="group"
         aria-label="Category"
-        className="-mx-4 flex [scrollbar-width:none] gap-1.5 overflow-x-auto px-4 [&::-webkit-scrollbar]:hidden">
+        className="relative -mx-4 flex [scrollbar-width:none] gap-1.5 overflow-x-auto px-4 [&::-webkit-scrollbar]:hidden">
         {chips.map(chip => (
           <button
             key={chip.value}

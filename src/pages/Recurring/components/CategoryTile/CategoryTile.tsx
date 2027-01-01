@@ -1,11 +1,11 @@
 import { useState } from 'react';
+import { CategoryBar } from '~/components/payments';
 import { Pager, SegmentedControl, tileLift } from '~/components/ui';
 import { cn } from '~/lib/cn';
 import { formatMoney } from '~/lib/format';
 import { pageOf } from '~/lib/paging';
 import { Recurring } from '../../hooks';
 import { CATEGORY_PERIODS, CategoryPeriod, signedTotal } from '../../recurringModel';
-import { CategoryBar } from '../CategoryBar';
 import { CategoryLegend } from '../CategoryLegend';
 
 interface CategoryTileProps {
@@ -74,7 +74,11 @@ export const CategoryTile = ({ recurring, narrow, compact = false }: CategoryTil
         />
       </div>
       {breakdown.spending.length ? (
-        <CategoryBar spending={breakdown.spending} period={period} />
+        <CategoryBar
+          aria-label={period === 'year' ? 'Yearly spend by category' : 'Monthly spend by category'}
+          slices={breakdown.spending}
+          per={`a ${period}`}
+        />
       ) : null}
       {breakdown.items.length ? null : (
         <p className="px-1 pb-2 text-[13px] font-medium text-muted">

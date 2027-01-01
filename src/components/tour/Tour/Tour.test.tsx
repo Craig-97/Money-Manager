@@ -24,7 +24,7 @@ describe('the welcome', () => {
     const welcome = await screen.findByRole('dialog', { name: 'You’re all set up' });
     await user.click(within(welcome).getByRole('button', { name: 'Show me around' }));
 
-    expect(await card('Free to spend')).toHaveTextContent('1 of 12');
+    expect(await card('Free to spend')).toHaveTextContent('1 of 13');
     expect(fake.callsTo('MarkTourSeen')).toHaveLength(1);
   });
 
@@ -60,7 +60,7 @@ describe('the tour', () => {
     const { user } = await startTour();
 
     await user.click(screen.getByRole('button', { name: 'Next' }));
-    expect(await card('Days to payday')).toHaveTextContent('2 of 12');
+    expect(await card('Days to payday')).toHaveTextContent('2 of 13');
 
     await user.click(screen.getByRole('button', { name: 'Next' }));
     await card('On payday');
@@ -75,7 +75,7 @@ describe('the tour', () => {
   it('ends with Done, saying where to replay it', async () => {
     const { user } = await startTour();
 
-    for (let step = 1; step < 12; step++) {
+    for (let step = 1; step < 13; step++) {
       await user.click(screen.getByRole('button', { name: 'Next' }));
     }
     await card('Profile');
@@ -104,7 +104,7 @@ describe('the tour', () => {
 
     act(() => useTourStore.getState().goTo(7));
 
-    expect(await card('Accounts')).toHaveTextContent('8 of 12');
+    expect(await card('Spending')).toHaveTextContent('8 of 13');
     expect(document.querySelector('[data-tour="more-sheet"]')).toHaveTextContent('Debts');
   });
 
@@ -113,7 +113,7 @@ describe('the tour', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Replay tour' }));
 
-    expect(await card('Free to spend')).toHaveTextContent('1 of 12');
+    expect(await card('Free to spend')).toHaveTextContent('1 of 13');
     expect(router.state.location.pathname).toBe('/dashboard');
   });
 });

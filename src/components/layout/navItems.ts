@@ -9,7 +9,8 @@ import {
   IconProps,
   NotesIcon,
   RecurringIcon,
-  RemindersIcon
+  RemindersIcon,
+  SpendingIcon
 } from '../icons';
 
 export interface NavItem {
@@ -37,6 +38,7 @@ const MAIN_NAV: NavItem[] = [
     Icon: RecurringIcon,
     section: 'main'
   },
+  { to: ROUTES.spending, label: 'Spending', page: 'spending', Icon: SpendingIcon, section: 'main' },
   { to: ROUTES.forecast, label: 'Forecast', page: 'forecast', Icon: ForecastIcon, section: 'main' },
   {
     to: ROUTES.accounts,

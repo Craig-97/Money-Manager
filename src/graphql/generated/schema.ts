@@ -168,10 +168,19 @@ export type Budget = {
   nonWorkingDay: NonWorkingDay;
   notes: Array<Note>;
   oneOffPayments: Array<OneOffPayment>;
+  /**
+   * The pay cycles there are payments for, newest first, starting with the current one. At most 36,
+   * or fewer with a limit.
+   */
+  payCycles: Array<PayCycle>;
   payday: Maybe<Payday>;
   recurringPayments: Array<RecurringPayment>;
   reminderSettings: ReminderSettings;
   reminderStates: Array<ReminderState>;
+};
+
+export type BudgetPayCyclesArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
 };
 
 /** An account made with the budget. Payments set up alongside it name it by its key. */
@@ -777,11 +786,56 @@ export type OneOffPaymentInput = {
   type: PaymentType;
 };
 
+/**
+ * One date of a payment that was marked paid, or an overpayment. It keeps the name, category and
+ * type the payment had then.
+ */
+export type PaidPayment = {
+  __typename: 'PaidPayment';
+  /** The account it went out of or came into. Null when that's not known: the one pay lands in. */
+  account: Maybe<Scalars['ID']['output']>;
+  /** Null when it wasn't recorded, on some one-offs from before 2027 */
+  amount: Maybe<Scalars['Float']['output']>;
+  category: PaymentCategory;
+  /** The day it went out: its date, or the day it was marked paid when that was earlier */
+  date: Scalars['Date']['output'];
+  /** The amount is the payment's amount today, as what was paid wasn't recorded */
+  estimated: Scalars['Boolean']['output'];
+  /** How often the payment repeats now; null for a one-off */
+  frequency: Maybe<PaymentFrequency>;
+  iconUrl: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  /** PAID or OVERPAYMENT */
+  kind: PaymentRecordKind;
+  name: Scalars['String']['output'];
+  /** The account it moved money into, which may have been deleted since */
+  paysInto: Maybe<Scalars['ID']['output']>;
+  /** Null for a one-off. The payment may have been deleted since. */
+  recurringPaymentId: Maybe<Scalars['ID']['output']>;
+  type: PaymentType;
+};
+
 export type PasswordResetTokenCheck = {
   __typename: 'PasswordResetTokenCheck';
   /** The address the link was sent to, for the reset page to show; null when the link is not valid */
   email: Maybe<Scalars['String']['output']>;
   valid: Scalars['Boolean']['output'];
+};
+
+/** From one payday to the day before the next, and what was paid in between */
+export type PayCycle = {
+  __typename: 'PayCycle';
+  /** Its last day, before the next payday; null while it's the current cycle */
+  end: Maybe<Scalars['Date']['output']>;
+  /** What went out and came in, newest first */
+  payments: Array<PaidPayment>;
+  /**
+   * The first payment recorded, on the cycle the history starts in, which may only be part of one.
+   * Null on the rest.
+   */
+  recordedFrom: Maybe<Scalars['Date']['output']>;
+  /** The payday it started on */
+  start: Scalars['Date']['output'];
 };
 
 export type PayFrequency =

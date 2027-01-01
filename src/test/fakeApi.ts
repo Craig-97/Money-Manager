@@ -219,6 +219,33 @@ export interface FakeBudget {
   nonWorkingDay?: NonWorkingDay;
   reminderStates?: FakeReminderState[];
   calendarFeed?: FakeCalendarFeed;
+  // Its pay cycles, newest first, with what was paid in each. What's been paid since the cycle
+  // started is added to them. Left out, just the current cycle.
+  payCycles?: FakePayCycle[];
+}
+
+// A payment as it was paid on one day, as the API sends it
+export interface FakePaidPayment {
+  id: string;
+  kind: 'PAID' | 'OVERPAYMENT';
+  recurringPaymentId: string | null;
+  name: string;
+  category: string;
+  type: 'INCOME' | 'EXPENSE';
+  date: string;
+  amount: number | null;
+  estimated: boolean;
+  frequency: string | null;
+  iconUrl: string | null;
+  account: string | null;
+  paysInto: string | null;
+}
+
+export interface FakePayCycle {
+  start: string;
+  end: string | null;
+  recordedFrom: string | null;
+  payments: FakePaidPayment[];
 }
 
 export interface FakeUser {
@@ -310,6 +337,74 @@ const countedOf = (budget: FakeBudget) =>
       .filter(account => account.counts)
       .reduce((total, account) => total + account.balance * 100, 0)
   ) / 100;
+
+/* As the API: a paid one-off, or a recurring payment's record, as what was paid on each day */
+const paidPayments = (budget: FakeBudget): FakePaidPayment[] => {
+  const today = apiDateFromToday(0);
+  const dayPaid = (due: string) => (due < today ? due : today);
+  const oneOffs = budget.oneOffPayments
+    .filter(payment => payment.paidAt)
+    .map(payment => ({
+      id: `${payment.id}:0`,
+      kind: 'PAID' as const,
+      recurringPaymentId: null,
+      name: payment.name,
+      category: payment.category,
+      type: payment.type,
+      date: dayPaid(payment.dueDate),
+      amount: payment.amount,
+      estimated: false,
+      frequency: null,
+      iconUrl: payment.iconUrl ?? null,
+      account: payment.paidAccount ?? payment.account ?? null,
+      paysInto: null
+    }));
+  const recurring = budget.recurringPayments.flatMap(payment =>
+    (payment.history ?? payment.thisCycle).flatMap(({ kind, ...record }) =>
+      record.open && (kind === 'PAID' || kind === 'OVERPAYMENT')
+        ? record.dates.map((date, index) => ({
+            id: `${record.id}:${index}`,
+            kind,
+            recurringPaymentId: payment.id,
+            name: payment.name,
+            category: payment.category,
+            type: payment.type,
+            date: dayPaid(date),
+            amount:
+              (Math.abs(record.balanceChange) || payment.amount * record.dates.length) /
+              record.dates.length,
+            estimated: false,
+            frequency: payment.frequency,
+            iconUrl: payment.iconUrl ?? null,
+            account: record.account ?? payment.account ?? null,
+            paysInto: record.transfer?.account ?? payment.paysInto ?? null
+          }))
+        : []
+    )
+  );
+  return [...oneOffs, ...recurring];
+};
+
+/* As the API: what was paid goes in the cycle it went out in */
+const payCyclesOf = (budget: FakeBudget): FakePayCycle[] => {
+  const paid = paidPayments(budget);
+  const byDate = (payments: FakePaidPayment[]) =>
+    payments.toSorted((a, b) => b.date.localeCompare(a.date));
+  if (!budget.payCycles) {
+    const start = budget.cycleStartedOn ?? apiDateFromToday(0);
+    const payments = byDate(paid);
+    const first = payments.at(-1)?.date ?? null;
+    return [{ start, end: null, recordedFrom: first, payments }];
+  }
+  return budget.payCycles.map(cycle => ({
+    ...cycle,
+    payments: byDate([
+      ...paid.filter(({ date }) => date >= cycle.start && (!cycle.end || date <= cycle.end)),
+      ...cycle.payments
+    ])
+  }));
+};
+
 const FIELD_DEFAULTS: Record<string, Record<string, (value: Loose) => unknown>> = {
   OneOffPayment: {
     account: p => p.account ?? null,
@@ -344,7 +439,8 @@ const FIELD_DEFAULTS: Record<string, Record<string, (value: Loose) => unknown>> 
     reminderSettings: a => a.reminderSettings ?? DEFAULT_REMINDER_SETTINGS,
     nonWorkingDay: b => b.nonWorkingDay ?? 'ON_DAY',
     reminderStates: a => a.reminderStates ?? [],
-    calendarFeed: a => a.calendarFeed ?? DEFAULT_CALENDAR_FEED
+    calendarFeed: a => a.calendarFeed ?? DEFAULT_CALENDAR_FEED,
+    payCycles: b => payCyclesOf(b as unknown as FakeBudget)
   }
 };
 for (const [type, fields] of Object.entries(FIELD_DEFAULTS)) {

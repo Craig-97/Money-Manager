@@ -1389,6 +1389,37 @@ export type SkipRecurringPaymentsMutation = {
   };
 };
 
+export type SpendingQueryVariables = Exact<{ [key: string]: never }>;
+
+export type SpendingQuery = {
+  budget: {
+    __typename: 'Budget';
+    id: string;
+    payCycles: Array<{
+      __typename: 'PayCycle';
+      start: string;
+      end: string | null;
+      recordedFrom: string | null;
+      payments: Array<{
+        __typename: 'PaidPayment';
+        id: string;
+        kind: Types.PaymentRecordKind;
+        recurringPaymentId: string | null;
+        name: string;
+        category: Types.PaymentCategory;
+        type: Types.PaymentType;
+        date: string;
+        amount: number | null;
+        estimated: boolean;
+        frequency: Types.PaymentFrequency | null;
+        iconUrl: string | null;
+        account: string | null;
+        paysInto: string | null;
+      }>;
+    }>;
+  } | null;
+};
+
 export type StartPaydayCycleMutationVariables = Exact<{
   input: Types.StartPaydayCycleInput;
 }>;
@@ -6185,6 +6216,65 @@ export const SkipRecurringPaymentsDocument = {
     }
   ]
 } as unknown as DocumentNode<SkipRecurringPaymentsMutation, SkipRecurringPaymentsMutationVariables>;
+export const SpendingDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'Spending' },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'budget' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'payCycles' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'start' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'end' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'recordedFrom' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'payments' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'recurringPaymentId' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'category' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'date' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'amount' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'estimated' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'frequency' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'account' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'paysInto' } }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+} as unknown as DocumentNode<SpendingQuery, SpendingQueryVariables>;
 export const StartPaydayCycleDocument = {
   kind: 'Document',
   definitions: [
