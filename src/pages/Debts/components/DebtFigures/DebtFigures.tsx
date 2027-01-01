@@ -80,7 +80,7 @@ export const DebtFigures = ({ debts: model, compact }: DebtFiguresProps) => {
             <span className="num font-bold text-text">
               {formatMoney(interest, { whole: true })}
             </span>{' '}
-            of it is interest
+            {interest > totals.monthly ? 'a month is added in interest' : 'of it is interest'}
           </>
         ) : (
           'None of it is interest'
@@ -89,7 +89,8 @@ export const DebtFigures = ({ debts: model, compact }: DebtFiguresProps) => {
       <FigureTile Icon={CalendarDays} title={TITLES.due} figure={formatMoney(dueTotal)}>
         {next ? (
           <>
-            Next: <span className="font-bold text-text">{next.name}</span>,{' '}
+            {next.dueDate! < today ? 'Overdue' : 'Next'}:{' '}
+            <span className="font-bold [overflow-wrap:anywhere] text-text">{next.name}</span>,{' '}
             {formatShortDate(next.dueDate!, today)}
           </>
         ) : (

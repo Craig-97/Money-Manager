@@ -31,9 +31,10 @@ export const DebtsContent = ({ budget }: { budget: Budget }) => {
     <section aria-label="Debts" className="flex flex-col gap-3.5 md:gap-4">
       <DebtFigures debts={debts} compact={compact} />
       {compact ? <MobileDebtList debts={debts} /> : <DebtsTable debts={debts} />}
-      {/* Once every debt is paid off there's nothing to plan */}
+      {/* Once every debt is paid off there's nothing to plan. Side by side, the tiles are tall enough
+          for the button to apply it, so the chart keeps its size when that shows. */}
       {debts.totals.left > 0 ? (
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-3.5 md:gap-4 min-[75rem]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3.5 md:gap-4 min-[75rem]:min-h-[500px] min-[75rem]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <PayoffPlanTile debts={debts} plan={plan} compact={compact} />
           <PaySoonerTile plan={plan} compact={compact} />
         </div>

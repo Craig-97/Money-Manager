@@ -34,7 +34,7 @@
       "viewport": { "width": 1920, "height": 1080 },
       "theme": "dark",
       "fullPage": true,
-      "steps": [{"wait": 2000}]
+      "steps": [{ "wait": 2000 }]
     },
     {
       "name": "accounts-desktop-light",
@@ -43,7 +43,7 @@
       "viewport": { "width": 1920, "height": 1080 },
       "theme": "light",
       "fullPage": true,
-      "steps": [{"wait": 2000}]
+      "steps": [{ "wait": 2000 }]
     },
     {
       "name": "accounts-before-desktop",
@@ -52,7 +52,7 @@
       "viewport": { "width": 1920, "height": 1080 },
       "theme": "dark",
       "fullPage": true,
-      "steps": [{"click": "role=radio[name='Before payday']"}, {"wait": 2000}]
+      "steps": [{ "click": "role=radio[name='Before payday']" }, { "wait": 2000 }]
     },
     {
       "name": "accounts-mobile",
@@ -61,7 +61,7 @@
       "viewport": "mobile",
       "theme": "dark",
       "fullPage": true,
-      "steps": [{"wait": 2000}]
+      "steps": [{ "wait": 2000 }]
     },
     {
       "name": "accounts-before-mobile",
@@ -70,7 +70,7 @@
       "viewport": "mobile",
       "theme": "dark",
       "fullPage": true,
-      "steps": [{"click": "role=radio[name='Before payday']"}, {"wait": 2000}]
+      "steps": [{ "click": "role=radio[name='Before payday']" }, { "wait": 2000 }]
     },
     {
       "name": "debts-desktop",

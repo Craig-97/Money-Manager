@@ -27,7 +27,9 @@ export const useDebts = (budget: Budget) => {
   const debts = toPayments(budget, { today, holidays }).filter(isDebt);
   // As things are: each debt keeps its own payment, with nothing extra
   const base = simulatePayoff(debts);
-  const dueBeforePayday = debts
+  // One that's paid off keeps its dates, but has nothing left to take
+  const owing = debts.filter(debt => debt.debt.balance > 0);
+  const dueBeforePayday = owing
     .filter(debt => datesDue(debt, cycle).length > 0)
     .toSorted((a, b) => a.dueDate!.getTime() - b.dueDate!.getTime());
   const sorted = sortDebts(debts, { sort, clearedIn: base.clearedIn });
@@ -58,7 +60,7 @@ export const useDebts = (budget: Budget) => {
       )
     ),
     // The rest, next due after payday, soonest first
-    dueAfterPayday: debts
+    dueAfterPayday: owing
       .filter(debt => debt.dueDate && !dueBeforePayday.includes(debt))
       .toSorted((a, b) => a.dueDate!.getTime() - b.dueDate!.getTime()),
     actions

@@ -36,11 +36,11 @@ export const DebtRow = ({ debt, debts }: { debt: DebtPayment; debts: Debts }) =>
             {debt.name}
           </button>
           <p className="mt-0.5 text-xs font-medium text-muted">
-            <span className="wide:hidden">
+            <span className="min-[85rem]:hidden">
               {formatMoney(monthly, { whole: Number.isInteger(monthly) })} a month · clears{' '}
               {clearedText(debts.base.clearedIn[debt.id], debts.today)}
             </span>
-            <span className="hidden wide:inline">
+            <span className="hidden min-[85rem]:inline">
               Recurring · {whenPaid(debt)}
               {debt.debt.apr ? '' : ' · no interest'}
             </span>
@@ -55,7 +55,7 @@ export const DebtRow = ({ debt, debts }: { debt: DebtPayment; debts: Debts }) =>
           </span>
         ) : null}
       </span>
-      <span role="cell" className="hidden num text-sm font-bold wide:block">
+      <span role="cell" className="hidden num text-sm font-bold min-[85rem]:block">
         {formatMoney(monthly, { whole: Number.isInteger(monthly) })}
       </span>
       <span role="cell" className="flex items-center gap-2.5">
@@ -67,7 +67,7 @@ export const DebtRow = ({ debt, debts }: { debt: DebtPayment; debts: Debts }) =>
       <span role="cell" className="text-right num text-[15px] font-extrabold">
         {formatMoney(debt.debt.balance)}
       </span>
-      <span role="cell" className="hidden pl-8 text-sm font-semibold wide:block">
+      <span role="cell" className="hidden pl-8 text-sm font-semibold min-[85rem]:block">
         {clearedText(debts.base.clearedIn[debt.id], debts.today)}
       </span>
       <span role="cell" className="flex justify-end">

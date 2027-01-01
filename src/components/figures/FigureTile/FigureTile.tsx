@@ -22,7 +22,7 @@ export const FigureTile = ({ Icon, title, figure, unit, children }: FigureTilePr
         className="inline-flex size-8 shrink-0 items-center justify-center rounded-[10px] border border-border bg-surface-2 text-muted">
         <Icon size={16} />
       </span>
-      <h2 className="text-[13px] font-semibold text-muted">{title}</h2>
+      <h2 className="text-[13px] leading-4 font-semibold text-muted">{title}</h2>
     </div>
     <FigureAmount figure={figure} unit={unit} unitClassName="text-muted" />
     <div className="mt-auto text-[13px] font-medium text-muted">{children}</div>

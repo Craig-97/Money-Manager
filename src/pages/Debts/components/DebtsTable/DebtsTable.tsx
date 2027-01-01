@@ -38,14 +38,14 @@ export const DebtsTable = ({ debts }: { debts: Debts }) => {
         <TableHeadRow columns={debtColumns}>
           <span role="columnheader">Debt</span>
           <span role="columnheader">APR</span>
-          <span role="columnheader" className="hidden wide:block">
+          <span role="columnheader" className="hidden min-[85rem]:block">
             Monthly
           </span>
           <span role="columnheader">Paid off</span>
           <span role="columnheader" className="text-right">
             Left
           </span>
-          <span role="columnheader" className="hidden pl-8 wide:block">
+          <span role="columnheader" className="hidden pl-8 min-[85rem]:block">
             Cleared
           </span>
           <span />

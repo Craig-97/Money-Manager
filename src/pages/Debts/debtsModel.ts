@@ -156,20 +156,20 @@ export const planChart = (
         : NEVER_CLEARS;
   const upTo = (series: number[]) => series.slice(0, shown + 1);
   const monthOf = (month: number) => formatMonthYear(monthFromNow(today, month));
-  const every = Math.max(1, Math.round(shown / (compact ? 3 : 6)));
-  const months = Array.from({ length: Math.ceil(shown / every) }, (_, i) => i * every)
-    // The last month is always there, so one just before it makes way
-    .filter(month => !month || shown - month >= every * 0.7);
+  // Spread evenly, and few enough that they never meet
+  const steps = Math.min(shown, compact ? 3 : 4);
+  const months = Array.from({ length: steps + 1 }, (_, i) => Math.round((i * shown) / steps));
   const left = formatMoney(plan.series[0], { whole: true });
 
   return {
     base: upTo(base.series),
     plan: upTo(plan.series),
     titleOf: (month: number) => (month ? monthOf(month) : 'Today'),
-    ticks: [
-      ...months.map(month => ({ point: month, label: monthOf(month) })),
-      { point: shown, label: monthOf(shown), atEnd: true }
-    ],
+    ticks: months.map(month => ({
+      point: month,
+      label: monthOf(month),
+      atEnd: month === shown
+    })),
     summary:
       plan.months === null
         ? `What's left stays above nothing for as far as the chart goes`
