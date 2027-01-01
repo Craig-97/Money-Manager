@@ -130,6 +130,12 @@ const budget = (recurringPayments = [card(), car(), family()]): FakeBudget =>
     recurringPayments
   });
 
+// The names in the payoff plan's Order they're cleared
+const planOrder = () =>
+  within(screen.getByRole('list', { name: 'Order they’re cleared' }))
+    .getAllByRole('listitem')
+    .map(item => item.textContent?.match(/\d(.+?)(Cleared|Not at)/)?.[1]);
+
 const renderDebts = (route = '/debts', payments?: FakeRecurringPayment[]) =>
   renderApp({ route, budget: budget(payments) });
 
@@ -230,6 +236,15 @@ describe('debts on desktop', () => {
     expect(api.callsTo('UpdateRecurringPayment')).toEqual([
       { id: 'credit-card', input: { amount: 200 } }
     ]);
+  });
+
+  it('lists the plan in the order its debts clear, not where extra goes first', async () => {
+    const { user } = renderDebts();
+
+    await user.click(await screen.findByRole('radio', { name: 'Payoff plan' }));
+
+    // The family loan has the lowest rate, so it's last in line for extra, but it clears first
+    expect(planOrder()).toEqual(['Family loan', 'Credit card', 'Car finance']);
   });
 
   it("shows a debt's payments, with the next one due", async () => {
@@ -611,6 +626,16 @@ describe('debts on mobile', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Log overpayment' }));
 
     expect(await screen.findByText('£100 paid off since payday')).toBeInTheDocument();
+  });
+
+  it('lists the plan in the order its debts clear, one that never does last', async () => {
+    // £5 a month doesn't cover the car's interest, and keeping each payment means nothing else helps
+    const { user } = renderDebts('/debts', [{ ...car(), amount: 5 }, card(), family()]);
+
+    await user.click(await screen.findByRole('radio', { name: 'Payoff plan' }));
+    await user.click(screen.getByRole('radio', { name: 'Keep as is' }));
+
+    expect(planOrder()).toEqual(['Family loan', 'Credit card', 'Car finance']);
   });
 
   it('steps through the orders with the sort button', async () => {

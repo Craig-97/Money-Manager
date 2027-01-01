@@ -801,7 +801,7 @@ describe('a payment on a weekend', () => {
   it('says on its row when it goes out instead, and why', async () => {
     const { user } = renderWith(insurance);
 
-    const moved = await screen.findByText('Moved from Sat 24 Oct');
+    const moved = await screen.findByText('Moved from Sat 24');
     expect(screen.getByText('Mon 26 Oct')).toBeInTheDocument();
     await user.hover(moved);
     expect(await screen.findByRole('tooltip')).toHaveTextContent(

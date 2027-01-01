@@ -57,18 +57,20 @@ export const DEBT_SORTS: { value: DebtSort; label: string }[] = [
 
 export const sortLabelOf = (sort: DebtSort) => DEBT_SORTS.find(s => s.value === sort)!.label;
 
+// When a debt clears, for sorting: one that never does at its payment goes last
+const clearedOrder = (id: string, clearedIn: Payoff['clearedIn']) =>
+  clearedIn[id] ?? Number.POSITIVE_INFINITY;
+
 /* The debts in the chosen order; ties go by name */
 export const sortDebts = (
   debts: readonly DebtPayment[],
   { sort, clearedIn }: { sort: DebtSort; clearedIn: Record<string, number | null> }
 ) => {
-  // A debt that never clears at its payment goes last when sorting by when they clear
-  const cleared = (debt: DebtPayment) => clearedIn[debt.id] ?? Number.POSITIVE_INFINITY;
   const by: Record<DebtSort, (a: DebtPayment, b: DebtPayment) => number> = {
     rate: (a, b) => b.debt.apr - a.debt.apr,
     left: (a, b) => b.debt.balance - a.debt.balance,
     least: (a, b) => a.debt.balance - b.debt.balance,
-    soonest: (a, b) => cleared(a) - cleared(b),
+    soonest: (a, b) => clearedOrder(a.id, clearedIn) - clearedOrder(b.id, clearedIn),
     name: () => 0
   };
   return debts.toSorted((a, b) => by[sort](a, b) || a.name.localeCompare(b.name));
@@ -107,7 +109,12 @@ export const planFigures = (
   { strategy, extra, today, base }: PlanInput
 ): PlanFigures => {
   const plan = simulatePayoff(debts, { strategy, extra });
+  // Where the money goes first, which isn't always the order they clear in: a small debt can be
+  // gone on its own payment before the first one is
   const ids = payoffOrder(debts, strategy);
+  const clearing = ids.toSorted(
+    (a, b) => clearedOrder(a, plan.clearedIn) - clearedOrder(b, plan.clearedIn)
+  );
   const byId = new Map(debts.map(debt => [debt.id, debt]));
   const { monthly } = debtTotals(debts);
 
@@ -122,7 +129,7 @@ export const planFigures = (
     monthlySub: extra
       ? `${formatMoney(monthly, { whole: true })} + ${formatMoney(extra, { whole: true })} extra`
       : 'What you pay now',
-    order: ids.map(id => ({
+    order: clearing.map(id => ({
       id,
       name: byId.get(id)!.name,
       when: clearedText(plan.clearedIn[id], today)

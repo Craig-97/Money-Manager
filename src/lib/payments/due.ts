@@ -21,7 +21,7 @@ export interface DueInfo {
 export interface MovedDate {
   // "Moved from Sat 24 Oct"
   label: string;
-  // "Moved from Sat 24", for phones
+  // "Moved from Sat 24", for phones and table columns
   short: string;
   // "Sat 24 Oct is a Saturday"
   reason: string;

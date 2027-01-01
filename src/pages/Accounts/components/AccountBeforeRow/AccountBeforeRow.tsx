@@ -16,7 +16,7 @@ interface AccountBeforeRowProps {
   several: boolean;
   // In the desktop card, where a heading sits above the first account
   isDesktop: boolean;
-  // The sum runs across the row, which needs a wide screen; otherwise the amounts sit in three
+  // The sum runs across the row, which needs a wide screen; otherwise the amounts sit in
   // boxes under the name, as on a phone
   across: boolean;
 }

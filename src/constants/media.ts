@@ -6,5 +6,7 @@ export const MEDIA = {
   // The desktop layout (sidebar, dialogs) from 768px; below it the mobile layout
   desktop: `(min-width: ${rem(768)})`,
   // The sidebar is expanded by default from 1101px; below it the icon rail
-  wide: `(min-width: ${rem(1101)})`
+  wide: `(min-width: ${rem(1101)})`,
+  // Room for one more column beside the expanded sidebar, as the Recurring table shows Frequency
+  extraWide: `(min-width: ${rem(1321)})`
 } as const;
