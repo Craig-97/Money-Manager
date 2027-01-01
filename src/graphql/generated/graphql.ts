@@ -1414,6 +1414,7 @@ export type SpendingQuery = {
         frequency: Types.PaymentFrequency | null;
         iconUrl: string | null;
         account: string | null;
+        keptOut: boolean;
         paysInto: string | null;
       }>;
     }>;
@@ -6260,6 +6261,7 @@ export const SpendingDocument = {
                             { kind: 'Field', name: { kind: 'Name', value: 'frequency' } },
                             { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
                             { kind: 'Field', name: { kind: 'Name', value: 'account' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'keptOut' } },
                             { kind: 'Field', name: { kind: 'Name', value: 'paysInto' } }
                           ]
                         }

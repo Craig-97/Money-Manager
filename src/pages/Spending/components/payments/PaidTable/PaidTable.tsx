@@ -12,7 +12,7 @@ import { ScopeTabs } from '../ScopeTabs';
 
 // Payment, Type and Category (from 1200px), Paid and Amount
 const columns =
-  'grid-cols-[minmax(0,1fr)_120px_128px] min-[75rem]:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)_128px]';
+  'grid-cols-[minmax(0,1fr)_140px_128px] min-[75rem]:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)_128px]';
 const wide = 'hidden min-[75rem]:block';
 
 /* Desktop: what was paid, newest first, with search and a category */

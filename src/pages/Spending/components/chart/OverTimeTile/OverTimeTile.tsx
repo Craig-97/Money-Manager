@@ -20,7 +20,6 @@ interface OverTimeTileProps {
 /* Spending day by day or cycle by cycle, and what was paid that isn't counted as spent */
 export const OverTimeTile = ({ spending, compact = false }: OverTimeTileProps) => {
   const [view, setView] = useState<'days' | 'cycles'>('days');
-  const Chart = view === 'days' ? DayByDayChart : CyclesChart;
 
   return (
     <section aria-labelledby="spending-over-time" className={cn(tileClasses(compact), 'gap-4')}>
@@ -36,7 +35,11 @@ export const OverTimeTile = ({ spending, compact = false }: OverTimeTileProps) =
         />
       </div>
       {/* A new cycle starts from its own latest day */}
-      <Chart key={spending.cycle.start.getTime()} spending={spending} compact={compact} />
+      {view === 'days' ? (
+        <DayByDayChart key={spending.cycle.start.getTime()} spending={spending} compact={compact} />
+      ) : (
+        <CyclesChart spending={spending} compact={compact} />
+      )}
       {spending.notCounted ? (
         <p className="border-t border-border px-1 pt-3 text-xs font-semibold text-muted">
           Not counted: {spending.notCounted}

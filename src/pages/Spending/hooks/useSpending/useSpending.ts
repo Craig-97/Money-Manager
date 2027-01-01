@@ -73,6 +73,8 @@ export const useSpending = (cycles: SpendingCycle[], today: Date) => {
       const off = next === category;
       narrow(setCategory)(off ? ALL_CATEGORIES : next);
       if (off) return;
+      // A search typed before could hide all of them
+      setQuery('');
       const target =
         document.getElementById(PAYMENT_FILTERS_ID) ?? document.getElementById(PAYMENTS_HEADING_ID);
       target?.scrollIntoView({ behavior: 'smooth', block: 'start' });

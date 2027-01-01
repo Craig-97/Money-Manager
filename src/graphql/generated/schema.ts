@@ -805,6 +805,8 @@ export type PaidPayment = {
   frequency: Maybe<PaymentFrequency>;
   iconUrl: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
+  /** Whether that account was kept out of free to spend, when it's been deleted since */
+  keptOut: Scalars['Boolean']['output'];
   /** PAID or OVERPAYMENT */
   kind: PaymentRecordKind;
   name: Scalars['String']['output'];

@@ -153,6 +153,10 @@ a one-off. Nothing scrolls sideways at 375px.
     """
     account: ID
     """
+    Whether that account was kept out of free to spend, when it's been deleted since
+    """
+    keptOut: Boolean!
+    """
     The account it moved money into
     """
     paysInto: ID
@@ -264,3 +268,6 @@ None left.
   tabs sit beside the Payments title, the table has the usual pager with rows per page, and phones have
   the category chips under the search, as on Recurring. "89% of it spent" in the design's figures
   rather than 95%, as the percentage leaves the yearly payment out.
+- 2027-01-01: From the first round of checks: a payday moved earlier, or moved for a bank holiday when
+  the holidays can't be loaded, no longer starts a second cycle on its usual date. Deleting an account
+  kept out of free to spend marks its past payments (`keptOut`), so they don't turn into spending.

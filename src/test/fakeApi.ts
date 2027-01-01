@@ -238,6 +238,8 @@ export interface FakePaidPayment {
   frequency: string | null;
   iconUrl: string | null;
   account: string | null;
+  // Left out, false
+  keptOut?: boolean;
   paysInto: string | null;
 }
 
@@ -433,6 +435,7 @@ const FIELD_DEFAULTS: Record<string, Record<string, (value: Loose) => unknown>> 
     accruedTo: d => d.accruedTo ?? null,
     rateEndsOn: d => d.rateEndsOn ?? null
   },
+  PaidPayment: { keptOut: p => p.keptOut ?? false },
   Budget: {
     accounts: b => accountsOf(b as unknown as FakeBudget),
     bankBalance: b => countedOf(b as unknown as FakeBudget),

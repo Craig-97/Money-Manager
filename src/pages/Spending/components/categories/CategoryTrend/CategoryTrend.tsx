@@ -11,14 +11,14 @@ interface CategoryTrendProps {
 export const CategoryTrend = ({ amounts, shown }: CategoryTrendProps) => {
   const top = Math.max(...amounts, 1);
   return (
-    <span aria-hidden="true" className="flex h-6 w-[52px] shrink-0 items-end gap-[3px]">
+    <span aria-hidden="true" className="flex h-6 w-[52px] shrink-0 items-end justify-end gap-[3px]">
       {amounts.map((amount, index) => (
         <span
           key={index}
           // Tall enough to see that there was something, however little
           style={{ height: `${Math.max(amount ? 12 : 0, (amount / top) * 100)}%` }}
           className={cn(
-            'min-h-0.5 flex-1 rounded-t-xs',
+            'min-h-0.5 w-1.5 rounded-t-xs',
             index === shown ? 'bg-accent' : 'bg-border-strong'
           )}
         />

@@ -39,7 +39,7 @@ export const SpendingSkeleton = () => (
           <Skeleton className="h-5 w-[100px]" />
           <Skeleton shape="pill" className="h-12 w-[210px]" />
         </div>
-        <Skeleton className="h-[230px] w-full flex-1 rounded-2xl md:h-[330px]" />
+        <Skeleton className="min-h-[250px] w-full grow rounded-2xl md:min-h-[380px]" />
       </div>
       <div className={cn(card, 'gap-3 p-3.5 md:p-5')}>
         <Skeleton className="h-5 w-[110px]" />

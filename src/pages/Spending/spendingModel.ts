@@ -48,7 +48,7 @@ export interface PaidPayment {
   yearly: boolean;
   frequency: ApiPayment['frequency'];
   iconUrl: string | null;
-  // The account it used when that's kept out of free to spend
+  // The account it used when that's kept out of free to spend, by name while it's still there
   keptOut: string | null;
   // The account it moved money into, while that's still there
   into: { name: string; counts: boolean } | null;
@@ -83,7 +83,7 @@ const toPaidPayment = (api: ApiPayment, accounts: readonly Account[]): PaidPayme
     yearly: api.frequency !== null && isYearly(api.frequency),
     frequency: api.frequency,
     iconUrl: api.iconUrl,
-    keptOut: keptOutOf(api, accounts),
+    keptOut: keptOutOf(api, accounts) ?? (api.keptOut ? 'A deleted account' : null),
     into: into ? { name: into.name, counts: into.counts } : null
   };
   const counts = (): SpendingKind => {
@@ -181,7 +181,7 @@ export interface CategorySpend {
 /* Spending by category, largest first */
 const categorySpend = (
   payments: readonly PaidPayment[],
-  { before, recent }: { before: readonly PaidPayment[] | null; recent: readonly SpendingCycle[] }
+  { before, recent }: { before: ReturnType<typeof comparedWith>; recent: readonly SpendingCycle[] }
 ): CategorySpend[] => {
   const spent = spentIn(payments);
   const total = sum(spent);
@@ -191,7 +191,7 @@ const categorySpend = (
     .map(category => ({ category, amount: spentOn(category, spent) }))
     .sort((a, b) => b.amount - a.amount);
   return categories.map(({ category, amount }, index) => {
-    const last = before && spentOn(category, before);
+    const last = before && spentOn(category, before.payments);
     return {
       category,
       label: categoryLabel(category),
@@ -199,7 +199,8 @@ const categorySpend = (
       share: total ? amount / total : 0,
       colour: sliceColour(index, categories.length),
       change: last === null ? null : roundPence(amount - last),
-      isNew: last === 0,
+      // Not by this point but at all, as a bill can go out a day or two later than it did this time
+      isNew: before !== null && !spentOn(category, before.cycle.payments),
       recent: recent.map(cycle => spentOn(category, cycle.payments))
     };
   });
@@ -254,7 +255,7 @@ export const cycleSpending = (
     daysLeft: cycle.current ? daysBetween(today, cycle.end) + 1 : 0,
     notCounted: notCounted(cycle.payments),
     byCategory: categorySpend(cycle.payments, {
-      before: before && before.payments,
+      before,
       recent
     }),
     recent: recent.map(item => ({ cycle: item, ...split(item.payments) }))

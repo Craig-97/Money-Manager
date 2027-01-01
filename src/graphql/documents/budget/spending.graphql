@@ -20,6 +20,7 @@ query Spending {
         frequency
         iconUrl
         account
+        keptOut
         paysInto
       }
     }

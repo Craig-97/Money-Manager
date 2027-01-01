@@ -29,8 +29,9 @@ export const DayByDayChart = ({ spending, compact }: DayByDayChartProps) => {
   const lastDay = daysBetween(cycle.start, cycle.end);
   const days = Math.max(lastDay, then.length - 1, 1);
   const latest = now.length - 1;
+  const last = Math.max(latest, then.length - 1);
   const { max, lines } = chartScale([...now, ...then]);
-  const { day, isPicked, handlers } = useDayPicker({ days, start: latest });
+  const { day, isPicked, handlers } = useDayPicker({ days, last, start: latest });
 
   const left = (index: number) => (index / days) * 100;
   const top = (amount: number) => ((max - amount) / max) * 100;
@@ -73,7 +74,7 @@ export const DayByDayChart = ({ spending, compact }: DayByDayChartProps) => {
         tabIndex={0}
         aria-label="Spent by each day"
         aria-valuemin={1}
-        aria-valuemax={days + 1}
+        aria-valuemax={last + 1}
         aria-valuenow={day + 1}
         aria-valuetext={spoken.join(', ')}
         {...handlers}

@@ -28,6 +28,7 @@ const paid = (date: string, fields: Partial<ApiPayment> = {}): ApiPayment => ({
   frequency: null,
   iconUrl: null,
   account: null,
+  keptOut: false,
   paysInto: null,
   ...fields
 });
@@ -143,6 +144,7 @@ describe('cycleSpending', () => {
           recurring('2027-03-02', { amount: 40, paysInto: 'work' }),
           // Into an account that has been deleted since
           recurring('2027-03-01', { amount: 30, paysInto: 'gone' }),
+          paid('2027-03-01', { amount: 3, account: 'gone', keptOut: true }),
           paid('2027-02-28', { amount: null }),
           recurring('2027-02-27', { amount: 20, estimated: true })
         ]
@@ -151,7 +153,7 @@ describe('cycleSpending', () => {
     const view = cycleSpending(cycles, { index: 0, today });
     expect(view.total).toBe(25);
     expect(view.notCounted).toBe(
-      '£30.00 into savings · £247.00 not in totals · 1 payment with no amount recorded'
+      '£30.00 into savings · £250.00 not in totals · 1 payment with no amount recorded'
     );
   });
 
@@ -180,7 +182,7 @@ describe('cycleSpending', () => {
     );
     expect(view.byCategory.reduce((total, item) => total + item.amount, 0)).toBeCloseTo(view.total);
     expect(view.byCategory).toMatchObject([
-      { category: 'GIFTS', amount: 30.1, change: 30.1, isNew: true, recent: [100, 30.1] },
+      { category: 'GIFTS', amount: 30.1, change: 30.1, isNew: false, recent: [100, 30.1] },
       { category: 'GROCERIES', amount: 25.5, change: -15, isNew: false, recent: [40.5, 25.5] },
       { category: 'TRANSPORT', amount: 9, change: 0, isNew: false, recent: [9, 9] }
     ]);
