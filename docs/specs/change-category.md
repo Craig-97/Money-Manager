@@ -1,6 +1,6 @@
 # Change a past payment's category
 
-Status: Approved
+Status: Built
 Branch: `claude/project-thread-19n1tw` (app and API)
 
 ## Why

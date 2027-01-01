@@ -1,0 +1,79 @@
+{
+  "out": "docs/specs/change-category/screenshots",
+  "mode": "mock",
+  "shots": [
+    {
+      "name": "payments-desktop",
+      "path": "/spending",
+      "mock": "spending",
+      "viewport": { "width": 1920, "height": 1080 },
+      "theme": "dark",
+      "steps": [
+        { "hover": "role=table[name='Payments'] >> role=row >> nth=-1" },
+        { "hover": "text=Money Manager" }
+      ]
+    },
+    {
+      "name": "change-desktop",
+      "path": "/spending",
+      "mock": "spending",
+      "viewport": { "width": 1920, "height": 1080 },
+      "theme": "dark",
+      "steps": [{ "click": "role=button[name='Pizza Hut']" }, { "wait": "role=dialog" }]
+    },
+    {
+      "name": "change-desktop-light",
+      "path": "/spending",
+      "mock": "spending",
+      "viewport": { "width": 1920, "height": 1080 },
+      "theme": "light",
+      "steps": [{ "click": "role=button[name='Pizza Hut']" }, { "wait": "role=dialog" }]
+    },
+    {
+      "name": "change-recurring-desktop",
+      "path": "/spending",
+      "mock": "spending",
+      "viewport": { "width": 1920, "height": 1080 },
+      "theme": "dark",
+      "steps": [{ "click": "role=button[name='Gym membership']" }, { "wait": "role=dialog" }]
+    },
+    {
+      "name": "change-mobile",
+      "path": "/spending",
+      "mock": "spending",
+      "viewport": "mobile",
+      "theme": "dark",
+      "steps": [{ "click": "role=button[name=/Pizza Hut/]" }, { "wait": "role=dialog" }]
+    },
+    {
+      "name": "add-one-off-desktop",
+      "path": "/spending",
+      "mock": "spending",
+      "viewport": { "width": 1920, "height": 1080 },
+      "theme": "dark",
+      "steps": [
+        { "click": "role=button[name=/one-off payment/i]" },
+        { "wait": "role=dialog" },
+        { "fill": "#payment-name", "value": "Pizza Hut" },
+        { "fill": "#payment-amount", "value": "21.40" },
+        { "click": "role=dialog >> role=button[name=/^(add|log)/i]" },
+        { "wait": "#payment-category-error" }
+      ]
+    },
+    {
+      "name": "add-one-off-mobile",
+      "path": "/spending",
+      "mock": "spending",
+      "viewport": "mobile",
+      "theme": "dark",
+      "steps": [
+        { "click": "role=button[name=/one-off payment/i]" },
+        { "wait": "role=dialog" },
+        { "fill": "#payment-name", "value": "Pizza Hut" },
+        { "fill": "#payment-amount", "value": "21.40" },
+        { "click": "role=dialog >> role=button[name=/^(add|log)/i]" },
+        { "wait": "#payment-category-error" }
+      ]
+    }
+  ]
+}
