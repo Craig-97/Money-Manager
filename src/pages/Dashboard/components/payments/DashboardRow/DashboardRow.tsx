@@ -10,18 +10,21 @@ import {
   StatusTag
 } from '~/components/payments';
 import { TableRow } from '~/components/table';
+import { MEDIA } from '~/constants';
+import { useMediaQuery } from '~/hooks/useMediaQuery';
 import { isDebt } from '~/lib/debts';
 import {
   categoryLabel,
   dueInfo,
   intoText,
+  NOT_COUNTED_YET,
   Payment,
   renewalNote,
   scheduleText
 } from '~/lib/payments';
 import { Dashboard } from '../../../hooks';
 import { dashboardColumns } from '../dashboardColumns';
-import { notCountedYet } from '../paymentText';
+import { isNotCountedYet } from '../paymentText';
 
 interface RowProps {
   payment: Payment;
@@ -33,10 +36,17 @@ export const DashboardRow = ({ payment, dashboard }: RowProps) => {
   const notes = dashboard.notesFor(payment.id);
   const due = dueInfo(payment, { today, cycle });
   const category = categoryLabel(payment.category);
-  // "Into Joint bills" says where it goes, in place of the category under the name
-  const detail = intoText(payment) ?? category;
-  // A renewal coming up shows by the category: "Insurance · Renews in 22 days"
-  const renewal = renewalNote(payment, today);
+  // Upcoming and One-off have a category column, until it drops below 1101px
+  const hasCategoryColumn = useMediaQuery(MEDIA.wide) && tab !== 'recurring';
+  // Under the name: where it goes ("Into Joint bills") or its category, unless that has a column,
+  // then a renewal coming up: "Insurance · Renews in 22 days"
+  const details = [
+    intoText(payment) ?? (hasCategoryColumn ? null : category),
+    renewalNote(payment, today),
+    tab === 'upcoming' && isNotCountedYet(payment, cycle) ? NOT_COUNTED_YET : null
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <TableRow columns={dashboardColumns} selected={selection.selected.has(payment.id)}>
@@ -49,12 +59,9 @@ export const DashboardRow = ({ payment, dashboard }: RowProps) => {
         {/* A debt says what's left, as on Recurring */}
         {isDebt(payment) ? (
           <DebtLeft debt={payment} className="mt-[5px] text-xs font-medium text-muted" />
-        ) : (
-          <p className="mt-0.5 text-xs font-medium text-muted">
-            {tab === 'oneOff' ? 'One-off' : renewal ? `${detail} · ${renewal}` : detail}
-            {tab === 'upcoming' ? notCountedYet(payment, cycle) : null}
-          </p>
-        )}
+        ) : details ? (
+          <p className="mt-0.5 text-xs font-medium text-muted">{details}</p>
+        ) : null}
       </PaymentRowStart>
 
       {tab === 'upcoming' ? (

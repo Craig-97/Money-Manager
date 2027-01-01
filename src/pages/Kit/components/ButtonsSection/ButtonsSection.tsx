@@ -16,12 +16,12 @@ export const ButtonsSection = () => {
     <KitSection title="Buttons" source="Dashboard header, dialog footers, sign in">
       <KitExample label="Variants">
         <Button>
-          <Plus size={16} strokeWidth={2.25} aria-hidden="true" />
-          One-off payment
-        </Button>
-        <Button variant="accent">
           <Repeat size={16} aria-hidden="true" />
           Recurring payment
+        </Button>
+        <Button variant="accent">
+          <Plus size={16} strokeWidth={2.25} aria-hidden="true" />
+          One-off payment
         </Button>
         <Button variant="solid">Mark as paid</Button>
         <Button variant="danger">Delete selected</Button>

@@ -1,6 +1,6 @@
 import { plural } from '~/lib/format';
 import { PayCycle } from '~/lib/payday';
-import { isInTotals, isLaterOneOff, NOT_COUNTED_YET, Payment } from '~/lib/payments';
+import { isInTotals, isLaterOneOff, Payment } from '~/lib/payments';
 import { PaymentTab } from '../../dashboardModel';
 
 export const EMPTY_TEXT: Record<PaymentTab, { title: string; body: string; button: string }> = {
@@ -21,11 +21,9 @@ export const EMPTY_TEXT: Record<PaymentTab, { title: string; body: string; butto
   }
 };
 
-/* Said by a later one-off bringing money in, as it's listed without counting in free to spend */
-export const notCountedYet = (payment: Payment, cycle: PayCycle) =>
-  payment.type === 'INCOME' && isInTotals(payment) && isLaterOneOff(payment, cycle)
-    ? ` · ${NOT_COUNTED_YET}`
-    : '';
+/* A later one-off bringing money in: listed, without counting in free to spend until it's there */
+export const isNotCountedYet = (payment: Payment, cycle: PayCycle) =>
+  payment.type === 'INCOME' && isInTotals(payment) && isLaterOneOff(payment, cycle);
 
 /* What the list footer says: "4 payments before payday · Fri 27 Nov · 2 after" */
 export const footLabel = (
