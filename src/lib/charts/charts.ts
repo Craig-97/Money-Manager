@@ -1,7 +1,8 @@
 import { MINUS } from '../format';
 
 const STEPS = [
-  10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10_000, 20_000, 50_000, 100_000, 200_000, 500_000
+  10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10_000, 20_000, 50_000, 100_000, 200_000, 500_000,
+  1_000_000, 2_000_000, 5_000_000, 10_000_000, 20_000_000, 50_000_000, 100_000_000, 200_000_000
 ];
 
 /* Round numbers for the chart's gridlines, covering every value with at most six lines */
@@ -16,13 +17,13 @@ export const chartScale = (values: number[]) => {
   return { min, max, lines };
 };
 
-/* "£0", "£10k", "−£5k" */
-export const axisLabel = (value: number) =>
-  value === 0
-    ? '£0'
-    : (value < 0 ? MINUS : '') +
-      '£' +
-      (Math.abs(value) >= 1000 ? `${Math.abs(value) / 1000}k` : String(Math.abs(value)));
+/* "£0", "£10k", "−£5k", "£2m" */
+export const axisLabel = (value: number) => {
+  const size = Math.abs(value);
+  const sign = value < 0 ? MINUS : '';
+  if (size >= 1_000_000) return `${sign}£${size / 1_000_000}m`;
+  return size >= 1000 ? `${sign}£${size / 1000}k` : `${sign}£${size}`;
+};
 
 /* The accent faded towards the tile for each slice of a bar, so neighbours are told apart */
 export const sliceColour = (index: number, count: number) => {

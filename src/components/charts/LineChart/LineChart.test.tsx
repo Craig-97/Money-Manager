@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LineChart } from './LineChart';
 
@@ -76,5 +76,41 @@ describe('LineChart', () => {
     chart.querySelectorAll('path').forEach(path => {
       expect(path.getAttribute('d')).not.toMatch(/NaN|Infinity/);
     });
+  });
+
+  it('goes below zero, and rings the points marked with what happened there', async () => {
+    const user = userEvent.setup();
+    const chart = renderChart({
+      line: { name: 'Balance', amounts: [500, 0, -500] },
+      against: undefined,
+      start: 2,
+      marks: {
+        name: 'Yearly payment',
+        points: [{ point: 1, notes: [{ text: 'Car tax', figure: '−£195.00' }] }]
+      }
+    });
+
+    expect(chart).toHaveAttribute('aria-valuetext', 'Month 2, Balance −£500.00');
+    // £0 is halfway down, which is where the shading starts from
+    expect(chart.querySelector('path')?.getAttribute('d')).toBe(
+      'M0 0 L500 500 L1000 1000 V500 H0 Z'
+    );
+    expect(screen.getByText('Yearly payment')).toBeInTheDocument();
+    await user.tab();
+    await user.keyboard('{ArrowLeft}');
+    expect(chart).toHaveAttribute('aria-valuetext', 'Month 1, Balance £0.00, Car tax −£195.00');
+  });
+
+  it('puts its card where it hides less of the line', () => {
+    const cardOf = (props: Parameters<typeof renderChart>[0]) => {
+      const chart = renderChart({ start: 20, ...props });
+      return within(chart).getByText('Month 20').parentElement;
+    };
+    const flat = (amount: number) => Array.from({ length: 21 }, () => amount);
+    const against = { name: 'As you are now', amounts: flat(1000) };
+    // The dashed line is along the top of both
+    expect(cardOf({ line: { name: 'Low', amounts: flat(0) }, against })).toHaveClass('top-0');
+    cleanup();
+    expect(cardOf({ line: { name: 'High', amounts: flat(900) }, against })).toHaveClass('bottom-3');
   });
 });

@@ -1,78 +1,39 @@
+import { FiguresSkeleton } from '~/components/figures';
 import { Skeleton } from '~/components/ui';
-import { cn } from '~/lib/cn';
 
-const card = 'flex min-w-0 flex-col rounded-3xl border border-border bg-surface';
+const tile = 'flex flex-col gap-3 rounded-3xl border border-border bg-surface';
 
-/* The forecast's shape while the budget loads */
+/* The forecast's shape while it loads */
 export const ForecastSkeleton = () => (
-  <div aria-busy="true" aria-label="Forecast" className="contents">
+  <section aria-busy="true" aria-label="Forecast" className="flex flex-col gap-3.5 md:gap-4">
     <span role="status" className="sr-only">
       Loading your forecast
     </span>
-
-    <section aria-hidden="true" className="grid grid-cols-2 gap-2.5 md:gap-4 wide:grid-cols-4">
-      {[0, 1, 2].map(index => (
-        <div key={index} className={cn(card, 'gap-2.5 p-5 md:gap-4 md:p-6')}>
-          <div className="flex items-center gap-2.5">
-            <Skeleton className="hidden size-9 rounded-xl md:block" />
-            <Skeleton className="h-4 w-[90px]" />
-          </div>
-          <Skeleton className="h-7 w-[100px] md:h-9 md:w-[140px]" />
-          <Skeleton className="h-3.5 w-[80px] md:mt-auto md:w-[130px]" />
-        </div>
-      ))}
-      <div className="flex flex-col gap-2.5 rounded-3xl bg-hero-bg p-5 md:gap-4 md:p-6">
-        <Skeleton tone="hero" className="h-4 w-[90px]" />
-        <Skeleton tone="hero" className="h-7 w-[100px] md:h-9 md:w-[140px]" />
-        <Skeleton tone="hero" className="h-3.5 w-[80px] md:mt-auto md:w-[150px]" />
-      </div>
-    </section>
-
-    <section aria-hidden="true" className="grid gap-3.5 md:gap-4 wide:grid-cols-3">
-      <div className={cn(card, 'gap-3.5 p-5 md:gap-[18px] md:p-6')}>
-        <Skeleton className="h-5 w-[130px]" />
-        <Skeleton className="h-16 w-full rounded-[18px]" />
-        <Skeleton shape="pill" className="h-2 w-full" />
-        <div className="flex flex-wrap gap-1.5 md:gap-2">
-          {[0, 1, 2, 3].map(index => (
-            <Skeleton key={index} shape="pill" className="h-11 w-[72px]" />
-          ))}
-        </div>
-        <Skeleton className="h-[60px] w-full rounded-[14px] md:rounded-2xl" />
-      </div>
-      <div className={cn(card, 'gap-3.5 p-5 md:gap-5 md:p-6 wide:col-span-2')}>
-        <div className="flex flex-col gap-1.5">
-          <Skeleton className="h-5 w-[150px]" />
-          <Skeleton className="h-3.5 w-[220px] max-w-full" />
-        </div>
-        <Skeleton className="h-[190px] w-full rounded-2xl md:h-[300px]" />
-        <Skeleton className="h-12 w-full rounded-[14px] md:mt-auto md:rounded-2xl" />
-      </div>
-    </section>
-
-    <section
+    <FiguresSkeleton phoneHeight="min-h-[264px]" />
+    <div
       aria-hidden="true"
-      className={cn(card, 'gap-3 px-4 pt-5 pb-4 md:px-5 md:pt-6 md:pb-5')}>
-      <div className="flex items-center justify-between gap-4 px-1 md:pb-2">
-        <div className="flex flex-col gap-1.5">
-          <Skeleton className="h-5 w-[130px]" />
-          <Skeleton className="hidden h-3.5 w-[200px] md:block" />
-        </div>
-        <Skeleton shape="pill" className="h-11 w-[160px] max-md:hidden" />
-      </div>
-      {[0, 1, 2, 3, 4, 5].map(index => (
+      className="grid gap-3.5 md:gap-4 min-[75rem]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      {[0, 1].map(index => (
         <div
           key={index}
-          className={cn(
-            'flex items-center gap-3 px-1 py-3',
-            index > 0 && 'border-t border-border'
-          )}>
-          <Skeleton className="h-4 w-[70px]" />
-          <Skeleton className="ml-auto h-4 w-[60px] max-md:hidden" />
-          <Skeleton className="h-4 w-[60px] max-md:hidden md:ml-6" />
-          <Skeleton className="h-4 w-[80px] max-md:ml-auto md:ml-6" />
+          className={`${tile} min-h-[497px] p-5 md:min-h-[465px] md:p-6 min-[75rem]:min-h-[604px] min-[90rem]:min-h-[556px] min-[112rem]:min-h-[490px]`}>
+          <Skeleton className="h-5 w-[130px]" />
+          <Skeleton className="h-3 w-[170px]" />
         </div>
       ))}
-    </section>
-  </div>
+    </div>
+    <article aria-hidden="true" className={`${tile} min-h-[636px] p-5`}>
+      <div className="flex min-h-11 items-center gap-4 px-1">
+        <Skeleton className="h-5 w-[140px]" />
+        <Skeleton shape="pill" className="h-11 w-[230px]" />
+      </div>
+      {[0, 1, 2, 3, 4, 5].map(index => (
+        <div key={index} className="flex min-h-[68px] items-center justify-between gap-4 px-4">
+          <Skeleton className="h-4 w-[110px]" />
+          <Skeleton className="h-4 w-[90px]" />
+          <Skeleton className="h-4 w-[90px]" />
+        </div>
+      ))}
+    </article>
+  </section>
 );

@@ -1,62 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { SpendingQuery } from '~/graphql/generated';
-import {
-  cycleSpending,
-  listPayments,
-  rangeText,
-  runningTotals,
-  toCycles,
-  usualCycle
-} from './spendingModel';
+import { usualCycle } from '~/lib/spending';
+import { cycleSpending, listPayments, rangeText, runningTotals } from './spendingModel';
 import { day } from '~/test/dates';
-
-type ApiCycle = NonNullable<SpendingQuery['budget']>['payCycles'][number];
-type ApiPayment = ApiCycle['payments'][number];
-
-let id = 0;
-const paid = (date: string, fields: Partial<ApiPayment> = {}): ApiPayment => ({
-  __typename: 'PaidPayment',
-  id: String(++id),
-  kind: 'PAID',
-  recurringPaymentId: null,
-  name: 'Tesco',
-  category: 'GROCERIES',
-  type: 'EXPENSE',
-  date,
-  amount: 10,
-  estimated: false,
-  frequency: null,
-  iconUrl: null,
-  account: null,
-  keptOut: false,
-  paysInto: null,
-  ...fields
-});
-const recurring = (date: string, fields: Partial<ApiPayment> = {}) =>
-  paid(date, {
-    recurringPaymentId: 'r',
-    frequency: 'MONTHLY',
-    category: 'BILLS',
-    name: 'Rent',
-    ...fields
-  });
-
-const cycle = (start: string, fields: Partial<ApiCycle> = {}): ApiCycle => ({
-  __typename: 'PayCycle',
-  start,
-  end: null,
-  recordedFrom: null,
-  payments: [],
-  ...fields
-});
-
-const ACCOUNTS = [
-  { id: 'isa', name: 'Cash ISA', counts: false, kind: 'SAVINGS' as const },
-  { id: 'joint', name: 'Joint bills', counts: true, kind: 'SPENDING' as const },
-  { id: 'work', name: 'Work card', counts: false, kind: 'SPENDING' as const }
-];
-const cyclesOf = (payCycles: ApiCycle[], payday = '2027-03-31') =>
-  toCycles(payCycles, { accounts: ACCOUNTS, payday: day(payday) });
+import { cycle, cyclesOf, paid, recurring } from '~/test/payCycles';
 
 // The spec's real app check, newest first: history starts on 1 January
 const SPEC = [

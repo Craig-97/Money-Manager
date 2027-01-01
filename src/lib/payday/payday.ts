@@ -37,6 +37,12 @@ const DAYS_BETWEEN: Partial<Record<PayFrequency, number>> = {
   FOUR_WEEKLY: 28
 };
 
+/* How many pay cycles a month has on average. Weeks count at 52 a year, as payments' do. */
+export const cyclesPerMonth = (frequency: PayFrequency) => {
+  const days = DAYS_BETWEEN[frequency];
+  return days ? (52 * 7) / days / 12 : 1 / (MONTHS_BETWEEN[frequency] ?? 1);
+};
+
 const WEEKDAY_NUMBER: Record<Weekday, number> = {
   MONDAY: 1,
   TUESDAY: 2,

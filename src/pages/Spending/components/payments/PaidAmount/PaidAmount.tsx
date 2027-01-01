@@ -1,7 +1,7 @@
 import { cn } from '~/lib/cn';
 import { formatPayment } from '~/lib/format';
 import { signed } from '~/lib/payments';
-import { PaidPayment } from '../../../spendingModel';
+import { PaidPayment } from '~/lib/spending';
 
 const COLOURS: Record<PaidPayment['counts'], string> = {
   spent: 'text-expense',

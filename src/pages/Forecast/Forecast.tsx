@@ -1,39 +1,24 @@
-import { CalendarDays } from 'lucide-react';
 import { BudgetError } from '~/components/feedback';
 import { PageHeader } from '~/components/layout';
-import { tileLift } from '~/components/ui';
 import { useBudget } from '~/hooks/useBudget';
-import { formatMoney } from '~/lib/format';
-import { paidText } from '~/lib/payday';
+import { useSpendingCycles } from '~/hooks/useSpendingCycles';
 import { ForecastContent, ForecastSkeleton } from './components';
 
+/* Where the balance is heading over the next two years */
 export const Forecast = () => {
-  const { budget, loading, retry } = useBudget();
+  const { budget, error, retry } = useBudget();
+  // The forecast starts from what's usually spent, and works without it if that can't be read
+  const { cycles, loading } = useSpendingCycles();
 
   return (
     <>
-      <PageHeader
-        title="Forecast"
-        description="Where your balance is heading if you keep spending at this pace."
-        actions={
-          budget ? (
-            <span
-              className={`flex h-11 items-center gap-2 rounded-full border border-border bg-surface px-4 text-[13px] font-semibold text-muted ${tileLift}`}>
-              <CalendarDays size={16} aria-hidden="true" />
-              {paidText(budget.payday)} ·{' '}
-              <span className="num font-bold text-text">
-                {formatMoney(budget.monthlyIncome, { whole: true })}
-              </span>
-            </span>
-          ) : null
-        }
-      />
-      {budget ? (
-        <ForecastContent budget={budget} />
-      ) : loading ? (
-        <ForecastSkeleton />
-      ) : (
+      <PageHeader title="Forecast" />
+      {budget && !loading ? (
+        <ForecastContent budget={budget} cycles={cycles} />
+      ) : error ? (
         <BudgetError onRetry={retry} />
+      ) : (
+        <ForecastSkeleton />
       )}
     </>
   );

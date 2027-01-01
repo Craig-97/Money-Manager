@@ -3,14 +3,8 @@ import { PaymentCategory } from '~/graphql/generated';
 import { TABLE_SIZES, useTablePaging } from '~/hooks/useTablePaging';
 import { toIsoDate } from '~/lib/dates';
 import { ALL_CATEGORIES, categoriesUsed } from '~/lib/payments';
-import {
-  cycleSpending,
-  listPayments,
-  PaymentScope,
-  spentIn,
-  SpendingCycle,
-  sum
-} from '../../spendingModel';
+import { spentIn, SpendingCycle, sum } from '~/lib/spending';
+import { cycleSpending, listPayments, PaymentScope } from '../../spendingModel';
 import { useChangeCategory } from '../useChangeCategory';
 
 // The payments' heading, and on a phone the search above them: picking a category scrolls there

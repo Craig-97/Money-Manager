@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { useMutation } from '@apollo/client/react';
 import { PaymentCategory, UpdatePaidCategoryDocument } from '~/graphql/generated';
 import { categoryLabel } from '~/lib/payments';
+import { PaidPayment, SpendingCycle } from '~/lib/spending';
 import { showErrorToast, showToast } from '~/state/toast';
-import { PaidPayment, sameOneOffs, SpendingCycle } from '../../spendingModel';
+import { sameOneOffs } from '../../spendingModel';
 
 interface Changing {
   payment: PaidPayment;

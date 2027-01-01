@@ -4,8 +4,9 @@ import { chartScale } from '~/lib/charts';
 import { cn } from '~/lib/cn';
 import { formatDayMonth } from '~/lib/dates';
 import { formatMoney } from '~/lib/format';
+import { SpendingCycle } from '~/lib/spending';
 import { Spending } from '../../../hooks';
-import { rangeText, SpendingCycle } from '../../../spendingModel';
+import { rangeText } from '../../../spendingModel';
 
 interface CyclesChartProps {
   spending: Spending;

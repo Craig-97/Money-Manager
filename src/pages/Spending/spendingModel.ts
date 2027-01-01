@@ -1,121 +1,18 @@
-import { AccountKind, PaymentCategory, PaymentType, SpendingQuery } from '~/graphql/generated';
+import { PaymentCategory } from '~/graphql/generated';
 import { sliceColour } from '~/lib/charts';
-import { addDays, daysBetween, formatDayMonth, fromApiDate } from '~/lib/dates';
+import { addDays, daysBetween, formatDayMonth } from '~/lib/dates';
 import { formatMoney, plural, roundPence } from '~/lib/format';
+import { categoryLabel, matchesFilters, PaymentFilters } from '~/lib/payments';
 import {
-  categoryLabel,
-  isInTotals,
-  isYearly,
-  keptOutOf,
-  matchesFilters,
-  PaymentAccount,
-  PaymentFilters
-} from '~/lib/payments';
-
-type ApiCycle = NonNullable<SpendingQuery['budget']>['payCycles'][number];
-type ApiPayment = ApiCycle['payments'][number];
-type Account = PaymentAccount & { kind: AccountKind };
-
-/*
- * What a payment does to the page's figures. Only "spent" is spending: the rest are listed, and
- * named under the chart.
- */
-export type SpendingKind =
-  | 'spent'
-  // Moved into an account that's kept apart, such as savings
-  | 'saved'
-  | 'in'
-  // Between spending accounts, or from one kept out of free to spend
-  | 'notInTotals'
-  // Its amount wasn't kept
-  | 'notRecorded';
-
-export interface PaidPayment {
-  id: string;
-  kind: 'recurring' | 'oneOff';
-  name: string;
-  category: PaymentCategory;
-  type: PaymentType;
-  // The day it went out
-  date: Date;
-  // 0 when it wasn't recorded
-  amount: number;
-  // Its price today, as what was paid wasn't recorded
-  estimated: boolean;
-  // Paid on top of a debt's usual payments
-  overpayment: boolean;
-  // Quarterly, 6-monthly or yearly, which the app never averages into a month
-  yearly: boolean;
-  frequency: ApiPayment['frequency'];
-  iconUrl: string | null;
-  // The account it used when that's kept out of free to spend, by name while it's still there
-  keptOut: string | null;
-  // The account it moved money into, while that's still there
-  into: { name: string; counts: boolean } | null;
-  counts: SpendingKind;
-}
-
-/* One pay cycle, its first and last day included */
-export interface SpendingCycle {
-  start: Date;
-  // The day before payday, still to come for the current one
-  end: Date;
-  current: boolean;
-  // The first payment there is, when history starts partway through this cycle. Only part of a
-  // cycle, so it's never compared or averaged.
-  recordedFrom: Date | null;
-  // Newest first
-  payments: PaidPayment[];
-}
-
-const toPaidPayment = (api: ApiPayment, accounts: readonly Account[]): PaidPayment => {
-  const into = accounts.find(account => account.id === api.paysInto);
-  const payment = {
-    id: api.id,
-    kind: api.recurringPaymentId ? ('recurring' as const) : ('oneOff' as const),
-    name: api.name,
-    category: api.category,
-    type: api.type,
-    date: fromApiDate(api.date)!,
-    amount: api.amount ?? 0,
-    estimated: api.estimated,
-    overpayment: api.kind === 'OVERPAYMENT',
-    yearly: api.frequency !== null && isYearly(api.frequency),
-    frequency: api.frequency,
-    iconUrl: api.iconUrl,
-    keptOut: keptOutOf(api, accounts) ?? (api.keptOut ? 'A deleted account' : null),
-    into: into ? { name: into.name, counts: into.counts } : null
-  };
-  const counts = (): SpendingKind => {
-    if (api.amount === null) return 'notRecorded';
-    if (!isInTotals(payment) || into?.kind === 'SPENDING') return 'notInTotals';
-    // An account deleted since was most likely savings, and the money wasn't spent either way
-    if (api.paysInto) return 'saved';
-    return payment.type === 'INCOME' ? 'in' : 'spent';
-  };
-  return { ...payment, counts: counts() };
-};
-
-/* The API's pay cycles, oldest first. `payday` is the next one, which the current cycle runs up to. */
-export const toCycles = (
-  payCycles: readonly ApiCycle[],
-  { accounts, payday }: { accounts: readonly Account[]; payday: Date }
-): SpendingCycle[] =>
-  payCycles
-    .map(cycle => ({
-      start: fromApiDate(cycle.start)!,
-      end: fromApiDate(cycle.end) ?? addDays(payday, -1),
-      current: cycle.end === null,
-      recordedFrom: fromApiDate(cycle.recordedFrom),
-      payments: cycle.payments.map(payment => toPaidPayment(payment, accounts))
-    }))
-    .toReversed();
-
-export const sum = (payments: readonly PaidPayment[]) =>
-  roundPence(payments.reduce((total, payment) => total + payment.amount, 0));
-
-export const spentIn = (payments: readonly PaidPayment[]) =>
-  payments.filter(payment => payment.counts === 'spent');
+  PaidPayment,
+  RECENT_CYCLES,
+  SpendingCycle,
+  SpendingKind,
+  spentIn,
+  sum,
+  usualCycle,
+  withoutYearly
+} from '~/lib/spending';
 
 const split = (payments: readonly PaidPayment[]) => {
   const spent = spentIn(payments);
@@ -124,24 +21,6 @@ const split = (payments: readonly PaidPayment[]) => {
     oneOff: sum(spent.filter(payment => payment.kind === 'oneOff')),
     recurring: sum(spent.filter(payment => payment.kind === 'recurring'))
   };
-};
-
-// Yearly payments are never averaged in
-const withoutYearly = (payments: readonly PaidPayment[]) =>
-  sum(spentIn(payments).filter(payment => !payment.yearly));
-
-// How many cycles the chart shows, and the usual one averages
-export const RECENT_CYCLES = 6;
-
-/* What a cycle usually comes to: the average of the last few whole ones, or null before there's one */
-export const usualCycle = (cycles: readonly SpendingCycle[]) => {
-  const whole = cycles
-    .filter(cycle => !cycle.current && !cycle.recordedFrom)
-    .slice(-RECENT_CYCLES)
-    .map(cycle => withoutYearly(cycle.payments));
-  return whole.length
-    ? roundPence(whole.reduce((total, spent) => total + spent, 0) / whole.length)
-    : null;
 };
 
 /*

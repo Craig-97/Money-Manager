@@ -1,31 +1,36 @@
 import { MEDIA } from '~/constants';
 import { Budget } from '~/hooks/useBudget';
 import { useMediaQuery } from '~/hooks/useMediaQuery';
+import { SpendingCycle } from '~/lib/spending';
 import { useForecast } from '../../hooks';
-import { ProjectionChart } from '../chart';
-import { KeyFigures, MobileKeyFigures, SpendCard } from '../figures';
-import { MonthTable } from '../table';
+import { BalanceTile } from '../BalanceTile';
+import { ForecastFigures } from '../ForecastFigures';
+import { MobileMonths } from '../MobileMonths';
+import { MonthsTable } from '../MonthsTable';
+import { SpendTile } from '../SpendTile';
 
-/* The forecast once the budget has loaded. Only one layout is rendered. */
-export const ForecastContent = ({ budget }: { budget: Budget }) => {
-  const forecast = useForecast(budget);
-  const isDesktop = useMediaQuery(MEDIA.desktop);
+interface ForecastContentProps {
+  budget: Budget;
+  // Null when past payments couldn't be read
+  cycles: readonly SpendingCycle[] | null;
+}
 
-  return isDesktop ? (
-    <>
-      <KeyFigures forecast={forecast} />
-      <section className="grid gap-4 min-[68.8125rem]:grid-cols-3">
-        <SpendCard forecast={forecast} />
-        <ProjectionChart forecast={forecast} />
-      </section>
-      <MonthTable forecast={forecast} />
-    </>
-  ) : (
-    <>
-      <MobileKeyFigures forecast={forecast} />
-      <SpendCard forecast={forecast} compact />
-      <ProjectionChart forecast={forecast} compact />
-      <MonthTable forecast={forecast} compact />
-    </>
+/*
+ * The page once everything has loaded: the key figures, the balance ahead beside the spend to try,
+ * then month by month. The same order on desktop and mobile.
+ */
+export const ForecastContent = ({ budget, cycles }: ForecastContentProps) => {
+  const forecast = useForecast(budget, cycles);
+  const compact = !useMediaQuery(MEDIA.desktop);
+
+  return (
+    <section aria-label="Forecast" className="flex flex-col gap-3.5 md:gap-4">
+      <ForecastFigures forecast={forecast} compact={compact} />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3.5 md:gap-4 min-[75rem]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <BalanceTile forecast={forecast} compact={compact} />
+        <SpendTile forecast={forecast} compact={compact} />
+      </div>
+      {compact ? <MobileMonths forecast={forecast} /> : <MonthsTable forecast={forecast} />}
+    </section>
   );
 };
