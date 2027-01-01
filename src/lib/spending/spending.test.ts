@@ -56,6 +56,29 @@ describe('usualMonth', () => {
     expect(usualMonth(cycles, { perMonth: 1 })?.amount).toBeCloseTo(521.43);
   });
 
+  it('is the usual cycle as it is for monthly pay, though a payday was moved a week', () => {
+    const cycles = cyclesOf([
+      cycle('2027-02-19'),
+      cycle('2027-01-29', {
+        end: '2027-02-18',
+        payments: [recurring('2027-02-04', { amount: 600 })]
+      })
+    ]);
+    expect(usualMonth(cycles, { perMonth: 1 })?.amount).toBe(600);
+  });
+
+  it('is the usual cycle as it is for monthly pay, though bank holidays made it longer', () => {
+    // Paid on the last Friday, which was Christmas Day, so a day early
+    const cycles = cyclesOf([
+      cycle('2027-01-29'),
+      cycle('2026-12-24', {
+        end: '2027-01-28',
+        payments: [recurring('2027-01-04', { amount: 2500 })]
+      })
+    ]);
+    expect(usualMonth(cycles, { perMonth: 1 })?.amount).toBe(2500);
+  });
+
   it('isn’t known before there’s a whole cycle', () => {
     const cycles = cyclesOf([
       cycle('2027-03-01'),

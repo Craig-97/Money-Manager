@@ -131,19 +131,17 @@ export const usualCycle = (cycles: readonly SpendingCycle[]) => {
 const isPutAside = ({ counts, into, keptOut }: PaidPayment) =>
   counts === 'saved' || (counts === 'notInTotals' && !keptOut && into !== null && !into.counts);
 
-// Days in a month on average, and how far from its usual length a cycle can be
+// Days in a month on average
 const MONTH_DAYS = 365 / 12;
-const DAYS_EITHER_WAY = 5;
 
 /*
- * How many months a cycle is. A weekend or a long month doesn't change that, but it goes by its days
- * when it's from before pay changed to another frequency.
+ * How many months a cycle is. Bank holidays and a payday moved a week don't change that, but it goes
+ * by its days when it's over a third longer or shorter than usual: pay had another frequency then.
  */
 const monthsIn = ({ start, end }: SpendingCycle, perMonth: number) => {
   const days = daysBetween(start, end) + 1;
-  return Math.abs(days - MONTH_DAYS / perMonth) <= DAYS_EITHER_WAY
-    ? 1 / perMonth
-    : days / MONTH_DAYS;
+  const usual = MONTH_DAYS / perMonth;
+  return Math.abs(days - usual) <= usual / 3 ? 1 / perMonth : days / MONTH_DAYS;
 };
 
 /*

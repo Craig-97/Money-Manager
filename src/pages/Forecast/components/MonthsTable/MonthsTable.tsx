@@ -67,7 +67,9 @@ export const MonthsTable = ({ forecast }: { forecast: Forecast }) => {
               <span role="cell" className="text-right">
                 <ChangeText change={change} className="text-sm" />
               </span>
-              <span role="cell" className="text-right num text-[15px] font-extrabold">
+              <span
+                role="cell"
+                className="text-right num text-[15px] font-extrabold whitespace-nowrap">
                 {formatBalance(balance)}
               </span>
             </TableRow>
