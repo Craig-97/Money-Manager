@@ -418,6 +418,44 @@ describe('several accounts to spend from', () => {
     act(() => setViewportWidth(1440));
   });
 
+  it('counts money coming in on the card’s sum, but not money moving between its accounts', async () => {
+    const data = several();
+    const { user } = renderAccounts({
+      ...data,
+      recurringPayments: [
+        ...data.recurringPayments,
+        {
+          ...data.recurringPayments.at(-1)!,
+          id: 'top-up',
+          name: 'Joint bills top-up',
+          amount: 600,
+          account: CURRENT_ACCOUNT_ID,
+          paysInto: 'joint'
+        }
+      ],
+      // More than everything going out
+      oneOffPayments: [
+        ...data.oneOffPayments,
+        {
+          id: 'bonus',
+          name: 'Bonus',
+          amount: 5000,
+          dueDate: apiDate('2026-10-20'),
+          type: 'INCOME',
+          category: 'GENERAL',
+          account: 'holiday'
+        }
+      ]
+    });
+
+    await user.click(await screen.findByRole('radio', { name: 'Before payday' }));
+
+    // £7,195.00 is the £2,195.00 left without the bonus, and the £600 changes nothing
+    expect(screen.getByRole('article', { name: 'Left at payday' })).toHaveTextContent(
+      'Balance now£3,285.00+ Comes in£5,000.00− Goes out£1,090.00= Left at payday£7,195.00'
+    );
+  });
+
   it('opens a payment from an account’s list, to edit it from there', async () => {
     const { user } = renderAccounts(several());
 

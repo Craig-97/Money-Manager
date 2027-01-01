@@ -24,7 +24,7 @@ export const MovedTag = ({ moved }: { moved: MovedDate }) => (
       tabIndex={0}
       className={cn(
         accentTagClasses,
-        'h-auto min-h-[22px] max-w-full min-w-[6.25rem] gap-[5px] rounded-[11px] px-2 py-0.5 text-[11px] leading-[1.3] text-balance whitespace-normal'
+        'h-auto min-h-[22px] max-w-full min-w-[5.5rem] gap-[5px] rounded-[11px] px-2 py-0.5 text-[11px] leading-[1.3] text-balance whitespace-normal'
       )}>
       <CalendarDays size={12} strokeWidth={2.25} className="shrink-0" aria-hidden="true" />
       {moved.short}

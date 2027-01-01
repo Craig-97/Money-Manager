@@ -91,7 +91,7 @@ interface PlanFigures {
   monthlySub: string;
   // Each debt in the order the plan clears them, with when
   order: { id: string; name: string; when: string }[];
-  // Where the extra goes when it's applied: the first debt in the order with something left
+  // Where the extra goes when it's applied: the first debt the strategy pays, with something left
   target: DebtPayment | null;
 }
 
