@@ -7,7 +7,7 @@ export const AccountsSkeleton = () => (
     <span role="status" className="sr-only">
       Loading your budget
     </span>
-    <FiguresSkeleton phoneHeight="min-h-[262px]" />
+    <FiguresSkeleton phoneHeight="min-h-[270px]" />
     {[0, 1].map(list => (
       <article
         key={list}

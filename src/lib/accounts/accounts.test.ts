@@ -84,7 +84,7 @@ describe('accounts', () => {
   it('describes each account under its name', () => {
     // One account to spend from: it's simply where you get paid
     expect(accountMeta(current, { several: false })).toBe('Where you get paid');
-    // Several: each is spending, with what it's for, and a tag says where pay lands
+    // Several: what each is for, if it says, and a tag says where pay lands
     expect(accountMeta(current, { several: true })).toBe('');
     expect(accountMeta(joint, { several: true })).toBe('Shared household bills');
     expect(accountMeta(isa, { several: true })).toBe('4.5%');

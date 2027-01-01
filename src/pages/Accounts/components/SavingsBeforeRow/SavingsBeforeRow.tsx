@@ -24,7 +24,7 @@ export const SavingsBeforeRow = ({ row, today, isDesktop }: SavingsBeforeRowProp
     // Counted in the next cycle, so it isn't in the figures here
     ...row.onPayday
       .filter(item => item.amount > 0)
-      .map(item => `${paidInText(item)} on payday, next cycle`)
+      .map(item => `${paidInText(item)} on payday (+${formatMoney(item.amount)}), next cycle`)
   ];
   const change = row.comesIn ? `+${formatMoney(row.comesIn)}` : '';
 

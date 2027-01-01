@@ -9,6 +9,7 @@ import { AccountBeforeSum } from '../AccountBeforeSum';
 import { BeforePaydayPayment } from '../BeforePaydayPayment';
 import { BeforePaydayWarning } from '../BeforePaydayWarning';
 import { BelowZeroText } from '../BelowZeroText';
+import { KeptOutTag } from '../KeptOutTag';
 import { PaidIntoTag } from '../PaidIntoTag';
 
 interface AccountBeforeRowProps {
@@ -53,6 +54,8 @@ export const AccountBeforeRow = ({ row, today, several, across }: AccountBeforeR
     <span className="flex min-w-0 flex-wrap items-center gap-2">
       <span className="text-base font-extrabold [overflow-wrap:anywhere]">{account.name}</span>
       {several && account.paidInto ? <PaidIntoTag /> : null}
+      {/* Why its money isn't in the figures at the top */}
+      {account.counts ? null : <KeptOutTag />}
     </span>
   );
   const lowLine = (
@@ -83,6 +86,8 @@ export const AccountBeforeRow = ({ row, today, several, across }: AccountBeforeR
             : {
                 type: 'button' as const,
                 'aria-expanded': open,
+                // Opens inside the tile, which stays where it is
+                'data-inline': true,
                 'aria-controls': listId,
                 onClick: () => setOpen(current => !current)
               })}

@@ -44,7 +44,7 @@ export const AccountRow = ({ account, today, several, belowFrom, onCounts }: Acc
   );
 
   return (
-    <div className="grid min-h-[72px] grid-cols-[minmax(0,1fr)_minmax(120px,auto)_150px_44px] items-center gap-x-4 rounded-2xl px-2 py-2 transition-colors hover:bg-hover wide:grid-cols-[minmax(0,1fr)_auto_minmax(130px,auto)_150px_44px]">
+    <div className="grid min-h-[72px] grid-cols-[minmax(0,1fr)_minmax(120px,auto)_150px_44px] items-center gap-x-4 rounded-2xl px-2 py-2 transition-colors hover:bg-hover min-[75rem]:grid-cols-[minmax(0,1fr)_auto_minmax(130px,auto)_150px_44px]">
       <div className="flex min-w-0 items-center gap-3.5">
         <AccountIcon account={account} />
         <div className="min-w-0">
@@ -74,10 +74,10 @@ export const AccountRow = ({ account, today, several, belowFrom, onCounts }: Acc
               <p className="font-bold text-warn">{interest.short}</p>
             ) : null}
           </div>
-          <div className="mt-1.5 wide:hidden">{updated}</div>
+          <div className="mt-1.5 min-[75rem]:hidden">{updated}</div>
         </div>
       </div>
-      <div className="hidden wide:block">{updated}</div>
+      <div className="hidden min-[75rem]:block">{updated}</div>
       <span
         className={cn(
           'text-right num text-[17px] font-extrabold whitespace-nowrap',

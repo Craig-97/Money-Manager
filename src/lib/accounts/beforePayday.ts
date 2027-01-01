@@ -38,9 +38,9 @@ export interface AccountBeforePayday {
   onPayday: Movement[];
 }
 
-/* "Goes below £0 on Sun 10 Jan" */
+/* "Goes below £0 on Sun 10 Jan", keeping the date together when it wraps */
 export const belowZeroOn = (from: Date, today: Date) =>
-  `Goes below £0 on ${formatShortDate(from, today)}`;
+  `Goes below £0 on ${formatShortDate(from, today).replaceAll(' ', '\u00a0')}`;
 
 const movement = (
   payment: Payment,

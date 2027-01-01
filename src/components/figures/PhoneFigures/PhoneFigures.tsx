@@ -28,7 +28,7 @@ export const PhoneFigures = ({
   const [whole, pence] = splitFigure(figure);
   return (
     <HeroTile size="sm" as="section" aria-label="Key figures">
-      <div className="relative flex items-center justify-between gap-2">
+      <div className="relative flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <h2 className="text-[13px] font-semibold text-hero-muted">{title}</h2>
         {pill ? <span className={heroPillClasses}>{pill}</span> : null}
       </div>

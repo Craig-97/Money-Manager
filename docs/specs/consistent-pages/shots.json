@@ -6,31 +6,17 @@
       "name": "recurring-desktop",
       "path": "/recurring",
       "mock": "design",
-      "viewport": {
-        "width": 1920,
-        "height": 1080
-      },
+      "viewport": { "width": 1920, "height": 1080 },
       "theme": "dark",
-      "steps": [
-        {
-          "wait": 2000
-        }
-      ]
+      "steps": [{ "wait": 2000 }]
     },
     {
       "name": "recurring-desktop-light",
       "path": "/recurring",
       "mock": "design",
-      "viewport": {
-        "width": 1920,
-        "height": 1080
-      },
+      "viewport": { "width": 1920, "height": 1080 },
       "theme": "light",
-      "steps": [
-        {
-          "wait": 2000
-        }
-      ]
+      "steps": [{ "wait": 2000 }]
     },
     {
       "name": "recurring-mobile",
@@ -39,62 +25,34 @@
       "viewport": "mobile",
       "theme": "dark",
       "fullPage": true,
-      "steps": [
-        {
-          "wait": 2000
-        }
-      ]
+      "steps": [{ "wait": 2000 }]
     },
     {
       "name": "accounts-desktop",
       "path": "/accounts",
       "mock": "design",
-      "viewport": {
-        "width": 1920,
-        "height": 1080
-      },
+      "viewport": { "width": 1920, "height": 1080 },
       "theme": "dark",
       "fullPage": true,
-      "steps": [
-        {
-          "wait": 2000
-        }
-      ]
+      "steps": [{"wait": 2000}]
     },
     {
       "name": "accounts-desktop-light",
       "path": "/accounts",
       "mock": "design",
-      "viewport": {
-        "width": 1920,
-        "height": 1080
-      },
+      "viewport": { "width": 1920, "height": 1080 },
       "theme": "light",
       "fullPage": true,
-      "steps": [
-        {
-          "wait": 2000
-        }
-      ]
+      "steps": [{"wait": 2000}]
     },
     {
       "name": "accounts-before-desktop",
       "path": "/accounts",
       "mock": "design",
-      "viewport": {
-        "width": 1920,
-        "height": 1080
-      },
+      "viewport": { "width": 1920, "height": 1080 },
       "theme": "dark",
       "fullPage": true,
-      "steps": [
-        {
-          "click": "role=radio[name='Before payday']"
-        },
-        {
-          "wait": 2000
-        }
-      ]
+      "steps": [{"click": "role=radio[name='Before payday']"}, {"wait": 2000}]
     },
     {
       "name": "accounts-mobile",
@@ -103,11 +61,7 @@
       "viewport": "mobile",
       "theme": "dark",
       "fullPage": true,
-      "steps": [
-        {
-          "wait": 2000
-        }
-      ]
+      "steps": [{"wait": 2000}]
     },
     {
       "name": "accounts-before-mobile",
@@ -116,14 +70,7 @@
       "viewport": "mobile",
       "theme": "dark",
       "fullPage": true,
-      "steps": [
-        {
-          "click": "role=radio[name='Before payday']"
-        },
-        {
-          "wait": 2000
-        }
-      ]
+      "steps": [{"click": "role=radio[name='Before payday']"}, {"wait": 2000}]
     }
   ]
 }

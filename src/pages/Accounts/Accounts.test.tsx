@@ -4,12 +4,14 @@ import { useSetupAccountsStore } from '~/state/setupAccounts';
 import { apiDate } from '~/test/dates';
 import { onIPhone } from '~/test/device';
 import {
+  createFakeApi,
   CURRENT_ACCOUNT_ID,
   DEFAULT_BUDGET,
   FakeAccount,
   FakeBudget,
   freshBudget
 } from '~/test/fakeApi';
+import { holdCalls } from '~/test/holdCalls';
 import { renderApp } from '~/test/renderApp';
 import { setViewportWidth } from '~/test/viewport';
 
@@ -260,6 +262,49 @@ describe('accounts', () => {
       'After debts'
     );
   });
+
+  it('says when the only account to spend from goes below £0, with no view to switch to', async () => {
+    const data = budget();
+    data.recurringPayments[0].amount = 1250;
+    renderAccounts(data);
+
+    const group = await screen.findByRole('region', { name: 'Spending' });
+    expect(within(group).getByText(/^Goes below £0 on/)).toHaveTextContent(
+      'Goes below £0 on Wed 28 Oct'
+    );
+    expect(screen.queryByRole('radio', { name: 'Before payday' })).not.toBeInTheDocument();
+  });
+
+  it('shows its shape while loading, and can try again after an error', async () => {
+    const { api, release } = holdCalls(createFakeApi({ budget: budget() }), 'Budget');
+    api.failNext('Budget', { code: 'INTERNAL_SERVER_ERROR' });
+    const { user } = renderApp({ route: '/accounts', api });
+
+    expect(await screen.findByText('Loading your budget')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Accounts' })).toHaveAttribute('aria-busy', 'true');
+    release();
+    await user.click(await screen.findByRole('button', { name: 'Try again' }));
+    release();
+    expect(await screen.findByRole('region', { name: 'Key figures' })).toHaveTextContent(
+      '£10,890.00'
+    );
+  });
+
+  it('works with one account and nothing else', async () => {
+    renderAccounts(
+      freshBudget({ monthlyIncome: 0, recurringPayments: [], oneOffPayments: [], accounts: [] })
+    );
+
+    const figures = await screen.findByRole('region', { name: 'Key figures' });
+    expect(figures).toHaveTextContent('Everything you have£1,000.001 account');
+    expect(figures).toHaveTextContent('Savings£0.00None yet');
+    expect(
+      within(screen.getByRole('region', { name: 'Savings' })).getByRole('button', {
+        name: 'Add savings account'
+      })
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Goes below £0/)).not.toBeInTheDocument();
+  });
 });
 
 describe('accounts on mobile', () => {
@@ -298,6 +343,14 @@ describe('accounts on mobile', () => {
 });
 
 describe('several accounts to spend from', () => {
+  const loan: FakeBudget['recurringPayments'][number] = {
+    ...DEFAULT_BUDGET.recurringPayments[0],
+    id: 'loan',
+    name: 'Car loan',
+    amount: 100,
+    debt: { balance: 3000, startingBalance: 5000, apr: 0, balanceUpdatedAt: null }
+  };
+
   const spending = (fields: Partial<FakeAccount> & { id: string; name: string }): FakeAccount => ({
     ...savings(fields),
     kind: 'SPENDING',
@@ -347,6 +400,205 @@ describe('several accounts to spend from', () => {
         account: 'holiday'
       }
     ]
+  });
+
+  it('opens each view with four cards, and keeps every action in each list', async () => {
+    const { user } = renderAccounts({
+      ...several(),
+      recurringPayments: [...several().recurringPayments, loan]
+    });
+
+    const titles = () =>
+      within(screen.getByRole('region', { name: 'Key figures' }))
+        .getAllByRole('heading', { level: 2 })
+        .map(heading => heading.textContent);
+    const actionsIn = async (list: string) => {
+      const menus = within(screen.getByRole('region', { name: list })).getAllByRole('button', {
+        name: /^More actions for/
+      });
+      await user.click(menus.at(-1)!);
+      const items = screen.getAllByRole('menuitem').map(item => item.textContent);
+      await user.keyboard('{Escape}');
+      return items;
+    };
+
+    await screen.findByRole('region', { name: 'Key figures' });
+    expect(titles()).toEqual([
+      'Everything you have',
+      'Spending',
+      'Savings',
+      'Counted in free to spend'
+    ]);
+    expect(screen.getByRole('region', { name: 'Key figures' }).children[0]).toHaveClass(
+      'bg-hero-bg'
+    );
+    expect(await actionsIn('Spending')).toEqual([
+      'Edit',
+      'Update balance',
+      'Make where you get paid',
+      'Keep out of free to spend',
+      'Delete'
+    ]);
+    expect(await actionsIn('Savings')).toEqual([
+      'Edit',
+      'Update balance',
+      'Interest',
+      'Count in free to spend',
+      'See balance changes',
+      'Delete'
+    ]);
+    const owed = screen.getByRole('region', { name: 'Owed' });
+    expect(within(owed).getByRole('link', { name: 'Open Debts' })).toHaveAttribute(
+      'href',
+      '/debts'
+    );
+    expect(within(owed).getByRole('link', { name: /Car loan/ })).toHaveTextContent(
+      '1 debtCar loan−£3,000.00'
+    );
+
+    await user.click(screen.getByRole('radio', { name: 'Before payday' }));
+    expect(titles()).toEqual(['Left at payday', 'Balance now', 'Goes out', 'On payday']);
+  });
+
+  it('takes debts off everything you have, and keeps the minus when it all adds up below £0', async () => {
+    const data = several();
+    data.bankBalance = -120000.5;
+    data.accounts = data.accounts!.map(account => ({ ...account, balance: -10 }));
+    data.recurringPayments.push(loan);
+    const { user } = renderAccounts(data);
+
+    // −£120,000.50 and four accounts at −£10, less the £3,000 loan
+    const figures = await screen.findByRole('region', { name: 'Key figures' });
+    expect(figures).toHaveTextContent(
+      'Everything you haveAfter debts−£123,040.505 accounts, after £3,000.00 you owe'
+    );
+    expect(figures).toHaveTextContent('Spending−£120,020.503 accounts');
+    expect(figures).toHaveTextContent('Savings−£20.002 accounts');
+    expect(figures).toHaveTextContent('Counted in free to spend−£120,020.50');
+    // Already there, which their balances say in red
+    expect(screen.queryByText(/Goes below £0/)).not.toBeInTheDocument();
+
+    act(() => setViewportWidth(375));
+    onTestFinished(() => setViewportWidth(1440));
+    const phone = screen.getByRole('region', { name: 'Key figures' });
+    expect(phone).toHaveTextContent('Everything you haveAfter debts−£123,040.50');
+    expect(phone).toHaveTextContent('Spending−£120,020.50Savings−£20.00');
+
+    await user.click(
+      within(screen.getByRole('region', { name: 'Accounts' })).getByRole('radio', {
+        name: 'Before payday'
+      })
+    );
+    expect(screen.getAllByText(/^Already below £0/).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('counts the same as the dashboard’s bank balance, with one kept out and savings counted', async () => {
+    const data = several();
+    data.accounts = data.accounts!.map(account => ({
+      ...account,
+      counts: account.id === 'joint' ? false : account.id === 'pot' ? true : account.counts
+    }));
+    const api = createFakeApi({ budget: data });
+    const { user, unmount } = renderApp({ route: '/accounts', api });
+
+    // £1,000 + £180 + £1,240
+    expect(await screen.findByRole('region', { name: 'Key figures' })).toHaveTextContent(
+      'Counted in free to spend£2,420.00'
+    );
+    // Before payday is about the accounts to spend from that count: £1,180, less £750 and £220
+    await user.click(screen.getByRole('radio', { name: 'Before payday' }));
+    const figures = screen.getByRole('region', { name: 'Key figures' });
+    expect(figures).toHaveTextContent('Left at payday28 days£210.00Across 2 spending accounts');
+    expect(figures).toHaveTextContent('Balance now£1,180.00');
+    // Listed all the same, saying why it isn't in them
+    expect(screen.getByRole('button', { name: /Joint bills/ })).toHaveTextContent('Kept out');
+    expect(screen.getAllByText('Kept out')).toHaveLength(1);
+    unmount();
+
+    renderApp({ route: '/dashboard', api });
+    expect(await screen.findByRole('article', { name: 'Free to spend' })).toHaveTextContent(
+      '£2,420.00'
+    );
+  });
+
+  it('lists money moving on payday in both its accounts, outside the figures', async () => {
+    const data = several();
+    const onPayday = (id: string, { paysInto, amount }: { paysInto: string; amount: number }) => ({
+      ...data.recurringPayments.at(-1)!,
+      id,
+      name: id,
+      amount,
+      firstPaymentDate: apiDate('2026-01-30'),
+      account: CURRENT_ACCOUNT_ID,
+      paysInto
+    });
+    data.recurringPayments = [
+      onPayday('Joint top-up', { paysInto: 'joint', amount: 300 }),
+      onPayday('Saving', { paysInto: 'pot', amount: 75 })
+    ];
+    data.oneOffPayments = [];
+    const { user } = renderAccounts(data);
+    await user.click(await screen.findByRole('radio', { name: 'Before payday' }));
+
+    const figures = screen.getByRole('region', { name: 'Key figures' });
+    expect(figures).toHaveTextContent('£3,285.00Across 3 spending accounts');
+    expect(figures).toHaveTextContent('Goes out£0.00');
+    expect(screen.queryByRole('region', { name: 'On payday' })).not.toBeInTheDocument();
+
+    // With the keyboard
+    const current = screen.getByRole('button', { name: /^C?Current account/ });
+    current.focus();
+    await user.keyboard('{Enter}');
+    const from = screen.getByRole('region', { name: 'Current account before payday' });
+    expect(from).toHaveTextContent('To Joint bills£300.00Next cycle');
+    expect(from).toHaveTextContent('To Bills pot£75.00Next cycle');
+    await user.click(screen.getByRole('button', { name: /^J?Joint bills/ }));
+    expect(screen.getByRole('region', { name: 'Joint bills before payday' })).toHaveTextContent(
+      'From Current account+£300.00Next cycle'
+    );
+    const pots = screen.getByRole('region', { name: 'Savings' });
+    expect(pots).toHaveTextContent(
+      'Bills potSaving from Current account on payday (+£75.00), next cycle£1,240.00'
+    );
+    expect(pots).toHaveTextContent('£9,890.00 at payday');
+  });
+
+  it('says so with no pay set, and leaves Savings out of Before payday without any', async () => {
+    const data = several();
+    const { user } = renderAccounts({
+      ...data,
+      monthlyIncome: 0,
+      recurringPayments: [],
+      oneOffPayments: [],
+      accounts: data.accounts!.filter(account => account.kind === 'SPENDING')
+    });
+    await user.click(await screen.findByRole('radio', { name: 'Before payday' }));
+
+    expect(screen.getByRole('region', { name: 'Key figures' })).toHaveTextContent(
+      'Goes out£0.00Before Fri 30 OctOn payday£0.00No pay set'
+    );
+    expect(screen.getAllByText('Nothing goes out before payday')).toHaveLength(3);
+    expect(screen.queryByRole('region', { name: 'Savings' })).not.toBeInTheDocument();
+  });
+
+  it('drops the switch once there’s only one left to spend from', async () => {
+    const data = several();
+    data.accounts = data.accounts!.filter(account => account.id !== 'holiday');
+    data.oneOffPayments = [];
+    const { user } = renderAccounts(data);
+    expect(await screen.findByRole('radio', { name: 'Before payday' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'More actions for Joint bills' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Delete' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Delete Joint bills?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Delete account' }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole('radio', { name: 'Before payday' })).not.toBeInTheDocument()
+    );
+    expect(screen.getByRole('region', { name: 'Key figures' })).toHaveTextContent(
+      'Everything you have'
+    );
   });
 
   it('tags where you get paid', async () => {
