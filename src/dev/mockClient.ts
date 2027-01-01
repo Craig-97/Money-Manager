@@ -2,6 +2,7 @@
 import { createApolloClient } from '~/graphql/client/createApolloClient';
 import { addDays, daysBetween, startOfToday, toIsoDate } from '~/lib/dates';
 import { roundPence } from '~/lib/format';
+import { getPaydays } from '~/lib/payday';
 import { useAuthStore } from '~/state/auth';
 import { fakeRecurring } from '~/test/builders';
 import { apiDate, apiDateFromToday as fromToday } from '~/test/dates';
@@ -13,6 +14,8 @@ import {
   FakeBudget,
   FakeNote,
   FakeOneOffPayment,
+  FakePaidPayment,
+  FakePayCycle,
   fakeRecord,
   FakeRecurringPayment
 } from '~/test/fakeApi';
@@ -34,6 +37,7 @@ import {
  *              Dashboard and Recurring tab
  *   duetoday - Spotify gone by unpaid, Netflix due today with its reminder cleared the day before,
  *              and broadband due today as well
+ *   spending - six pay cycles of payments for the Spending page, a fortnight into the latest
  *   signedout - nobody signed in, so / shows the landing page
  */
 
@@ -206,13 +210,20 @@ const demoHolidayPayments = (): FakeOneOffPayment[] => [
   }
 ];
 
+// Payday itself on some, a fortnight ago on the Spending page's, otherwise the last Friday
+const demoPayday = (scenario: string | null) => {
+  const today = startOfToday();
+  if (scenario === 'payday' || scenario === 'away') {
+    return { type: 'SET_DAY' as const, dayOfMonth: today.getDate() };
+  }
+  if (scenario === 'spending') return SPENDING_PAYDAY;
+  return { type: 'LAST_WEEKDAY' as const, weekday: 'FRIDAY' as const, dayOfMonth: null };
+};
+
 // The design's example data, moved so it's always current
 const demoBudget = (scenario: string | null): FakeBudget => {
   const today = startOfToday();
-  const payday =
-    scenario === 'payday' || scenario === 'away'
-      ? { type: 'SET_DAY', dayOfMonth: today.getDate() }
-      : { type: 'LAST_WEEKDAY', weekday: 'FRIDAY', dayOfMonth: null };
+  const payday = demoPayday(scenario);
 
   const budget: FakeBudget = {
     id: 'budget-1',
@@ -411,6 +422,10 @@ const demoBudget = (scenario: string | null): FakeBudget => {
       ])
   };
 
+  if (scenario === 'spending') {
+    const payCycles = demoPayCycles();
+    return { ...budget, payCycles, cycleStartedOn: payCycles[0].start, oneOffPayments: [] };
+  }
   if (scenario === 'empty') {
     return { ...budget, recurringPayments: [], oneOffPayments: [], notes: [] };
   }
@@ -502,6 +517,142 @@ const demoBudget = (scenario: string | null): FakeBudget => {
     };
   }
   return budget;
+};
+
+const SPENDING_PAYDAY = {
+  type: 'SET_DAY' as const,
+  dayOfMonth: addDays(startOfToday(), -14).getDate()
+};
+
+// Days into the cycle, name, category, amount and anything else about it
+type PaidRow = [number, string, string, number, Partial<FakePaidPayment>?];
+const MONTHLY = { frequency: 'MONTHLY' } as const;
+
+const regularPayments = (energy: number): PaidRow[] => [
+  [4, 'Mortgage', 'BILLS', 750, MONTHLY],
+  [4, 'Council tax', 'BILLS', 148, MONTHLY],
+  [5, 'Energy', 'BILLS', energy, MONTHLY],
+  [4, 'Netflix', 'SUBSCRIPTIONS', 20, MONTHLY],
+  [4, 'Car insurance', 'TRANSPORT', 52, MONTHLY],
+  [4, 'Cleaner', 'BILLS', 50, { frequency: 'WEEKLY' }],
+  [11, 'Cleaner', 'BILLS', 50, { frequency: 'WEEKLY' }],
+  [13, 'Gym membership', 'PERSONAL_CARE', 32, MONTHLY],
+  [4, 'ISA top-up', 'SAVINGS', 250, { ...MONTHLY, paysInto: 'isa' }]
+];
+// The ones the current cycle hasn't got to yet
+const laterPayments: PaidRow[] = [
+  [18, 'Cleaner', 'BILLS', 50, { frequency: 'WEEKLY' }],
+  [25, 'Cleaner', 'BILLS', 50, { frequency: 'WEEKLY' }]
+];
+const foodShops = (amounts: number[], every: number) =>
+  amounts.map((amount, i): PaidRow => [
+    2 + i * every,
+    i % 3 === 2 ? 'Lidl' : 'Tesco',
+    'GROCERIES',
+    amount
+  ]);
+
+// The design's six cycles, oldest first. The first is from before amounts were kept.
+const SPENDING_CYCLES: PaidRow[][] = [
+  [
+    ...regularPayments(71.2).map(([day, name, category, amount, more]): PaidRow => [
+      day,
+      name,
+      category,
+      amount,
+      { ...more, estimated: name === 'Energy' }
+    ]),
+    ...laterPayments,
+    ...foodShops([61.4, 48.2, 30.9, 66.1], 7),
+    [9, 'Edinburgh hotel', 'HOLIDAYS', 284],
+    [12, 'Shell', 'TRANSPORT', 51.3],
+    [16, 'Dishoom', 'EATING_OUT', 62.4],
+    [21, 'Window cleaner', 'BILLS', 0, { amount: null }]
+  ],
+  [
+    ...regularPayments(74.5),
+    ...laterPayments,
+    ...foodShops([58.9, 62.3, 27.4, 59.8], 7),
+    [6, 'Shell', 'TRANSPORT', 49.7],
+    [15, 'Nando’s', 'EATING_OUT', 33.2],
+    [20, 'Uniqlo', 'SHOPPING', 74.8]
+  ],
+  [
+    ...regularPayments(88.1),
+    ...laterPayments,
+    ...foodShops([63.2, 51.7, 33.3, 57.5], 7),
+    [8, 'Shell', 'TRANSPORT', 53.1],
+    [17, 'Cinema', 'ENTERTAINMENT', 22],
+    [22, 'Boots', 'PERSONAL_CARE', 18.4]
+  ],
+  [
+    ...regularPayments(95.3),
+    ...laterPayments,
+    ...foodShops([60.1, 66.6, 29.9, 64.2], 7),
+    [7, 'Shell', 'TRANSPORT', 54],
+    [12, 'Gig tickets', 'ENTERTAINMENT', 88],
+    [19, 'Dishoom', 'EATING_OUT', 58.1]
+  ],
+  [
+    ...regularPayments(104.8),
+    ...laterPayments,
+    ...foodShops([72.4, 83.1, 41.6, 118.9], 7),
+    [5, 'Christmas presents', 'GIFTS', 164.5],
+    [11, 'John Lewis', 'GIFTS', 89],
+    [9, 'Shell', 'TRANSPORT', 55.4],
+    [13, 'Christmas dinner out', 'EATING_OUT', 71.2],
+    [19, 'Train to York', 'TRANSPORT', 92.6],
+    [22, 'Panto tickets', 'ENTERTAINMENT', 56]
+  ],
+  [
+    ...regularPayments(96.4),
+    ...foodShops([64.2, 58.75, 23.1], 5),
+    [12, 'Amazon Prime', 'SUBSCRIPTIONS', 95, { frequency: 'ANNUALLY' }],
+    [3, 'Nando’s', 'EATING_OUT', 38.5],
+    [14, 'Costa', 'EATING_OUT', 7.85],
+    [6, 'Shell', 'TRANSPORT', 55.02],
+    [8, 'Train to York', 'TRANSPORT', 46.3],
+    [2, 'Zara', 'SHOPPING', 42],
+    [12, 'Zara refund', 'SHOPPING', 18, { type: 'INCOME' }],
+    [10, 'Mum’s birthday', 'GIFTS', 35],
+    [10, 'Cinema', 'ENTERTAINMENT', 24],
+    [7, 'Boots', 'PERSONAL_CARE', 12.6]
+  ]
+];
+
+// The spending scenario's pay cycles, newest first, up to today
+const demoPayCycles = (): FakePayCycle[] => {
+  const today = startOfToday();
+  const starts = getPaydays(
+    { frequency: 'MONTHLY', ...SPENDING_PAYDAY },
+    { holidays: new Set(), from: addDays(today, -200), to: today }
+  )
+    .filter(payday => payday <= today)
+    .slice(-SPENDING_CYCLES.length);
+  return SPENDING_CYCLES.map((rows, cycle): FakePayCycle => {
+    const next = starts.at(cycle + 1);
+    return {
+      start: apiDate(toIsoDate(starts[cycle])),
+      end: next ? apiDate(toIsoDate(addDays(next, -1))) : null,
+      recordedFrom: null,
+      payments: rows.map(([day, name, category, amount, more], index) => ({
+        id: `paid-${cycle}-${index}`,
+        kind: 'PAID',
+        recurringPaymentId: more?.frequency ? name : null,
+        name,
+        category,
+        type: 'EXPENSE',
+        date: apiDate(toIsoDate(addDays(starts[cycle], day))),
+        amount,
+        estimated: false,
+        frequency: null,
+        iconUrl: null,
+        account: null,
+        paysInto: null,
+        ...more
+      }))
+    };
+  }).toReversed();
 };
 
 // Spotify went by unpaid yesterday; home insurance renews in five weeks with a note about it

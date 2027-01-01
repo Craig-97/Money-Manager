@@ -75,6 +75,7 @@ describe('Sidebar', () => {
     ).toEqual([
       'Dashboard',
       'Recurring',
+      'Spending',
       'Forecast',
       'Accounts',
       'Debts',

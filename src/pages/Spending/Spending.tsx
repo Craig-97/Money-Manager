@@ -1,0 +1,17 @@
+import { BudgetError } from '~/components/feedback';
+import { PageHeader } from '~/components/layout';
+import { SpendingContent, SpendingSkeleton } from './components';
+import { useSpendingCycles } from './hooks';
+
+/* What went out in each pay cycle, by category, and the payments themselves */
+export const Spending = () => {
+  const { cycles, today, error, retry } = useSpendingCycles();
+  if (cycles) return <SpendingContent cycles={cycles} today={today} />;
+
+  return (
+    <>
+      <PageHeader title="Spending" />
+      {error ? <BudgetError onRetry={retry} /> : <SpendingSkeleton />}
+    </>
+  );
+};

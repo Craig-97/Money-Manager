@@ -2,6 +2,7 @@ export const ROUTES = {
   home: '/',
   dashboard: '/dashboard',
   recurring: '/recurring',
+  spending: '/spending',
   forecast: '/forecast',
   accounts: '/accounts',
   debts: '/debts',

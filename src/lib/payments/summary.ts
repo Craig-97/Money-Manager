@@ -3,7 +3,7 @@ import { totalDue } from '../debts/payments';
 import { roundPence } from '../format';
 import { PayCycle } from '../payday';
 import { datesDue, isInCycle, isLaterOneOff } from './cycle';
-import { movesTo, Payment, signed } from './payments';
+import { isInTotals, Payment, signed } from './payments';
 import { isYearly, PER_MONTH, PER_YEAR } from './recurrence';
 
 interface SummaryInput {
@@ -99,7 +99,7 @@ export type CycleDayKind =
   | 'today'
   | 'income'
   | 'expense'
-  // Only money moving between accounts that count, which isn't spent
+  // Only payments the totals leave out: moves between accounts that count, or from one kept out
   | 'move'
   | 'payday'
   | 'future'
@@ -140,8 +140,8 @@ export const cycleDays = (
       return { date, kind, payments: [], isLastPayday: false };
     }
     const dayPayments = due.get(toIsoDate(date)) ?? [];
-    // Money moving between accounts that count goes neither out nor in, so it doesn't colour the day
-    const counted = dayPayments.filter(p => !movesTo(p));
+    // Payments the totals leave out don't change what's free to spend, so they don't colour the day
+    const counted = dayPayments.filter(isInTotals);
     const net = counted.reduce((sum, p) => sum + p.signedAmount, 0);
 
     let kind: CycleDayKind = date < today ? 'past' : isSameDay(date, today) ? 'today' : 'future';

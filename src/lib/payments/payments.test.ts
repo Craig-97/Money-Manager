@@ -266,6 +266,18 @@ describe('what the totals count', () => {
     expect(result.monthlyRecurring).toBe(900);
     expect(result.laterNet).toBe(0);
   });
+
+  it('colours a day on the cycle bar only by the payments the totals count', () => {
+    // All due on Fri 9 Oct, two weeks into the cycle
+    const kindWith = (...names: string[]) =>
+      cycleDays(cycle, {
+        today: TODAY,
+        payments: payments.filter(payment => names.includes(payment.name))
+      })[14].kind;
+    expect(kindWith('Travel pass')).toBe('move');
+    expect(kindWith('Travel pass', 'Into joint')).toBe('move');
+    expect(kindWith('Travel pass', 'Rent')).toBe('expense');
+  });
 });
 
 describe('summarise', () => {

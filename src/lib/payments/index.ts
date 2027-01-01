@@ -1,5 +1,6 @@
 export * from './cycle';
 export * from './due';
+export * from './filters';
 export * from './labels';
 export * from './nonWorkingDay';
 export * from './payments';

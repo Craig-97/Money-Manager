@@ -73,6 +73,10 @@ export const routes: RouteObject[] = [
                     lazy: async () => ({ Component: (await pageModules.recurring()).Recurring })
                   },
                   {
+                    path: ROUTES.spending,
+                    lazy: async () => ({ Component: (await pageModules.spending()).Spending })
+                  },
+                  {
                     path: ROUTES.forecast,
                     lazy: async () => ({ Component: (await pageModules.forecast()).Forecast })
                   },

@@ -5,6 +5,7 @@ export const pageModules = {
   appShell: () => import('~/components/layout/AppShell'),
   dashboard: () => import('~/pages/Dashboard'),
   recurring: () => import('~/pages/Recurring'),
+  spending: () => import('~/pages/Spending'),
   forecast: () => import('~/pages/Forecast'),
   accounts: () => import('~/pages/Accounts'),
   debts: () => import('~/pages/Debts'),

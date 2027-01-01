@@ -1,10 +1,10 @@
 import { DebtsCard } from '~/components/debts';
+import { MobilePaymentFilters } from '~/components/payments';
 import { MEDIA } from '~/constants';
 import { Budget } from '~/hooks/useBudget';
 import { useMediaQuery } from '~/hooks/useMediaQuery';
 import { useRecurring } from '../../hooks';
 import { CategoryTile } from '../CategoryTile';
-import { MobileFilters } from '../MobileFilters';
 import { MobileRecurringList } from '../MobileRecurringList';
 import { MobileSummary } from '../MobileSummary';
 import { RecurringTable } from '../RecurringTable';
@@ -36,7 +36,7 @@ export const RecurringContent = ({ budget }: { budget: Budget }) => {
         <DebtsCard debts={recurring.debts} today={recurring.today} />
       ) : null}
       <RenewalsTile recurring={recurring} compact />
-      {recurring.isEmpty ? null : <MobileFilters recurring={recurring} />}
+      {recurring.isEmpty ? null : <MobilePaymentFilters filters={recurring} />}
       <MobileRecurringList recurring={recurring} />
       <CategoryTile recurring={recurring} narrow compact />
     </section>

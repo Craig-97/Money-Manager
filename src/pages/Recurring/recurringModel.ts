@@ -1,3 +1,4 @@
+import { sliceColour } from '~/lib/charts';
 import { formatMoney, roundPence } from '~/lib/format';
 import { PayCycle } from '~/lib/payday';
 import {
@@ -7,6 +8,8 @@ import {
   isInCycle,
   isInTotals,
   isYearly,
+  matchesFilters,
+  PaymentFilters,
   PaymentSort,
   PER_MONTH,
   PER_YEAR,
@@ -26,13 +29,8 @@ const RECURRING_TABS: { value: RecurringTab; label: string }[] = [
   { value: 'renewals', label: 'Renewals' }
 ];
 
-export const ALL_CATEGORIES = 'ALL';
-
-interface RecurringFilters {
+interface RecurringFilters extends PaymentFilters {
   tab: RecurringTab;
-  query: string;
-  // A RecurringPaymentCategory, or ALL_CATEGORIES
-  category: string;
 }
 
 // Whether a tab lists a payment
@@ -56,15 +54,10 @@ export const filterPayments = (
     sort
   }: RecurringFilters & { cycle: PayCycle; today: Date; sort: PaymentSort }
 ) => {
-  const search = query.trim().toLowerCase();
   return sortPayments(
     payments.filter(
       payment =>
-        inTab(payment, { tab, cycle, today }) &&
-        (category === ALL_CATEGORIES || payment.category === category) &&
-        (!search ||
-          payment.name.toLowerCase().includes(search) ||
-          categoryLabel(payment.category).toLowerCase().includes(search))
+        inTab(payment, { tab, cycle, today }) && matchesFilters(payment, { query, category })
     ),
     sort
   );
@@ -82,12 +75,6 @@ export const tabCounts = (
 /* The tabs with how many each lists */
 export const tabOptions = (counts: Record<RecurringTab, number>) =>
   RECURRING_TABS.map(tab => ({ ...tab, count: counts[tab.value] }));
-
-/* The categories the payments use, A–Z, for the category filter */
-export const categoriesUsed = (payments: RecurringPayment[]) =>
-  [...new Set(payments.map(payment => payment.category))].sort((a, b) =>
-    categoryLabel(a).localeCompare(categoryLabel(b))
-  );
 
 /*
  * Totals for a list, the way the dashboard counts them: a monthly figure from weekly to monthly
@@ -184,12 +171,6 @@ export const categoryBreakdown = (payments: RecurringPayment[], period: Category
     // Quarterly and yearly money out a month leaves out, as a yearly figure
     annual: roundPence(annual)
   };
-};
-
-/* The accent faded towards the tile for each slice of the bar, so neighbours are told apart */
-const sliceColour = (index: number, count: number) => {
-  const strength = count > 1 ? 100 - index * (66 / (count - 1)) : 100;
-  return `color-mix(in srgb, var(--accent) ${strength.toFixed(1)}%, var(--surface))`;
 };
 
 export interface RenewalItem {

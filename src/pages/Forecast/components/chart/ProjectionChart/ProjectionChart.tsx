@@ -1,9 +1,10 @@
 import { ArrowUp } from 'lucide-react';
 import { tileLift } from '~/components/ui';
+import { axisLabel, chartScale } from '~/lib/charts';
 import { cn } from '~/lib/cn';
 import { formatShortMonth } from '~/lib/dates';
 import { formatBalance, formatMoney } from '~/lib/format';
-import { axisLabel, chartScale, impactText, PROJECTION_MONTHS } from '../../../forecastModel';
+import { impactText, PROJECTION_MONTHS } from '../../../forecastModel';
 import { Forecast } from '../../../hooks';
 import { Legend } from '../Legend';
 

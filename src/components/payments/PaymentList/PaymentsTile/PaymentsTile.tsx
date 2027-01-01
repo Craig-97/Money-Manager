@@ -6,11 +6,12 @@ import { Button, tileLift } from '../../../ui';
 import { SortMenu } from '../../PaymentControls';
 import { SortProps } from '../../PaymentControls/sortProps';
 
-interface PaymentsTileProps extends SortProps {
+interface PaymentsTileProps extends Partial<SortProps> {
   headingId: string;
   // The lists it can show, beside the title
   tabs: ReactNode;
-  onAdd: () => void;
+  // Left out with sort and onSort, a list of what's been paid has neither button
+  onAdd?: () => void;
   // Says what Add adds, when the button alone doesn't
   addLabel?: string;
   className?: string;
@@ -46,16 +47,18 @@ export const PaymentsTile = ({
         </h2>
         {tabs}
       </div>
-      <div className="flex items-center gap-2">
-        <Button
-          variant="ghost"
-          onClick={onAdd}
-          aria-label={addLabel}
-          className="text-[13px] text-accent-text">
-          <Plus size={16} strokeWidth={2.25} aria-hidden="true" />
-          Add
-        </Button>
-        <SortMenu sort={sort} onSort={onSort} />
+      <div className="flex items-center gap-2 empty:hidden">
+        {onAdd ? (
+          <Button
+            variant="ghost"
+            onClick={onAdd}
+            aria-label={addLabel}
+            className="text-[13px] text-accent-text">
+            <Plus size={16} strokeWidth={2.25} aria-hidden="true" />
+            Add
+          </Button>
+        ) : null}
+        {sort && onSort ? <SortMenu sort={sort} onSort={onSort} /> : null}
       </div>
     </div>
     {children}

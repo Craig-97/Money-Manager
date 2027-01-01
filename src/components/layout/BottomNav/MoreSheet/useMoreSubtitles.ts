@@ -25,6 +25,7 @@ export const useMoreSubtitles = (): Partial<Record<PageName, string>> => {
   const { unread } = useReminders();
 
   return {
+    spending: 'What went out each pay cycle',
     accounts: accounts.length
       ? plural(accounts.length, 'account') + (stale ? ` · ${stale.name} needs updating` : '')
       : 'Your current account and savings',
