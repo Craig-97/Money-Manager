@@ -1,6 +1,6 @@
+import { CategoryIcon } from '~/components/payments';
 import { PaymentCategory } from '~/graphql/generated';
 import { cn } from '~/lib/cn';
-import { CategoryIcon } from '../../categories/CategoryIcon';
 
 interface CategoryChoicesProps {
   options: { value: PaymentCategory; label: string }[];
