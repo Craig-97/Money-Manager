@@ -1,0 +1,66 @@
+{
+  "out": "docs/specs/spending-page/screenshots",
+  "mode": "mock",
+  "shots": [
+    {
+      "name": "spending-desktop",
+      "path": "/spending",
+      "mock": "spending",
+      "viewport": { "width": 1920, "height": 1080 },
+      "theme": "dark"
+    },
+    {
+      "name": "spending-desktop-light",
+      "path": "/spending",
+      "mock": "spending",
+      "viewport": { "width": 1920, "height": 1080 },
+      "theme": "light"
+    },
+    {
+      "name": "spending-cycles-desktop",
+      "path": "/spending",
+      "mock": "spending",
+      "viewport": { "width": 1920, "height": 1080 },
+      "theme": "dark",
+      "steps": [{ "click": "role=radio[name='Last 6 cycles']" }]
+    },
+    {
+      "name": "spending-last-cycle-desktop",
+      "path": "/spending",
+      "mock": "spending",
+      "viewport": "desktop",
+      "theme": "dark",
+      "steps": [{ "click": "role=button[name='Previous cycle']" }]
+    },
+    {
+      "name": "spending-payments-desktop",
+      "path": "/spending",
+      "mock": "spending",
+      "viewport": "desktop",
+      "theme": "dark",
+      "steps": [{ "click": "role=button[name=/^Groceries/]" }, { "wait": 800 }]
+    },
+    {
+      "name": "spending-empty-desktop",
+      "path": "/spending",
+      "mock": "empty",
+      "viewport": "desktop",
+      "theme": "dark"
+    },
+    {
+      "name": "spending-mobile",
+      "path": "/spending",
+      "mock": "spending",
+      "viewport": "mobile",
+      "theme": "dark"
+    },
+    {
+      "name": "spending-payments-mobile",
+      "path": "/spending",
+      "mock": "spending",
+      "viewport": "mobile",
+      "theme": "dark",
+      "steps": [{ "click": "role=button[name=/^Eating out/] >> nth=0" }, { "wait": 800 }]
+    }
+  ]
+}

@@ -96,10 +96,9 @@ a one-off. Nothing scrolls sideways at 375px.
 
 ## Data and API
 
-- `Budget.cycleStarts: [Date]` (model only). `createBudget` saves its first. `startPaydayCycle` adds
-  the payday and any missed before it. The first time it runs on an existing budget it also saves the
-  earlier starts as worked out, so they stop moving. No migration, and nothing is written to live data
-  until the next payday is started.
+- `Budget.cycleStarts: [Date]` (model only). `startPaydayCycle` adds the payday and any missed before
+  it. The first time it also saves the earlier starts as worked out, so they stop moving. No
+  migration, and nothing is written to live data until the next payday is started.
 - `Budget.payCycles(limit: Int): [PayCycle!]!`, newest first, 36 at most:
 
   ```graphql
@@ -124,6 +123,10 @@ a one-off. Nothing scrolls sideways at 375px.
 
   type PaidPayment {
     id: ID!
+    """
+    PAID or OVERPAYMENT
+    """
+    kind: PaymentRecordKind!
     recurringPaymentId: ID
     name: String!
     category: PaymentCategory!
@@ -152,7 +155,7 @@ a one-off. Nothing scrolls sideways at 375px.
     """
     The account it moved money into
     """
-    paidInto: ID
+    paysInto: ID
   }
   ```
 
@@ -166,7 +169,7 @@ a one-off. Nothing scrolls sideways at 375px.
 
 ## Stages
 
-1. **Keep cycle starts** (API): `cycleStarts` on the budget, saved by `createBudget` and
+1. **Keep cycle starts** (API): `cycleStarts` on the budget, saved by
    `startPaydayCycle`, with earlier ones worked out in `utils/payday`. One-offs note their account.
 2. **Return pay cycles** (API): types, resolver, index, amounts for older records, tests.
 3. **Data in the app** (app): schema export and codegen, the query, fake API and `spending` scenario,
@@ -257,3 +260,7 @@ None left.
 - 2027-01-01: Craig approved this spec as written, with yearly payments left out of the usual cycle.
 - 2027-01-01: The pull request also carries a small display fix from the review of PR 87: payments from a
   kept-out account are grey on the dashboard's cycle bar, whose key says "Not in totals".
+- 2027-01-01: Small choices made while building, to match the other pages: the "This cycle" and "All"
+  tabs sit beside the Payments title, the table has the usual pager with rows per page, and phones have
+  the category chips under the search, as on Recurring. "89% of it spent" in the design's figures
+  rather than 95%, as the percentage leaves the yearly payment out.
