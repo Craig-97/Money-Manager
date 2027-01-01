@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ServerError } from '@apollo/client/errors';
 import { useMutation } from '@apollo/client/react';
 import { addOneOffPayment, addRecurringPayment } from '~/graphql/cache';
 import {
@@ -383,10 +384,15 @@ export const usePaymentForm = ({
       onSaved();
     } catch (error) {
       const code = getErrorCode(error) as string | undefined;
+      const failed = `Couldn't ${payment ? 'save' : 'add'} ${name}.`;
       if (code === 'PAYMENT_EXISTS' || code === 'RECURRING_PAYMENT_EXISTS') {
         setNameTaken(`You already have a payment called ${name}`);
+      } else if (code === 'INTERNAL_SERVER_ERROR' || ServerError.is(error)) {
+        // The API broke, or something in front of it answered because it's down. Its own message
+        // doesn't say what failed, or that it's nothing they typed
+        showToast({ message: `${failed} Something went wrong on our side, so try again later.` });
       } else {
-        showErrorToast(error, { fallback: "Couldn't save that payment. Try again." });
+        showErrorToast(error, { fallback: `${failed} Check your connection and try again.` });
       }
     } finally {
       setSaving(false);

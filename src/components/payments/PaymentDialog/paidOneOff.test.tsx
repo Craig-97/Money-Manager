@@ -1,4 +1,6 @@
+import { throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ServerError } from '@apollo/client/errors';
 import { screen, waitFor, within } from '@testing-library/react';
 import { CreateOneOffPaymentInput } from '~/graphql/generated';
 import { chooseCategory } from '~/test/chooseCategory';
@@ -12,6 +14,13 @@ beforeEach(() => {
   vi.setSystemTime(new Date('2026-10-02T09:00:00'));
 });
 afterEach(() => vi.useRealTimers());
+
+const OUR_SIDE = 'Something went wrong on our side, so try again later.';
+const CONNECTION = 'Check your connection and try again.';
+const badGateway = new ServerError('Bad gateway', {
+  response: new Response('', { status: 502 }),
+  bodyText: ''
+});
 
 const openAdd = async (overrides: Partial<FakeBudget> = {}) => {
   const view = renderApp({
@@ -178,6 +187,38 @@ describe('adding a one-off that has already been paid', () => {
     expect(ids[0]).toMatch(/^[0-9a-f]{24}$/);
     expect(ids[1]).toBe(ids[0]);
     expect(ids[2]).not.toBe(ids[0]);
+  });
+
+  it.each([
+    { when: 'the API breaks', failure: { code: 'INTERNAL_SERVER_ERROR' }, why: OUR_SIDE },
+    { when: 'the API is down', failure: badGateway, why: OUR_SIDE },
+    { when: 'there is no connection', failure: new TypeError('Failed to fetch'), why: CONNECTION }
+  ])('says what it couldn’t add when $when', async ({ failure, why }) => {
+    const { api, form, fill, add } = await openAdd();
+    await fill(form);
+    if (failure instanceof Error) {
+      vi.spyOn(api.link, 'request').mockReturnValueOnce(throwError(() => failure));
+    } else api.failNext('CreateOneOffPayment', failure);
+    await add(form);
+
+    expect(await screen.findByText(`Couldn't add Tesco. ${why}`)).toBeInTheDocument();
+    // Still open, with what was typed
+    expect(form.getByLabelText('Name')).toHaveValue('Tesco');
+  });
+
+  it('says what it couldn’t save when editing one', async () => {
+    const { user, api, form, fill, add } = await openAdd();
+    await fill(form);
+    await add(form);
+    await user.click(screen.getByRole('radio', { name: /^One-off/ }));
+    await user.click(await screen.findByRole('button', { name: 'More actions for Tesco' }));
+    await user.click(await screen.findByRole('menuitem', { name: /^Edit/ }));
+    const dialog = within(await screen.findByRole('dialog'));
+    await user.type(dialog.getByLabelText('Name'), ' shop');
+    api.failNext('UpdateOneOffPayment', { code: 'INTERNAL_SERVER_ERROR' });
+    await user.click(dialog.getByRole('button', { name: /^Save/ }));
+
+    expect(await screen.findByText(`Couldn't save Tesco shop. ${OUR_SIDE}`)).toBeInTheDocument();
   });
 
   it('is not offered when editing one', async () => {
