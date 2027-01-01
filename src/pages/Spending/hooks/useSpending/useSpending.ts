@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PaymentCategory } from '~/graphql/generated';
 import { TABLE_SIZES, useTablePaging } from '~/hooks/useTablePaging';
 import { toIsoDate } from '~/lib/dates';
 import { ALL_CATEGORIES, categoriesUsed } from '~/lib/payments';
@@ -72,7 +73,11 @@ export const useSpending = (cycles: SpendingCycle[], today: Date) => {
     setQuery: narrow(setQuery),
     category,
     setCategory: narrow(setCategory),
-    categories: categoriesUsed(cycles.flatMap(cycle => cycle.payments)),
+    // With the one picked, even once its last payment has been moved to another
+    categories: categoriesUsed([
+      ...cycles.flatMap(cycle => cycle.payments),
+      ...(category === ALL_CATEGORIES ? [] : [{ category: category as PaymentCategory }])
+    ]),
     // From By category: lists that category's payments and goes to them, or lists them all again
     showCategory: (next: string) => {
       const off = next === category;

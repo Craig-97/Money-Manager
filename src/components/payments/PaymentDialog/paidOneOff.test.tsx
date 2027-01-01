@@ -92,6 +92,18 @@ describe('adding a one-off that has already been paid', () => {
     expect(api.db.budget?.bankBalance).toBe(1000);
   });
 
+  it('isn’t added, or taken off the balance, without a category', async () => {
+    const { user, api, form, add, sent } = await openAdd();
+    expect(form.getByRole('combobox', { name: 'Category' })).toHaveTextContent('Choose one');
+    await user.type(form.getByLabelText('Name'), 'Tesco');
+    await user.type(form.getByLabelText('Amount'), '42.50');
+    await add(form);
+
+    expect(form.getByRole('alert')).toHaveTextContent('Choose a category');
+    expect(sent()).toHaveLength(0);
+    expect(api.db.budget!.oneOffPayments.map(({ name }) => name)).not.toContain('Tesco');
+  });
+
   it('can be told not to change the balance', async () => {
     const { user, form, fill, add, sent } = await openAdd();
     await fill(form);

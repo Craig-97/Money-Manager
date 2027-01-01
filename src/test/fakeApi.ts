@@ -1630,13 +1630,15 @@ export const createFakeApi = ({
         named.some(
           (item: FakePaidPayment) =>
             item.id === payment.id ||
-            (!!item.recurringPaymentId && item.recurringPaymentId === payment.recurringPaymentId)
+            (!!item.recurringPaymentId &&
+              item.recurringPaymentId === payment.recurringPaymentId &&
+              item.type === payment.type)
         );
       for (const cycle of current.payCycles ?? []) {
         for (const payment of cycle.payments) if (isNamed(payment)) payment.category = category;
       }
-      const changedRecurringPayments = current.recurringPayments.filter(({ id }) =>
-        named.some((item: FakePaidPayment) => item.recurringPaymentId === id)
+      const changedRecurringPayments = current.recurringPayments.filter(({ id, type }) =>
+        named.some((item: FakePaidPayment) => item.recurringPaymentId === id && item.type === type)
       );
       // A paid one-off's id here is its own, and which date
       const changedOneOffPayments = current.oneOffPayments.filter(({ id }) =>

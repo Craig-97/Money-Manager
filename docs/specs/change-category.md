@@ -51,7 +51,7 @@ does the same to its past ones on Spending.
 
 **Adding a payment.** Category starts as "Choose one" for one-offs and recurring payments, in the
 app and in setup. Adding without one shows "Choose a category" under the field and saves nothing.
-Still filled in: a debt is Finances, a suggestion in setup has its own, and a payment into savings
+Still filled in: a debt is Finances (cleared again if it turns out not to be one), a suggestion in setup has its own, and a payment into savings
 opened from that account is Savings. Switching between Expense and Income clears a category that
 doesn't suit the new type. Editing is unchanged.
 

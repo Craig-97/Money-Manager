@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import { PaymentCategory } from '~/graphql/generated';
 import { apiDateFromToday as fromToday } from '~/test/dates';
@@ -7,7 +7,15 @@ import { holdCalls } from '~/test/holdCalls';
 import { renderApp } from '~/test/renderApp';
 import { resetViewport, setViewportWidth } from '~/test/viewport';
 
-afterEach(resetViewport);
+// Mid-cycle, as the payday prompt would cover the Dashboard just after a payday. Only Date is faked.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-10-15T09:00:00'));
+});
+afterEach(() => {
+  vi.useRealTimers();
+  resetViewport();
+});
 
 const paid = (
   id: string,
@@ -155,6 +163,7 @@ describe('changing a past payment’s category', () => {
 
     await pick(await openFor('Chinese'), 'Eating out');
     await screen.findByText('Chinese moved to Eating out');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await user.click(screen.getAllByRole('link', { name: 'Dashboard' })[0]);
     await user.click(await screen.findByRole('radio', { name: /^One-off/ }));
 
@@ -218,6 +227,69 @@ describe('changing a past payment’s category', () => {
 
     expect(await screen.findByText('Gym moved to Personal care')).toBeInTheDocument();
     expect(api.callsTo('UpdatePaidCategory')).toHaveLength(1);
+  });
+
+  it('leaves the list it was narrowed to, which then says it’s empty', async () => {
+    const { user, openFor, pick } = await open();
+    await user.click(screen.getByRole('button', { name: /^General/ }));
+    const filter = screen.getByRole('combobox', { name: 'Category' });
+    expect(filter).toHaveTextContent('General');
+
+    await pick(await openFor('Gym'), 'Personal care');
+    await screen.findByText('Gym moved to Personal care');
+
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Gym' })).not.toBeInTheDocument()
+    );
+    expect(screen.getAllByRole('button', { name: 'Pizza Hut' })).toHaveLength(2);
+    expect(filter).toHaveTextContent('General');
+  });
+
+  it('still says what it’s narrowed to once nothing has that category', async () => {
+    const only = budget();
+    only.oneOffPayments = [];
+    only.payCycles![0].payments = only.payCycles![0].payments.filter(({ name }) => name === 'Gym');
+    only.payCycles![1].payments = [];
+    const { user, openFor, pick } = await open(createFakeApi({ budget: only }));
+    await user.click(screen.getByRole('button', { name: /^General/ }));
+
+    await pick(await openFor('Gym'), 'Personal care');
+    await screen.findByText('Gym moved to Personal care');
+
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Gym' })).not.toBeInTheDocument()
+    );
+    const filter = screen.getByRole('combobox', { name: 'Category' });
+    expect(filter).toHaveTextContent('General');
+  });
+
+  it('works by keyboard', async () => {
+    const { user, api, openFor } = await open();
+    screen.getByRole('button', { name: 'Gym' }).focus();
+    await user.keyboard('{Enter}');
+    const dialog = await screen.findByRole('dialog', { name: 'Change category' });
+
+    within(dialog).getByRole('button', { name: 'Personal care' }).focus();
+    await user.keyboard('{Enter}');
+    await screen.findByText('Gym moved to Personal care');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    // Escape changes nothing
+    await openFor('Gym');
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(api.callsTo('UpdatePaidCategory')).toHaveLength(1);
+  });
+
+  it('changes one whose amount was never recorded', async () => {
+    const unknown = budget();
+    unknown.payCycles![0].payments.push(paid('lost', { day: -2, name: 'Lost', amount: null }));
+    const { openFor, pick, saved } = await open(createFakeApi({ budget: unknown }));
+
+    await pick(await openFor('Lost'), 'Bills');
+
+    expect(await screen.findByText('Lost moved to Bills')).toBeInTheDocument();
+    expect(saved()).toMatchObject({ lost: 'BILLS' });
   });
 
   it('opens from a payment on a phone', async () => {

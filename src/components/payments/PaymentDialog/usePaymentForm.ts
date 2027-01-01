@@ -197,6 +197,10 @@ export const usePaymentForm = ({
         next.type = 'EXPENSE';
         if (!current.category) next.category = 'FINANCES';
       }
+      // Not a debt after all: that wasn't picked, so it's asked for again
+      if (key === 'tracked' && !value && current.tracked && !payment) {
+        if (current.category === 'FINANCES') next.category = '';
+      }
       // Money in and out have their own categories, so one that doesn't suit the new type goes
       if (key === 'type' && next.category && !categoriesFor(next.type).includes(next.category)) {
         next.category = '';

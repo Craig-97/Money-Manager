@@ -54,7 +54,7 @@ export const PaidTable = ({ spending }: { spending: Spending }) => {
                       type="button"
                       aria-haspopup="dialog"
                       onClick={() => changeCategory.openFor(payment)}
-                      className="block cursor-pointer rounded-lg text-left text-[15px] font-bold [overflow-wrap:anywhere] hover:text-accent-text hover:underline hover:underline-offset-3">
+                      className="-my-[11px] block max-w-full cursor-pointer rounded-lg py-[11px] text-left text-[15px] leading-[22px] font-bold [overflow-wrap:anywhere] hover:text-accent-text hover:underline hover:underline-offset-3">
                       {payment.name}
                     </button>
                     <PaidDetail payment={payment} hasColumns={hasColumns} />
@@ -69,7 +69,7 @@ export const PaidTable = ({ spending }: { spending: Spending }) => {
                     aria-haspopup="dialog"
                     aria-label={`Change category for ${payment.name}, ${categoryLabel(payment.category)}`}
                     onClick={() => changeCategory.openFor(payment)}
-                    className="-ml-3 inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-transparent px-3 text-sm font-medium text-muted transition-colors hover:border-border-strong hover:bg-surface hover:text-text">
+                    className="-ml-2.5 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-transparent px-2.5 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:border-border-strong hover:bg-surface hover:text-text">
                     {categoryLabel(payment.category)}
                     <ChevronDown size={15} className="shrink-0" aria-hidden="true" />
                   </button>

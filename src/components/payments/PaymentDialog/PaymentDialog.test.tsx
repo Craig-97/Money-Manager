@@ -91,6 +91,20 @@ describe('choosing a category', () => {
     expect(field).toHaveTextContent('Gifts');
   });
 
+  it('is Finances for a debt, and asked for again when it isn’t one after all', async () => {
+    const { user, dialog } = await openAdd();
+    const field = () => within(dialog).getByRole('combobox', { name: 'Category' });
+    await user.click(within(dialog).getByRole('radio', { name: 'Debt' }));
+    expect(field()).toHaveTextContent('Finances');
+    await user.click(within(dialog).getByRole('radio', { name: 'Payment' }));
+    expect(field()).toHaveTextContent('Choose one');
+
+    await chooseCategory(user, { dialog, category: 'Bills' });
+    await user.click(within(dialog).getByRole('radio', { name: 'Debt' }));
+    await user.click(within(dialog).getByRole('radio', { name: 'Payment' }));
+    expect(field()).toHaveTextContent('Bills');
+  });
+
   it('asks for one before adding', async () => {
     const { user, dialog, api } = await openAdd();
     await user.type(within(dialog).getByLabelText('Name'), 'Netflix');
