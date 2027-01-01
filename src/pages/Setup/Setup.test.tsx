@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
+import { chooseCategory } from '~/test/chooseCategory';
 import { createFakeApi, freshBudget } from '~/test/fakeApi';
 import { findPageHeading } from '~/test/queries';
 import { renderApp } from '~/test/renderApp';
@@ -123,6 +124,7 @@ describe('setup', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Add recurring payment' });
     await user.type(within(dialog).getByLabelText('Name'), 'ISA top-up');
     await user.type(within(dialog).getByLabelText('Amount'), '250');
+    await chooseCategory(user, { dialog, category: 'Savings' });
     await user.click(within(dialog).getByRole('radio', { name: 'Move money' }));
     await user.click(within(dialog).getByRole('button', { name: 'Add payment' }));
     expect(await screen.findByRole('button', { name: 'Edit ISA top-up' })).toHaveTextContent(
@@ -223,6 +225,7 @@ describe('setup', () => {
       if (income) await user.click(within(dialog).getByRole('button', { name: 'Income' }));
       await user.type(within(dialog).getByLabelText('Name'), name);
       await user.type(within(dialog).getByLabelText('Amount'), '100');
+      await chooseCategory(user, { dialog, category: 'Gifts' });
       await user.click(within(dialog).getByLabelText('Due date'));
       await user.click(await screen.findByRole('button', { name: /next month/i }));
       await user.click(await screen.findByRole('button', { name: 'Friday, 20 November 2026' }));
@@ -240,6 +243,36 @@ describe('setup', () => {
       screen.getByRole('heading', { name: 'Coming up · 0 due this cycle · 2 after payday' })
     ).toBeInTheDocument();
     expect(screen.getByText(/This includes one-offs after payday\./)).toBeInTheDocument();
+  });
+
+  it('asks for a category before adding a payment, but has a suggestion’s own', async () => {
+    const { user } = renderSetup();
+    await user.type(await screen.findByLabelText('Take-home pay per month'), '3600');
+    await cont(user);
+    await user.type(await screen.findByLabelText('Balance now'), '1000');
+    await cont(user);
+
+    await user.click(await screen.findByRole('button', { name: 'Netflix' }));
+    const suggested = await screen.findByRole('dialog', { name: 'Add recurring payment' });
+    expect(within(suggested).getByRole('combobox', { name: 'Category' })).toHaveTextContent(
+      'Subscriptions'
+    );
+    await user.keyboard('{Escape}');
+
+    const refuses = async (title: string) => {
+      const dialog = await screen.findByRole('dialog', { name: title });
+      await user.type(within(dialog).getByLabelText('Name'), 'Mystery');
+      await user.type(within(dialog).getByLabelText('Amount'), '10');
+      await user.click(within(dialog).getByRole('button', { name: 'Add payment' }));
+      expect(within(dialog).getByText('Choose a category')).toBeInTheDocument();
+      await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+      expect(screen.queryByText('Mystery')).not.toBeInTheDocument();
+    };
+    await user.click(await screen.findByRole('button', { name: 'Add custom payment' }));
+    await refuses('Add recurring payment');
+    await cont(user);
+    await user.click(await screen.findByRole('button', { name: 'Add a one-off payment' }));
+    await refuses('Add one-off payment');
   });
 
   it('opens the dashboard when setup was finished on another device', async () => {

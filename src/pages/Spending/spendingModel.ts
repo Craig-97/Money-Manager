@@ -291,6 +291,22 @@ export const listPayments = (
     : cycles[index].payments
   ).filter(payment => matchesFilters(payment, filters));
 
+/* The other one-offs, in any cycle, with a one-off's name, type and category */
+export const sameOneOffs = (cycles: readonly SpendingCycle[], payment: PaidPayment) => {
+  const nameOf = ({ name }: PaidPayment) => name.trim().toLowerCase();
+  if (payment.kind === 'recurring') return [];
+  return cycles
+    .flatMap(cycle => cycle.payments)
+    .filter(
+      other =>
+        other.id !== payment.id &&
+        other.kind === 'oneOff' &&
+        other.type === payment.type &&
+        other.category === payment.category &&
+        nameOf(other) === nameOf(payment)
+    );
+};
+
 /* "31 Dec – 28 Jan", with the year once that could be taken for this year's */
 export const rangeText = ({ start, end }: Pick<SpendingCycle, 'start' | 'end'>, today: Date) => {
   const range = `${formatDayMonth(start)} – ${formatDayMonth(end)}`;

@@ -1,0 +1,21 @@
+fragment PayCycleFields on PayCycle {
+  start
+  end
+  recordedFrom
+  payments {
+    id
+    kind
+    recurringPaymentId
+    name
+    category
+    type
+    date
+    amount
+    estimated
+    frequency
+    iconUrl
+    account
+    keptOut
+    paysInto
+  }
+}

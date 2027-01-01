@@ -801,6 +801,7 @@ describe("an account's view", () => {
     await user.click(within(view).getByRole('button', { name: 'Move money into Cash ISA' }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Add recurring payment' });
+    expect(within(dialog).getByRole('combobox', { name: 'Category' })).toHaveTextContent('Savings');
     expect(within(dialog).getByRole('radio', { name: 'Move money' })).toBeChecked();
     expect(within(dialog).getByRole('combobox', { name: 'Into' })).toHaveTextContent('Cash ISA');
   });

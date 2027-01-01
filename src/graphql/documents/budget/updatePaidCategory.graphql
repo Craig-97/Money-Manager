@@ -1,0 +1,20 @@
+# Any payment on the Spending page, from any cycle. The pay cycles come back whole, as a recurring
+# payment changes in all of them.
+mutation UpdatePaidCategory($ids: [ID!]!, $category: PaymentCategory!) {
+  updatePaidCategory(ids: $ids, category: $category) {
+    budget {
+      id
+      payCycles {
+        ...PayCycleFields
+      }
+    }
+    changedRecurringPayments {
+      id
+      category
+    }
+    changedOneOffPayments {
+      id
+      category
+    }
+  }
+}

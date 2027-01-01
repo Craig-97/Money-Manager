@@ -653,7 +653,10 @@ const SPENDING_CYCLES: PaidRow[][] = [
     [9, 'Shell', 'TRANSPORT', 55.4],
     [13, 'Christmas dinner out', 'EATING_OUT', 71.2],
     [19, 'Train to York', 'TRANSPORT', 92.6],
-    [22, 'Panto tickets', 'ENTERTAINMENT', 56]
+    [22, 'Panto tickets', 'ENTERTAINMENT', 56],
+    [20, 'Pizza Hut', 'GENERAL', 18.9],
+    [8, 'Pizza Hut', 'GENERAL', 24.1],
+    [6, 'Parking', 'GENERAL', 3]
   ],
   [
     ...regularPayments(96.4),
@@ -667,7 +670,10 @@ const SPENDING_CYCLES: PaidRow[][] = [
     [12, 'Zara refund', 'SHOPPING', 18, { type: 'INCOME' }],
     [10, 'Mum’s birthday', 'GIFTS', 35],
     [10, 'Cinema', 'ENTERTAINMENT', 24],
-    [7, 'Boots', 'PERSONAL_CARE', 12.6]
+    [7, 'Boots', 'PERSONAL_CARE', 12.6],
+    [14, 'Pizza Hut', 'GENERAL', 21.4],
+    [13, 'Parking', 'GENERAL', 2.5],
+    [13, 'Corner shop', 'GENERAL', 9.2]
   ]
 ];
 

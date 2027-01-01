@@ -66,10 +66,11 @@ import {
 export type { Ends, PaymentRole } from './paymentFormValues';
 export type { DraftPayment } from './paymentRequest';
 
-type TouchedField = 'name' | 'amount' | 'balance' | 'apr' | 'started' | 'logo';
+type TouchedField = 'name' | 'amount' | 'category' | 'balance' | 'apr' | 'started' | 'logo';
 const UNTOUCHED: Record<TouchedField, boolean> = {
   name: false,
   amount: false,
+  category: false,
   balance: false,
   apr: false,
   started: false,
@@ -123,7 +124,7 @@ export const usePaymentForm = ({
   const canBePaid = kind === 'oneOff' && !payment && !draft;
   const startValues = () => {
     const values = {
-      ...initialValues({ kind, payment, today, asDebt }),
+      ...initialValues({ payment, today, asDebt }),
       paid: canBePaid,
       ...(payment || !start ? {} : start)
     };
@@ -191,14 +192,18 @@ export const usePaymentForm = ({
       if (key === 'ends' && value === 'renew' && !current.renewal) {
         next.renewal = iso(addYear(today));
       }
-      // A debt is always money out. A new one still on the default category belongs in Finances.
+      // A debt is always money out. One with no category chosen yet belongs in Finances.
       if (key === 'tracked' && value) {
         next.type = 'EXPENSE';
-        if (!payment && current.category === 'SUBSCRIPTIONS') next.category = 'FINANCES';
+        if (!current.category) next.category = 'FINANCES';
       }
-      // Money in and out have their own categories, so one that doesn't suit the new type moves
-      if (key === 'type' && !categoriesFor(next.type).includes(next.category)) {
-        next.category = next.type === 'INCOME' ? 'INCOME' : 'GENERAL';
+      // Not a debt after all: that wasn't picked, so it's asked for again
+      if (key === 'tracked' && !value && current.tracked && !payment) {
+        if (current.category === 'FINANCES') next.category = '';
+      }
+      // Money in and out have their own categories, so one that doesn't suit the new type goes
+      if (key === 'type' && next.category && !categoriesFor(next.type).includes(next.category)) {
+        next.category = '';
       }
       return next;
     });
@@ -220,6 +225,7 @@ export const usePaymentForm = ({
   const renewal = parseIsoDate(values.renewal);
   const ending = recurringEnding(values);
   const { ends } = ending;
+  const { category } = values;
   const nameOk = values.name.trim().length > 0;
   const amountOk = amount !== null && amount > 0;
   const endBad = ends === 'stop' && !!first && !!end && end < first;
@@ -260,6 +266,7 @@ export const usePaymentForm = ({
   const errors = {
     name: nameTaken ?? (touched.name && !nameOk ? 'Enter a name' : undefined),
     amount: touched.amount && !amountOk ? amountProblem(values.amount) : undefined,
+    category: touched.category && !category ? 'Choose a category' : undefined,
     end: endBad ? 'Choose a date on or after the first payment' : undefined,
     renewal: renewalBad ? 'Choose a date after the first payment' : undefined,
     balance: touched.balance && !balanceOk ? 'Enter what you owe now' : undefined,
@@ -301,10 +308,11 @@ export const usePaymentForm = ({
   };
 
   const save = async () => {
-    if (!nameOk || !amountOk || !datesOk || !debtOk || !logoOk) {
+    if (!nameOk || !amountOk || !category || !datesOk || !debtOk || !logoOk) {
       setTouched({
         name: true,
         amount: true,
+        category: true,
         balance: true,
         apr: true,
         started: true,
@@ -314,12 +322,12 @@ export const usePaymentForm = ({
     }
     const name = values.name.trim();
     // Editing without changing anything just closes
-    const before = payment ? initialValues({ kind, payment, today, asDebt }) : null;
+    const before = payment ? initialValues({ payment, today, asDebt }) : null;
     if (before && isUnchanged(values, { before, accounts })) {
       onSaved();
       return;
     }
-    const source: RequestSource = { values, accounts, amount: amount!, iconUrl };
+    const source: RequestSource = { values, accounts, amount: amount!, category, iconUrl };
     if (draft) {
       const taken = draft(draftPayment(kind, source));
       if (taken) setNameTaken(taken);
@@ -433,6 +441,7 @@ export const usePaymentForm = ({
     setRole,
     touch: (field: TouchedField) => setTouched(current => ({ ...current, [field]: true })),
     errors,
+    // A category still to choose doesn't stop it: saving says so, as nothing else would
     canSave: nameOk && amountOk && datesOk && debtOk && !nameTaken,
     // Setup doesn't ask for a logo; it's added from Edit later
     showLogo: !draft,
@@ -451,7 +460,7 @@ export const usePaymentForm = ({
     showSummary:
       !payment ||
       values.tracked ||
-      !sameSchedule(values, initialValues({ kind, payment, today, asDebt })),
+      !sameSchedule(values, initialValues({ payment, today, asDebt })),
     // When a date on a weekend or bank holiday goes out: offered for recurring payments, saying
     // what the budget's choice is, and what it does to the next such date
     nonWorkingDay:

@@ -64,6 +64,17 @@ export const categoriesFor = (type: PaymentType) =>
     ? PAYMENT_CATEGORIES.filter(category => INCOME_CATEGORIES.includes(category))
     : PAYMENT_CATEGORIES.filter(category => category !== 'INCOME');
 
+/*
+ * Those categories to choose from. One a payment already has stays on offer, even if it doesn't
+ * suit the type, so editing the payment doesn't lose it.
+ */
+export const categoryOptions = (type: PaymentType, current: PaymentCategory | '') => {
+  const categories = categoriesFor(type);
+  return (!current || categories.includes(current) ? categories : [current, ...categories]).map(
+    value => ({ value, label: categoryLabel(value) })
+  );
+};
+
 /* 1 -> "1st", 22 -> "22nd" */
 /*
  * How a recurring payment repeats: "Monthly on the 2nd", "Every other Friday". The lower-case

@@ -12,7 +12,7 @@ import { CategoriesTile } from '../categories';
 import { OverTimeTile } from '../chart';
 import { CycleStepper } from '../CycleStepper';
 import { KeyFigures, MobileHero } from '../figures';
-import { MobilePaidList, PaidTable } from '../payments';
+import { ChangeCategoryDialog, MobilePaidList, PaidTable } from '../payments';
 
 interface SpendingContentProps {
   // Oldest first, ending with the current one
@@ -81,6 +81,7 @@ export const SpendingContent = ({ cycles, today }: SpendingContentProps) => {
           <MobilePaidList spending={spending} />
         </section>
       )}
+      <ChangeCategoryDialog change={spending.changeCategory} today={today} />
     </>
   );
 };

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
+import { chooseCategory } from '~/test/chooseCategory';
 import { apiDate } from '~/test/dates';
 import { holdExitAnimations } from '~/test/exitAnimation';
 import {
@@ -62,7 +63,7 @@ describe('choosing a category', () => {
     const { user, dialog } = await openAdd();
 
     expect(within(dialog).getByRole('combobox', { name: 'Category' })).toHaveTextContent(
-      'Subscriptions'
+      'Choose one'
     );
     const names = await offered(user, dialog);
     expect(names).toContain('Eating out');
@@ -70,17 +71,58 @@ describe('choosing a category', () => {
     expect(names).not.toContain('Income');
   });
 
-  it('offers only the categories for money in, moving to Income', async () => {
+  it('offers only the categories for money in, clearing one that isn’t', async () => {
     const { user, dialog } = await openAdd();
+    const field = within(dialog).getByRole('combobox', { name: 'Category' });
+    await chooseCategory(user, { dialog, category: 'Groceries' });
     await user.click(within(dialog).getByRole('button', { name: 'Income' }));
 
-    expect(within(dialog).getByRole('combobox', { name: 'Category' })).toHaveTextContent('Income');
+    expect(field).toHaveTextContent('Choose one');
     expect(await offered(user, dialog)).toEqual([
       'Expenses',
       'General',
       'Gifts',
       'Income',
       'Transfers'
+    ]);
+    // One that suits both stays
+    await chooseCategory(user, { dialog, category: 'Gifts' });
+    await user.click(within(dialog).getByRole('button', { name: 'Expense' }));
+    expect(field).toHaveTextContent('Gifts');
+  });
+
+  it('is Finances for a debt, and asked for again when it isn’t one after all', async () => {
+    const { user, dialog } = await openAdd();
+    const field = () => within(dialog).getByRole('combobox', { name: 'Category' });
+    await user.click(within(dialog).getByRole('radio', { name: 'Debt' }));
+    expect(field()).toHaveTextContent('Finances');
+    await user.click(within(dialog).getByRole('radio', { name: 'Payment' }));
+    expect(field()).toHaveTextContent('Choose one');
+
+    await chooseCategory(user, { dialog, category: 'Bills' });
+    await user.click(within(dialog).getByRole('radio', { name: 'Debt' }));
+    await user.click(within(dialog).getByRole('radio', { name: 'Payment' }));
+    expect(field()).toHaveTextContent('Bills');
+  });
+
+  it('asks for one before adding', async () => {
+    const { user, dialog, api } = await openAdd();
+    await user.type(within(dialog).getByLabelText('Name'), 'Netflix');
+    await user.type(within(dialog).getByLabelText('Amount'), '9.99');
+    await user.click(within(dialog).getByRole('button', { name: 'Add payment' }));
+
+    const field = within(dialog).getByRole('combobox', { name: 'Category' });
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('Choose a category');
+    expect(field).toBeInvalid();
+    expect(field).toHaveAccessibleDescription('Choose a category');
+    expect(api.callsTo('CreateRecurringPayment')).toHaveLength(0);
+
+    await chooseCategory(user, { dialog, category: 'Subscriptions' });
+    expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Add payment' }));
+    expect(await screen.findByText('Added Netflix')).toBeInTheDocument();
+    expect(api.callsTo('CreateRecurringPayment')).toEqual([
+      { input: expect.objectContaining({ category: 'SUBSCRIPTIONS' }) }
     ]);
   });
 });
@@ -463,6 +505,7 @@ describe('paying into savings', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Add recurring payment' });
     await user.type(within(dialog).getByLabelText('Name'), 'ISA top-up');
     await user.type(within(dialog).getByLabelText('Amount'), '250');
+    await chooseCategory(user, { dialog, category: 'Savings' });
     await user.click(within(dialog).getByRole('radio', { name: 'Move money' }));
 
     // Not a debt as well
@@ -545,6 +588,7 @@ describe('several accounts to spend from', () => {
     const { user, api, dialog } = await openAdd();
     await user.type(within(dialog).getByLabelText('Name'), 'Energy');
     await user.type(within(dialog).getByLabelText('Amount'), '120');
+    await chooseCategory(user, { dialog, category: 'Bills' });
     const more = within(dialog).getByRole('button', { name: /More options/ });
     expect(more).toHaveTextContent('From Current account · remind 1 day before');
     expect(within(dialog).queryByRole('combobox', { name: 'From' })).not.toBeInTheDocument();

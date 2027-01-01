@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PaymentCategory } from '~/graphql/generated';
 import { TABLE_SIZES, useTablePaging } from '~/hooks/useTablePaging';
 import { toIsoDate } from '~/lib/dates';
 import { ALL_CATEGORIES, categoriesUsed } from '~/lib/payments';
@@ -10,6 +11,7 @@ import {
   SpendingCycle,
   sum
 } from '../../spendingModel';
+import { useChangeCategory } from '../useChangeCategory';
 
 // The payments' heading, and on a phone the search above them: picking a category scrolls there
 export const PAYMENTS_HEADING_ID = 'spending-payments-title';
@@ -31,6 +33,8 @@ export const useSpending = (cycles: SpendingCycle[], today: Date) => {
   const index = found < 0 ? cycles.length - 1 : found;
   const listed = listPayments(cycles, { index, scope, query, category });
   const table = useTablePaging(listed, { sizes: TABLE_SIZES, headingId: PAYMENTS_HEADING_ID });
+
+  const changeCategory = useChangeCategory(cycles);
 
   const firstPage = () => {
     table.reset();
@@ -56,6 +60,8 @@ export const useSpending = (cycles: SpendingCycle[], today: Date) => {
   return {
     ...cycleSpending(cycles, { index, today }),
     today,
+    // Change category, for any payment listed
+    changeCategory,
     // Nothing paid in any cycle yet
     isEmpty: cycles.every(cycle => !cycle.payments.length),
     isLastCycle: index === cycles.length - 2,
@@ -67,7 +73,11 @@ export const useSpending = (cycles: SpendingCycle[], today: Date) => {
     setQuery: narrow(setQuery),
     category,
     setCategory: narrow(setCategory),
-    categories: categoriesUsed(cycles.flatMap(cycle => cycle.payments)),
+    // With the one picked, even once its last payment has been moved to another
+    categories: categoriesUsed([
+      ...cycles.flatMap(cycle => cycle.payments),
+      ...(category === ALL_CATEGORIES ? [] : [{ category: category as PaymentCategory }])
+    ]),
     // From By category: lists that category's payments and goes to them, or lists them all again
     showCategory: (next: string) => {
       const off = next === category;
