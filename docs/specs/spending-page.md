@@ -272,5 +272,5 @@ None left.
   the holidays can't be loaded, no longer starts a second cycle on its usual date. Deleting an account
   kept out of free to spend marks its past payments (`keptOut`), so they don't turn into spending.
 - 2027-01-01: Craig agreed to show each category once in the payments table, as the Dashboard does: in
-  its own column, with the line under the name kept for what the columns don't say. The line has the
+  its own column, with the line under the name kept for what the columns don't say. It has the
   category on phones and below 1200px, where that column is dropped.

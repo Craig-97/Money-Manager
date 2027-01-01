@@ -10,7 +10,7 @@ interface PaidDetailProps {
 
 /*
  * The line under a payment's name: where it went ("Into Cash ISA") or its category, then anything
- * else worth knowing, as "Subscriptions · Yearly". Nothing when the columns say it all.
+ * else worth knowing, as "Subscriptions · Annually". Nothing when the columns say it all.
  */
 export const PaidDetail = ({ payment, hasColumns = false }: PaidDetailProps) => {
   const details = [
