@@ -26,7 +26,7 @@ interface AccountRowProps {
 
 /*
  * Desktop: one account. Its name opens its view; the switch counts it in free to spend, which
- * where pay lands always is. How old the balance is sits under the name below 1101px.
+ * where pay lands always is. How old the balance is sits under the name below 1200px.
  */
 export const AccountRow = ({ account, today, several, belowFrom, onCounts }: AccountRowProps) => {
   const openView = useAccountViewStore(s => s.openFor);
