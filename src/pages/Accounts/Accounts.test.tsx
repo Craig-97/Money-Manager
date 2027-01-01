@@ -394,6 +394,8 @@ describe('several accounts to spend from', () => {
           id: 'top-up',
           name: 'Joint bills top-up',
           amount: 600,
+          // Before energy on the 9th
+          firstPaymentDate: apiDate('2026-01-05'),
           account: CURRENT_ACCOUNT_ID,
           paysInto: 'joint'
         }
@@ -405,6 +407,10 @@ describe('several accounts to spend from', () => {
 
     expect(screen.getByRole('button', { name: /Joint bills.*Balance/ })).toHaveTextContent(
       'Balance£2,105.00+Comes in£600.00−Goes out£120.00=Left at payday£2,585.00'
+    );
+    // The top-up comes before energy goes out, so it's never lower than it is now
+    expect(screen.getByRole('button', { name: /Joint bills.*Balance/ })).toHaveTextContent(
+      'Lowest point £2,105.00 today'
     );
     expect(screen.getByRole('button', { name: /Holiday spending/ })).not.toHaveTextContent(
       'Comes in'
