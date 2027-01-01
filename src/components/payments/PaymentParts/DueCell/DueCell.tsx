@@ -1,10 +1,14 @@
+import { cn } from '~/lib/cn';
 import { DueInfo } from '~/lib/payments';
 import { MovedTag } from '../MovedTag';
 import { greenTagClasses, redTagClasses } from '../tagClasses';
 
+// The line under the date or tag. Moved from sits at its end, and wraps under it in a narrow column
+const lineClasses = 'flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-medium text-muted';
+
 /*
  * When it's due: a tag for today, overdue or paid, otherwise the date and how far off it is. A
- * date moved off a weekend or bank holiday says so underneath.
+ * date moved off a weekend or bank holiday says so on the line underneath.
  */
 export const DueCell = ({ due }: { due: DueInfo }) => {
   const moved = due.moved ? <MovedTag moved={due.moved} /> : null;
@@ -25,16 +29,20 @@ export const DueCell = ({ due }: { due: DueInfo }) => {
         <span className={due.state === 'paid' ? greenTagClasses : redTagClasses}>
           {due.state === 'paid' ? 'Paid' : 'Overdue'}
         </span>
-        <span className="text-xs font-medium text-muted">{due.label}</span>
-        {moved}
+        <span className={lineClasses}>
+          {due.label}
+          {moved}
+        </span>
       </div>
     );
   }
   return (
     <div>
       <p className="text-sm font-semibold">{due.label}</p>
-      <p className="mt-0.5 text-xs font-medium text-muted">{due.detail}</p>
-      {moved ? <div className="mt-1">{moved}</div> : null}
+      <div className={cn(lineClasses, 'mt-0.5')}>
+        {due.detail}
+        {moved}
+      </div>
     </div>
   );
 };

@@ -42,7 +42,7 @@ export const PayoffPlanTile = ({ debts, plan }: { debts: Debts; plan: PayoffPlan
           <ExtraChoices extra={plan.extra} onChange={plan.setExtra} />
           <StrategyNote strategy={plan.strategy} />
           <div>
-            <h3 className="mb-1 text-[13px] font-bold text-muted">Order</h3>
+            <h3 className="mb-1 text-[13px] font-bold text-muted">Order they&rsquo;re cleared</h3>
             <PayoffOrder plan={plan} />
           </div>
         </div>

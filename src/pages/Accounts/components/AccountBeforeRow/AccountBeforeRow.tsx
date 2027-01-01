@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import { AccountIcon } from '~/components/accounts';
 import { AccountBeforePayday, goesBelowZero } from '~/lib/accounts';
 import { cn } from '~/lib/cn';
-import { formatShortDate } from '~/lib/dates';
+import { formatShortDate, isSameDay } from '~/lib/dates';
 import { formatBalance } from '~/lib/format';
 import { AccountBeforeSum } from '../AccountBeforeSum';
 import { BeforePaydayPayment } from '../BeforePaydayPayment';
@@ -16,7 +16,7 @@ interface AccountBeforeRowProps {
   several: boolean;
   // In the desktop card, where a heading sits above the first account
   isDesktop: boolean;
-  // The sum runs across the row, which needs a wide screen; otherwise the amounts sit in three
+  // The sum runs across the row, which needs a wide screen; otherwise the amounts sit in
   // boxes under the name, as on a phone
   across: boolean;
 }
@@ -51,7 +51,7 @@ export const AccountBeforeRow = ({
     if (!lowest) return 'Nothing goes out before payday';
     return below
       ? `Goes below £0 on ${formatShortDate(lowest.date, today)} (${formatBalance(lowest.amount)})`
-      : `Lowest point ${formatBalance(lowest.amount)} on ${formatShortDate(lowest.date, today)}`;
+      : `Lowest point ${formatBalance(lowest.amount)} ${isSameDay(lowest.date, today) ? 'today' : `on ${formatShortDate(lowest.date, today)}`}`;
   };
   const lowestText = lowestTextOf();
   const icon = <AccountIcon account={account} />;

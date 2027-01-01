@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { addDays } from '../dates';
 import { PayCycle } from '../payday';
 import { OneOffPayment, RecurringPayment } from '../payments';
 import {
@@ -206,5 +207,21 @@ describe('before payday by account', () => {
     expect(rowOf('holiday').lowest).toEqual({ amount: -40, date: day('2026-10-23') });
     expect(goesBelowZero(rowOf('holiday'))).toBe(true);
     expect(goesBelowZero(rowOf('joint'))).toBe(false);
+  });
+
+  it('counts today’s balance as the lowest point when money comes in first', () => {
+    // £8,650 today, then £250 more
+    expect(rowOf('isa').lowest).toEqual({ amount: 8650, date: TODAY });
+  });
+
+  it('never puts the lowest point in the past, for a payment that’s overdue', () => {
+    const [row] = beforePaydayByAccount([holiday], {
+      payments: [
+        oneOff({ id: 'Overdue', amount: 220, dueDate: addDays(TODAY, -1), account: 'holiday' })
+      ],
+      cycle,
+      today: TODAY
+    });
+    expect(row.lowest).toEqual({ amount: -40, date: TODAY });
   });
 });

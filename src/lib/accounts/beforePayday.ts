@@ -29,7 +29,8 @@ export interface AccountBeforePayday {
   goesOut: number;
   comesIn: number;
   left: number;
-  // The lowest the balance gets before payday, and when; null with nothing to come
+  // The lowest the balance gets from today to payday, and when; null with nothing to come. It's
+  // today's balance when what comes in keeps it above that.
   lowest: { amount: number; date: Date } | null;
   // Money moving on payday itself, which counts in the next cycle
   onPayday: Movement[];
@@ -83,10 +84,12 @@ export const beforePaydayByAccount = (
       .get(account.id)!
       .toSorted((a, b) => a.date.getTime() - b.date.getTime());
     let running = account.balance;
-    let lowest: AccountBeforePayday['lowest'] = null;
+    let lowest = { amount: account.balance, date: today };
     for (const item of movements) {
       running = roundPence(running + item.amount);
-      if (!lowest || running < lowest.amount) lowest = { amount: running, date: item.date };
+      // One still to pay from before today comes off today at the earliest
+      if (running < lowest.amount)
+        lowest = { amount: running, date: item.date < today ? today : item.date };
     }
     const sum = (sign: 1 | -1) =>
       roundPence(
@@ -100,7 +103,7 @@ export const beforePaydayByAccount = (
       goesOut: sum(-1),
       comesIn: sum(1),
       left: running,
-      lowest,
+      lowest: movements.length ? lowest : null,
       onPayday: onPayday.get(account.id)!
     };
   });

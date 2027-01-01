@@ -2,7 +2,7 @@ import { PayoffPlan } from '../../hooks';
 
 /* The debts in the order the plan clears them, with when */
 export const PayoffOrder = ({ plan }: { plan: PayoffPlan }) => (
-  <ol className="flex flex-col gap-1">
+  <ol aria-label="Order they’re cleared" className="flex flex-col gap-1">
     {plan.figures.order.map((item, index) => (
       <li key={item.id} className="flex min-h-11 items-center gap-3">
         <span

@@ -33,6 +33,13 @@ export const useAccounts = (budget: Budget) => {
   const countedRows = spendingRows.filter(row => row.account.counts);
   const now = roundPence(countedRows.reduce((sum, row) => sum + row.account.balance, 0));
   const left = roundPence(countedRows.reduce((sum, row) => sum + row.left, 0));
+  // Money moving between these accounts neither comes in nor goes out of them
+  const comesIn = roundPence(
+    countedRows
+      .flatMap(row => row.movements)
+      .filter(item => item.amount > 0 && !countedRows.some(row => row.account === item.other))
+      .reduce((sum, item) => sum + item.amount, 0)
+  );
   const paidInto = paidIntoAccountOf(accounts);
 
   return {
@@ -52,7 +59,8 @@ export const useAccounts = (budget: Budget) => {
       savings: savingsRows,
       now,
       left,
-      goesOut: roundPence(now - left),
+      comesIn,
+      goesOut: roundPence(now + comesIn - left),
       monthlyIncome: budget.monthlyIncome,
       // Money moving on payday itself, into or out of the spending accounts
       onPayday: spendingRows.flatMap(row =>

@@ -19,7 +19,7 @@ export const TableRow = ({ columns, selected = false, className, children }: Tab
     className={cn(
       tableGridClasses,
       columns,
-      'min-h-[66px] transition-colors',
+      'min-h-[66px] py-1.5 transition-colors',
       selected ? 'bg-accent-soft' : 'hover:bg-hover',
       className
     )}>

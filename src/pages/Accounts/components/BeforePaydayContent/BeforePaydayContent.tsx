@@ -23,8 +23,10 @@ export const BeforePaydayContent = ({
   isDesktop: boolean;
 }) => {
   const { beforePayday, today, several } = model;
-  // Below the wide breakpoint the sum's three columns would squeeze the name to a letter a line
-  const wide = useMediaQuery(MEDIA.wide);
+  // Below the wide breakpoint the sum's three columns would squeeze the name to a letter a line.
+  // Money coming in adds a fourth, which needs more room; every row then switches together.
+  const fourColumns = beforePayday.spending.some(row => row.comesIn > 0);
+  const across = useMediaQuery(fourColumns ? MEDIA.extraWide : MEDIA.wide);
   const savings = beforePayday.savings;
   const savingsAtPayday = savings.reduce((total, row) => total + row.left, 0);
 
@@ -53,7 +55,7 @@ export const BeforePaydayContent = ({
                 today={today}
                 several={several}
                 isDesktop
-                across={wide}
+                across={across}
               />
             ))}
           </div>
