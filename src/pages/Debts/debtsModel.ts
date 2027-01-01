@@ -134,6 +134,19 @@ export const planFigures = (
 const PAST_THE_END = 12;
 const NEVER_CLEARS = 60;
 
+/*
+ * Months evenly along the bottom, from the first to the last, in at most `most` steps. Fewer when
+ * rounding to whole months would put the last two too close for their labels.
+ */
+const spread = (last: number, most: number) => {
+  const inSteps = (steps: number) =>
+    Array.from({ length: steps + 1 }, (_, i) => Math.round((i * last) / steps));
+  const isClear = (months: number[]) =>
+    Math.min(months[1], last - months.at(-2)!) / last >= 0.8 / most;
+  const options = Array.from({ length: Math.min(last, most) }, (_, i) => inSteps(i + 1));
+  return options.findLast(isClear)!;
+};
+
 interface ChartInput {
   today: Date;
   compact: boolean;
@@ -156,9 +169,7 @@ export const planChart = (
         : NEVER_CLEARS;
   const upTo = (series: number[]) => series.slice(0, shown + 1);
   const monthOf = (month: number) => formatMonthYear(monthFromNow(today, month));
-  // Spread evenly, and few enough that they never meet
-  const steps = Math.min(shown, compact ? 3 : 4);
-  const months = Array.from({ length: steps + 1 }, (_, i) => Math.round((i * shown) / steps));
+  const months = spread(shown, compact ? 3 : 4);
   const left = formatMoney(plan.series[0], { whole: true });
 
   return {

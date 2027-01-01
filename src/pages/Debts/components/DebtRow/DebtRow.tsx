@@ -38,7 +38,9 @@ export const DebtRow = ({ debt, debts }: { debt: DebtPayment; debts: Debts }) =>
           <p className="mt-0.5 text-xs font-medium text-muted">
             <span className="min-[85rem]:hidden">
               {formatMoney(monthly, { whole: Number.isInteger(monthly) })} a month · clears{' '}
-              {clearedText(debts.base.clearedIn[debt.id], debts.today)}
+              <span className="whitespace-nowrap">
+                {clearedText(debts.base.clearedIn[debt.id], debts.today)}
+              </span>
             </span>
             <span className="hidden min-[85rem]:inline">
               Recurring · {whenPaid(debt)}

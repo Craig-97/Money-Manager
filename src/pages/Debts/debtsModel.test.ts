@@ -25,4 +25,9 @@ describe('planChart', () => {
     expect(ticksFor(31)).toEqual([0, 8, 16, 23, 31]);
     expect(ticksFor(31, true)).toEqual([0, 10, 21, 31]);
   });
+
+  it('drops a month rather than let the last two meet', () => {
+    expect(ticksFor(6)).toEqual([0, 2, 4, 6]);
+    expect(ticksFor(4, true)).toEqual([0, 2, 4]);
+  });
 });
