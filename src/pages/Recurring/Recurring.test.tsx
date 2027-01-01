@@ -491,6 +491,29 @@ describe('recurring page', () => {
     expect(screen.getByText('Not in totals')).toBeInTheDocument();
   });
 
+  it('says a yearly payment gone by unpaid is overdue, in every place it shows', async () => {
+    const data = budget();
+    const car = data.recurringPayments.find(payment => payment.id === 'car')!;
+    Object.assign(car, {
+      firstPaymentDate: apiDate('2025-09-30'),
+      nextDueDate: apiDate('2026-09-30')
+    });
+    renderRecurring(data);
+
+    const figures = await screen.findByRole('region', { name: 'Key figures' });
+    expect(figures).toHaveTextContent('Overdue: Car insurance, Wed 30 Sep');
+    const renewals = screen.getByRole('region', { name: 'Renewals' });
+    expect(within(renewals).getByRole('button', { name: /Car insurance/ })).toHaveTextContent(
+      'Overdue'
+    );
+    const table = screen.getByRole('table', { name: 'Recurring payments' });
+    const row = within(table)
+      .getByRole('button', { name: 'Car insurance' })
+      .closest<HTMLElement>('[role=row]')!;
+    expect(row).toHaveTextContent('Overdue');
+    expect(row).not.toHaveTextContent(/today/i);
+  });
+
   it('sets a renewal on a payment', async () => {
     const { user, api } = renderRecurring();
 

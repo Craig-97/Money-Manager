@@ -256,11 +256,15 @@ interface MonthOut {
  * the next month would otherwise give one month two of them and the other none.
  */
 export const biggestMonthAhead = (payments: RecurringPayment[], today: Date): MonthOut | null => {
-  const months: MonthOut[] = Array.from({ length: MONTHS_AHEAD + 1 }, (_, index) => ({
-    month: new Date(today.getFullYear(), today.getMonth() + index, 1),
-    amount: 0,
-    yearly: []
-  }));
+  const months: (MonthOut & { yearlyAmount: number })[] = Array.from(
+    { length: MONTHS_AHEAD + 1 },
+    (_, index) => ({
+      month: new Date(today.getFullYear(), today.getMonth() + index, 1),
+      amount: 0,
+      yearly: [],
+      yearlyAmount: 0
+    })
+  );
   const to = new Date(today.getFullYear(), today.getMonth() + MONTHS_AHEAD + 1, 0);
 
   for (const payment of forFreeToSpend(payments)) {
@@ -274,20 +278,22 @@ export const biggestMonthAhead = (payments: RecurringPayment[], today: Date): Mo
         (date.getFullYear() - today.getFullYear()) * 12 + date.getMonth() - today.getMonth();
       const month = months[Math.max(0, monthsAhead)];
       month.amount += amounts[index];
-      if (isYearly(payment.frequency) && amounts[index] && !month.yearly.includes(payment.name)) {
-        month.yearly.push(payment.name);
-      }
+      if (!isYearly(payment.frequency) || !amounts[index]) return;
+      month.yearlyAmount += amounts[index];
+      if (!month.yearly.includes(payment.name)) month.yearly.push(payment.name);
     });
   }
 
-  // The same month next year only adds to this one when something in it has already gone out. If it's
-  // all still to come, this month is the one to know about.
+  // The same month next year has everything this one started with. While most of its quarterly and
+  // yearly money is still to come this month, this month is the one to know about.
   const [thisMonth, nextYear] = [months[0], months[MONTHS_AHEAD]];
-  const repeats = nextYear.yearly.every(name => thisMonth.yearly.includes(name));
+  const repeats = thisMonth.yearlyAmount * 2 >= nextYear.yearlyAmount;
   const biggest = (repeats ? months.slice(0, -1) : months).reduce((most, month) =>
     roundPence(month.amount) > roundPence(most.amount) ? month : most
   );
-  return biggest.amount > 0 ? { ...biggest, amount: roundPence(biggest.amount) } : null;
+  const { month, yearly } = biggest;
+  const amount = roundPence(biggest.amount);
+  return amount > 0 ? { month, amount, yearly } : null;
 };
 
 // How many payments a month's card names before it counts the rest

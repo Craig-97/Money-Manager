@@ -119,7 +119,28 @@ describe('nextSevenDays', () => {
         } as RecurringPayment['debt']
       })
     );
-    expect(items[0].amount).toBe(40);
+    expect(items.map(item => item.amount)).toEqual([40]);
+  });
+
+  it('leaves out a date once an earlier one clears the debt', () => {
+    const { items } = week(
+      payment({
+        id: 'card',
+        amount: 150,
+        frequency: 'WEEKLY',
+        firstPaymentDate: day('2026-09-28'),
+        debt: {
+          balance: 40,
+          startingBalance: 500,
+          apr: 0,
+          accrued: 0,
+          accruedTo: null,
+          balanceUpdatedAt: null,
+          rateEndsOn: null
+        } as RecurringPayment['debt']
+      })
+    );
+    expect(items.map(item => item.amount)).toEqual([]);
   });
 });
 
@@ -200,10 +221,18 @@ describe('biggestMonthAhead', () => {
       frequency: 'ANNUALLY',
       firstPaymentDate: day('2026-10-24')
     });
-    expect(biggestMonthAhead([rentPaid, insurance], TODAY)).toMatchObject({
-      month: day('2026-10-01'),
-      amount: 612
+    const thisMonth = { month: day('2026-10-01'), amount: 612 };
+    expect(biggestMonthAhead([rentPaid, insurance], TODAY)).toMatchObject(thisMonth);
+
+    // A small one that has already gone out doesn't change that
+    const paidThisMonth = payment({
+      id: 'Domain name',
+      amount: 10,
+      frequency: 'ANNUALLY',
+      firstPaymentDate: day('2026-10-01'),
+      dueDate: day('2027-10-01')
     });
+    expect(biggestMonthAhead([rentPaid, insurance, paidThisMonth], TODAY)).toMatchObject(thisMonth);
   });
 
   it('counts a payment in the month it is set for, not where a weekend moves it', () => {

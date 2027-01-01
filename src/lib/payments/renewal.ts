@@ -59,16 +59,21 @@ export const renewalOf = (payment: RecurringPayment, today: Date): Renewal | nul
 export const dayMonthUnlessThisYear = (date: Date, today: Date) =>
   date.getFullYear() === today.getFullYear() ? formatDayMonth(date) : formatDayMonthYear(date);
 
+// A yearly payment renews with its next one, so when that has gone by it's the payment that's late
+const isLate = (renewal: Renewal) => !renewal.passed && renewal.days < 0;
+
 /* For the Renewal column, whose heading says what it is: "In 22 days", "19 Jan", "Needs renewing" */
 export const renewalDay = (renewal: Renewal, today: Date) => {
   if (renewal.passed) return 'Needs renewing';
+  if (isLate(renewal)) return 'Overdue';
   if (!renewal.soon) return dayMonthUnlessThisYear(renewal.date, today);
   return capitalise(inDays(renewal.days));
 };
 
-/* "Renews in 22 days", "Renews 19 Jan", "Needs renewing" */
+/* "Renews in 22 days", "Renews 19 Jan", "Needs renewing", "Overdue" */
 export const renewalTag = (renewal: Renewal, today: Date) => {
   if (renewal.passed) return 'Needs renewing';
+  if (isLate(renewal)) return 'Overdue';
   const day = renewalDay(renewal, today);
   return `Renews ${day.charAt(0).toLowerCase()}${day.slice(1)}`;
 };
@@ -80,14 +85,15 @@ export const renewalHeading = (
 ) =>
   renewal.passed
     ? `${payment.name} has renewed`
-    : `${payment.name} ${renewalTag(renewal, today).toLowerCase()}`;
+    : isLate(renewal)
+      ? `${payment.name} is overdue`
+      : `${payment.name} ${renewalTag(renewal, today).toLowerCase()}`;
 
 /* How long until it renews, for the renewals list: "22 days", "17 weeks", "8 months", "2 years" */
 export const renewalWhen = (renewal: Renewal) => {
   const { days } = renewal;
   if (renewal.passed) return 'Needs renewing';
-  // A yearly payment renews with its next one, so it's the payment that's late
-  return days < 0 ? 'Overdue' : timeUntil(days);
+  return isLate(renewal) ? 'Overdue' : timeUntil(days);
 };
 
 /* "Today", "Tomorrow", "22 days", "17 weeks", "8 months", "2 years" */

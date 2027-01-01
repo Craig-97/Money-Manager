@@ -23,7 +23,7 @@ export const FigureAmount = ({ figure, mark, unit, unitClassName }: FigureAmount
       <p
         className="num leading-8 font-extrabold whitespace-nowrap"
         style={{
-          fontSize: `clamp(1.125rem, calc((100cqi - ${unit ? '2rem' : '0rem'}) / ${width.toFixed(2)}), 2rem)`
+          fontSize: `clamp(1rem, calc((100cqi - ${unit ? '2rem' : '0rem'}) / ${width.toFixed(2)}), 2rem)`
         }}>
         {mark}
         {figure}

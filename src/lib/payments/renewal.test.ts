@@ -6,6 +6,7 @@ import {
   renewalNote,
   renewalOf,
   renewalDay,
+  renewalHeading,
   renewalTag,
   renewalWhen
 } from './renewal';
@@ -111,13 +112,25 @@ describe('renewal labels', () => {
     expect(renewalWhen(renewal(123))).toBe('18 weeks');
     expect(renewalWhen(renewal(300))).toBe('10 months');
     expect(renewalWhen(renewal(800))).toBe('2 years');
-    expect(renewalWhen(renewal(-3))).toBe('Overdue');
   });
 
   it('notes a renewal by the category only while it needs a look', () => {
     expect(renewalNote(payment(), TODAY)).toBeNull();
     expect(renewalNote(payment({ renewalDate: day('2026-10-24') }), TODAY)).toBe(
       'Renews in 22 days'
+    );
+  });
+});
+
+describe('a yearly payment gone by unpaid', () => {
+  const late = renewal(-3, { soon: true });
+
+  it('says it is overdue wherever its renewal shows', () => {
+    expect(renewalWhen(late)).toBe('Overdue');
+    expect(renewalDay(late, TODAY)).toBe('Overdue');
+    expect(renewalTag(late, TODAY)).toBe('Overdue');
+    expect(renewalHeading(payment(), { renewal: late, today: TODAY })).toBe(
+      'Home insurance is overdue'
     );
   });
 });
