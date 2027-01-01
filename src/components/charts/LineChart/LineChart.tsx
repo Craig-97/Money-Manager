@@ -81,8 +81,7 @@ export const LineChart = ({
   const beside = Array.from({ length: Math.round(width * (compact ? 0.45 : 0.2)) + 1 }, (_, i) =>
     onRight ? point + i : point - i
   ).flatMap(index => [now[index], then[index]].filter(amount => amount !== undefined));
-  // The card's share of the chart's height, which is more on a phone
-  const isClearAbove = !stepped && top(Math.max(...beside)) > (compact ? 50 : 38);
+  const isClearAbove = !stepped && top(Math.max(...beside)) > 38;
 
   return (
     <div className="flex flex-1 flex-col">

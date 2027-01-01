@@ -4,15 +4,14 @@ import { PayoffPlan } from '../../hooks';
 
 /* What the plan costs a month, the interest still to pay and when it clears everything */
 export const PlanFigures = ({ plan }: { plan: PayoffPlan }) => {
-  const { base, plan: payoff, monthly, monthlySub, interest, saved, freeBy, sooner } = plan.figures;
-  // Interest on debts that never clear has no total to give, or to compare with
-  const interestRow =
-    payoff.months === null
-      ? { figure: 'Keeps adding up', note: null }
-      : { figure: formatMoney(interest), note: base.months === null ? null : saved };
+  const { monthly, monthlySub, interest, saved, freeBy, sooner } = plan.figures;
   const rows = [
     { title: 'Each month', figure: formatMoney(monthly), note: monthlySub },
-    { title: 'Interest to pay', ...interestRow },
+    {
+      title: 'Interest to pay',
+      figure: interest === null ? 'Keeps adding up' : formatMoney(interest),
+      note: saved
+    },
     { title: 'Debt-free', figure: freeBy, note: sooner, isMain: true }
   ];
 

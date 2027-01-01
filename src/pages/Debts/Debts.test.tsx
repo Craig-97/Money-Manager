@@ -223,6 +223,16 @@ describe('debts on desktop', () => {
     expect(chart.getAttribute('aria-valuetext')).toMatch(/This plan £0\.00, As you are now/);
   });
 
+  it('doesn’t say interest keeps adding up when none of it has any', async () => {
+    // £1 a month would take 800 months, past the fifty years it's followed for
+    renderDebts('/debts', [{ ...family(), amount: 1 }]);
+
+    expect(await findFigures()).toHaveTextContent('Each month£1.00None of it is interest');
+    expect(screen.getByRole('group', { name: 'This plan' })).not.toHaveTextContent(
+      'Keeps adding up'
+    );
+  });
+
   it('says so when more interest is added than is paid', async () => {
     renderDebts('/debts', [{ ...car(), amount: 5 }]);
 
@@ -784,6 +794,33 @@ describe('the debts’ key figures', () => {
 
     renderDebts('/debts', [paidOffCard()]);
     expect(await findFigures()).toHaveTextContent('Due before payday£0.00Nothing due');
+  });
+
+  it('gives the interest when only a debt without any never clears', async () => {
+    const { user } = renderDebts('/debts', [car(), { ...family(), amount: 1 }]);
+    await findFigures();
+    await user.click(screen.getByRole('radio', { name: 'Keep as is' }));
+
+    expect(screen.getByRole('group', { name: 'This plan' })).toHaveTextContent(
+      /Interest to paySame as now£\d/
+    );
+  });
+
+  it('calls a debt due today next, and looks past payday over one that’s paid off', async () => {
+    const { unmount } = renderDebts('/debts', [
+      paidOffCard(),
+      { ...car(), firstPaymentDate: apiDate('2026-01-02') }
+    ]);
+    expect(await findFigures()).toHaveTextContent(
+      'Due before payday£245.00Next: Car finance, Fri 2 Oct'
+    );
+    unmount();
+
+    // Paid off on 5 October, and the family loan isn't due until 1 November
+    renderDebts('/debts', [paidOffCard(), family()]);
+    expect(await findFigures()).toHaveTextContent(
+      'Due before payday£0.00Next: Family loan, Sun 1 Nov'
+    );
   });
 
   it('counts an overdue debt and what’s left of a last payment, but not a quarter further off', async () => {

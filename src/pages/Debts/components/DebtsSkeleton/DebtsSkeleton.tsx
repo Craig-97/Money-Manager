@@ -32,7 +32,7 @@ export const DebtsSkeleton = () => (
       {[0, 1].map(tile => (
         <div
           key={tile}
-          className="flex min-h-[500px] flex-col gap-3 rounded-3xl border border-border bg-surface p-6">
+          className="flex min-h-[500px] flex-col gap-3 rounded-3xl border border-border bg-surface p-6 min-[75rem]:min-h-[570px] min-[90rem]:min-h-[500px]">
           <Skeleton className="h-5 w-[130px]" />
           <Skeleton className="h-3 w-[170px]" />
         </div>

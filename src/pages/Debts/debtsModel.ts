@@ -76,9 +76,10 @@ interface PlanFigures {
   freeBy: string;
   // "11 months sooner", "Same as now"
   sooner: string;
-  interest: number;
-  // "£308 less than now"
-  saved: string;
+  // Null when a debt with interest never clears, so there's no total
+  interest: number | null;
+  // "£308 less than now", or null when either has no total
+  saved: string | null;
   monthly: number;
   monthlySub: string;
   // Each debt in the order the plan clears them, with when
@@ -109,14 +110,18 @@ export const planFigures = (
   );
   const byId = new Map(debts.map(debt => [debt.id, debt]));
   const { monthly } = debtTotals(debts);
+  const interestEnds = ({ clearedIn }: Payoff) =>
+    debts.every(debt => debt.debt.apr === 0 || clearedIn[debt.id] !== null);
+  const { saved, sooner } = comparedToNow(base, plan);
 
   return {
     base,
     plan,
     baseFreeBy: clearedText(base.months, today),
     freeBy: clearedText(plan.months, today),
-    ...comparedToNow(base, plan),
-    interest: plan.interest,
+    sooner,
+    interest: interestEnds(plan) ? plan.interest : null,
+    saved: interestEnds(plan) && interestEnds(base) ? saved : null,
     monthly: monthly + extra,
     monthlySub: extra
       ? `${formatMoney(monthly, { whole: true })} + ${formatMoney(extra, { whole: true })} extra`
