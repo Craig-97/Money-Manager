@@ -1,8 +1,8 @@
+import { ChevronDown } from 'lucide-react';
 import { KindTag, PaymentFilters, PaymentIcon, PaymentsTile } from '~/components/payments';
 import { TableBody, TableHeadRow, TableRow } from '~/components/table';
 import { MEDIA } from '~/constants';
 import { useMediaQuery } from '~/hooks/useMediaQuery';
-import { cn } from '~/lib/cn';
 import { formatShortDate } from '~/lib/dates';
 import { categoryLabel } from '~/lib/payments';
 import { PAYMENTS_HEADING_ID, Spending } from '../../../hooks';
@@ -17,9 +17,9 @@ const columns =
   'grid-cols-[minmax(0,1fr)_140px_128px] min-[75rem]:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(8rem,0.9fr)_128px]';
 const wide = 'hidden min-[75rem]:block';
 
-/* Desktop: what was paid, newest first, with search and a category */
+/* Desktop: what was paid, newest first, with search and a category. A payment opens Change category. */
 export const PaidTable = ({ spending }: { spending: Spending }) => {
-  const { listed, table, today } = spending;
+  const { listed, table, today, changeCategory } = spending;
   const hasColumns = useMediaQuery(MEDIA.spendingColumns);
 
   return (
@@ -50,17 +50,29 @@ export const PaidTable = ({ spending }: { spending: Spending }) => {
                     className="size-[38px] rounded-xl text-sm"
                   />
                   <span className="min-w-0 py-2">
-                    <span className="text-[15px] font-bold [overflow-wrap:anywhere]">
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      onClick={() => changeCategory.openFor(payment)}
+                      className="block cursor-pointer rounded-lg text-left text-[15px] font-bold [overflow-wrap:anywhere] hover:text-accent-text hover:underline hover:underline-offset-3">
                       {payment.name}
-                    </span>
+                    </button>
                     <PaidDetail payment={payment} hasColumns={hasColumns} />
                   </span>
                 </span>
                 <span role="cell" className={wide}>
                   <KindTag payment={payment} />
                 </span>
-                <span role="cell" className={cn(wide, 'text-sm font-medium text-muted')}>
-                  {categoryLabel(payment.category)}
+                <span role="cell" className={wide}>
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-label={`Change category for ${payment.name}, ${categoryLabel(payment.category)}`}
+                    onClick={() => changeCategory.openFor(payment)}
+                    className="-ml-3 inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-transparent px-3 text-sm font-medium text-muted transition-colors hover:border-border-strong hover:bg-surface hover:text-text">
+                    {categoryLabel(payment.category)}
+                    <ChevronDown size={15} className="shrink-0" aria-hidden="true" />
+                  </button>
                 </span>
                 <span role="cell" className="text-sm font-semibold">
                   {formatShortDate(payment.date, today)}

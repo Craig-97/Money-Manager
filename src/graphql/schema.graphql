@@ -184,6 +184,13 @@ type Mutation {
   Takes back an overpayment from this cycle, putting it back on the debt and the bank balance
   """
   undoDebtOverpayment(input: UndoDebtOverpaymentInput!): BudgetResponse!
+
+  """
+  Changes the category of payments already paid, by PaidPayment id, from any pay cycle. A
+  recurring payment has one category, so this changes it on the payment and all it's paid. So
+  does a one-off that payday hasn't cleared away yet.
+  """
+  updatePaidCategory(ids: [ID!]!, category: PaymentCategory!): BudgetResponse!
   createAccount(input: CreateAccountInput!): AccountResponse!
   updateAccount(id: ID!, input: UpdateAccountInput!): AccountResponse!
 
@@ -308,8 +315,8 @@ type PayCycle {
 }
 
 """
-One date of a payment that was marked paid, or an overpayment. It keeps the name, category and
-type the payment had then.
+One date of a payment that was marked paid, or an overpayment. It keeps the name and type the
+payment had then.
 """
 type PaidPayment {
   id: ID!
@@ -320,6 +327,11 @@ type PaidPayment {
   """Null for a one-off. The payment may have been deleted since."""
   recurringPaymentId: ID
   name: String!
+
+  """
+  The payment's category now, so changing that changes its past ones too. What it was then, once
+  the payment is gone or has changed between income and expense.
+  """
   category: PaymentCategory!
   type: PaymentType!
 

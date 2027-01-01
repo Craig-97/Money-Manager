@@ -4,25 +4,7 @@ query Spending {
   budget {
     id
     payCycles {
-      start
-      end
-      recordedFrom
-      payments {
-        id
-        kind
-        recurringPaymentId
-        name
-        category
-        type
-        date
-        amount
-        estimated
-        frequency
-        iconUrl
-        account
-        keptOut
-        paysInto
-      }
+      ...PayCycleFields
     }
   }
 }

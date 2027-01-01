@@ -22,9 +22,9 @@ const byDay = (payments: PaidPayment[]) => {
   return days;
 };
 
-/* Mobile: what was paid, newest first, under the day it went out */
+/* Mobile: what was paid, newest first, under the day it went out. Tapping one opens Change category. */
 export const MobilePaidList = ({ spending }: { spending: Spending }) => {
-  const { listed, phoneList, hasMore, showMore, today } = spending;
+  const { listed, phoneList, hasMore, showMore, today, changeCategory } = spending;
 
   return (
     <article aria-labelledby={PAYMENTS_HEADING_ID} className={cn(tileClasses(true), 'gap-2 p-3')}>
@@ -45,7 +45,13 @@ export const MobilePaidList = ({ spending }: { spending: Spending }) => {
               </h3>
               <MobileList>
                 {payments.map(payment => (
-                  <MobileListRow key={payment.id} interactive={false}>
+                  <MobileListRow
+                    key={payment.id}
+                    as="button"
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={() => changeCategory.openFor(payment)}
+                    className="w-full cursor-pointer text-left">
                     <PaymentIcon
                       payment={payment}
                       grey={payment.counts === 'saved'}

@@ -539,6 +539,12 @@ export type Mutation = {
   updateCurrentUser: UserResponse;
   updateNote: NoteResponse;
   updateOneOffPayment: UpdateOneOffPaymentResponse;
+  /**
+   * Changes the category of payments already paid, by PaidPayment id, from any pay cycle. A
+   * recurring payment has one category, so this changes it on the payment and all it's paid. So
+   * does a one-off that payday hasn't cleared away yet.
+   */
+  updatePaidCategory: BudgetResponse;
   /** Changes the schedule from the next payday; the current cycle keeps its start */
   updatePayday: PaydayResponse;
   /** Save the signed-in user's theme and accent; whatever is left out stays as it is */
@@ -687,6 +693,11 @@ export type MutationUpdateOneOffPaymentArgs = {
   input: UpdateOneOffPaymentInput;
 };
 
+export type MutationUpdatePaidCategoryArgs = {
+  category: PaymentCategory;
+  ids: Array<Scalars['ID']['input']>;
+};
+
 export type MutationUpdatePaydayArgs = {
   id: Scalars['ID']['input'];
   input: PaydayInput;
@@ -787,8 +798,8 @@ export type OneOffPaymentInput = {
 };
 
 /**
- * One date of a payment that was marked paid, or an overpayment. It keeps the name, category and
- * type the payment had then.
+ * One date of a payment that was marked paid, or an overpayment. It keeps the name and type the
+ * payment had then.
  */
 export type PaidPayment = {
   __typename: 'PaidPayment';
@@ -796,6 +807,10 @@ export type PaidPayment = {
   account: Maybe<Scalars['ID']['output']>;
   /** Null when it wasn't recorded, on some one-offs from before 2027 */
   amount: Maybe<Scalars['Float']['output']>;
+  /**
+   * The payment's category now, so changing that changes its past ones too. What it was then, once
+   * the payment is gone or has changed between income and expense.
+   */
   category: PaymentCategory;
   /** The day it went out: its date, or the day it was marked paid when that was earlier */
   date: Scalars['Date']['output'];

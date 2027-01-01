@@ -1617,6 +1617,41 @@ export const createFakeApi = ({
         changedRecurringPayments: [...dates.keys()].map(findRecurring)
       };
     },
+    // As the API: on what was paid, and everything else a recurring payment has paid
+    updatePaidCategory: ({ ids, category }: Args) => {
+      const current = requireBudget();
+      const all = payCyclesOf(current).flatMap(cycle => cycle.payments);
+      const named = ids.map((id: string) => {
+        const payment = all.find(item => item.id === id);
+        if (!payment) throw apiError('PAYMENT_RECORD_NOT_FOUND');
+        return payment;
+      });
+      const isNamed = (payment: FakePaidPayment) =>
+        named.some(
+          (item: FakePaidPayment) =>
+            item.id === payment.id ||
+            (!!item.recurringPaymentId && item.recurringPaymentId === payment.recurringPaymentId)
+        );
+      for (const cycle of current.payCycles ?? []) {
+        for (const payment of cycle.payments) if (isNamed(payment)) payment.category = category;
+      }
+      const changedRecurringPayments = current.recurringPayments.filter(({ id }) =>
+        named.some((item: FakePaidPayment) => item.recurringPaymentId === id)
+      );
+      // A paid one-off's id here is its own, and which date
+      const changedOneOffPayments = current.oneOffPayments.filter(({ id }) =>
+        ids.includes(`${id}:0`)
+      );
+      for (const payment of [...changedRecurringPayments, ...changedOneOffPayments]) {
+        payment.category = category;
+      }
+      return {
+        budget: current,
+        success: true,
+        changedRecurringPayments,
+        changedOneOffPayments
+      };
+    },
     updatePayday: ({ input }: Args) => {
       const current = requireBudget();
       current.payday = {

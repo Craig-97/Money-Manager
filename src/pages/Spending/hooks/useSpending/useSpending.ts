@@ -10,6 +10,7 @@ import {
   SpendingCycle,
   sum
 } from '../../spendingModel';
+import { useChangeCategory } from '../useChangeCategory';
 
 // The payments' heading, and on a phone the search above them: picking a category scrolls there
 export const PAYMENTS_HEADING_ID = 'spending-payments-title';
@@ -31,6 +32,8 @@ export const useSpending = (cycles: SpendingCycle[], today: Date) => {
   const index = found < 0 ? cycles.length - 1 : found;
   const listed = listPayments(cycles, { index, scope, query, category });
   const table = useTablePaging(listed, { sizes: TABLE_SIZES, headingId: PAYMENTS_HEADING_ID });
+
+  const changeCategory = useChangeCategory(cycles);
 
   const firstPage = () => {
     table.reset();
@@ -56,6 +59,8 @@ export const useSpending = (cycles: SpendingCycle[], today: Date) => {
   return {
     ...cycleSpending(cycles, { index, today }),
     today,
+    // Change category, for any payment listed
+    changeCategory,
     // Nothing paid in any cycle yet
     isEmpty: cycles.every(cycle => !cycle.payments.length),
     isLastCycle: index === cycles.length - 2,

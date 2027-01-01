@@ -1342,6 +1342,30 @@ export type MarkPaymentsUnpaidMutation = {
   };
 };
 
+export type PayCycleFieldsFragment = {
+  __typename: 'PayCycle';
+  start: string;
+  end: string | null;
+  recordedFrom: string | null;
+  payments: Array<{
+    __typename: 'PaidPayment';
+    id: string;
+    kind: Types.PaymentRecordKind;
+    recurringPaymentId: string | null;
+    name: string;
+    category: Types.PaymentCategory;
+    type: Types.PaymentType;
+    date: string;
+    amount: number | null;
+    estimated: boolean;
+    frequency: Types.PaymentFrequency | null;
+    iconUrl: string | null;
+    account: string | null;
+    keptOut: boolean;
+    paysInto: string | null;
+  }>;
+};
+
 export type SkipRecurringPaymentsMutationVariables = Exact<{
   input: Types.SkipRecurringPaymentsInput;
 }>;
@@ -1610,6 +1634,54 @@ export type UpdateBudgetMutation = {
       monthlyIncome: number;
       nonWorkingDay: Types.NonWorkingDay;
     } | null;
+  };
+};
+
+export type UpdatePaidCategoryMutationVariables = Exact<{
+  ids: Array<string | number> | string | number;
+  category: Types.PaymentCategory;
+}>;
+
+export type UpdatePaidCategoryMutation = {
+  updatePaidCategory: {
+    __typename: 'BudgetResponse';
+    budget: {
+      __typename: 'Budget';
+      id: string;
+      payCycles: Array<{
+        __typename: 'PayCycle';
+        start: string;
+        end: string | null;
+        recordedFrom: string | null;
+        payments: Array<{
+          __typename: 'PaidPayment';
+          id: string;
+          kind: Types.PaymentRecordKind;
+          recurringPaymentId: string | null;
+          name: string;
+          category: Types.PaymentCategory;
+          type: Types.PaymentType;
+          date: string;
+          amount: number | null;
+          estimated: boolean;
+          frequency: Types.PaymentFrequency | null;
+          iconUrl: string | null;
+          account: string | null;
+          keptOut: boolean;
+          paysInto: string | null;
+        }>;
+      }>;
+    } | null;
+    changedRecurringPayments: Array<{
+      __typename: 'RecurringPayment';
+      id: string;
+      category: Types.PaymentCategory;
+    }>;
+    changedOneOffPayments: Array<{
+      __typename: 'OneOffPayment';
+      id: string;
+      category: Types.PaymentCategory;
+    }>;
   };
 };
 
@@ -3014,6 +3086,47 @@ export const BudgetFieldsFragmentDoc = {
     }
   ]
 } as unknown as DocumentNode<BudgetFieldsFragment, unknown>;
+export const PayCycleFieldsFragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'PayCycleFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'PayCycle' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'start' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'end' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'recordedFrom' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'payments' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'recurringPaymentId' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'category' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'date' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'amount' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'estimated' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'frequency' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'account' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'keptOut' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'paysInto' } }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+} as unknown as DocumentNode<PayCycleFieldsFragment, unknown>;
 export const AccountHistoryDocument = {
   kind: 'Document',
   definitions: [
@@ -6240,35 +6353,46 @@ export const SpendingDocument = {
                   selectionSet: {
                     kind: 'SelectionSet',
                     selections: [
-                      { kind: 'Field', name: { kind: 'Name', value: 'start' } },
-                      { kind: 'Field', name: { kind: 'Name', value: 'end' } },
-                      { kind: 'Field', name: { kind: 'Name', value: 'recordedFrom' } },
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'payments' },
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            { kind: 'Field', name: { kind: 'Name', value: 'id' } },
-                            { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
-                            { kind: 'Field', name: { kind: 'Name', value: 'recurringPaymentId' } },
-                            { kind: 'Field', name: { kind: 'Name', value: 'name' } },
-                            { kind: 'Field', name: { kind: 'Name', value: 'category' } },
-                            { kind: 'Field', name: { kind: 'Name', value: 'type' } },
-                            { kind: 'Field', name: { kind: 'Name', value: 'date' } },
-                            { kind: 'Field', name: { kind: 'Name', value: 'amount' } },
-                            { kind: 'Field', name: { kind: 'Name', value: 'estimated' } },
-                            { kind: 'Field', name: { kind: 'Name', value: 'frequency' } },
-                            { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
-                            { kind: 'Field', name: { kind: 'Name', value: 'account' } },
-                            { kind: 'Field', name: { kind: 'Name', value: 'keptOut' } },
-                            { kind: 'Field', name: { kind: 'Name', value: 'paysInto' } }
-                          ]
-                        }
-                      }
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'PayCycleFields' } }
                     ]
                   }
                 }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'PayCycleFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'PayCycle' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'start' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'end' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'recordedFrom' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'payments' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'recurringPaymentId' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'category' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'date' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'amount' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'estimated' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'frequency' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'account' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'keptOut' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'paysInto' } }
               ]
             }
           }
@@ -6790,6 +6914,147 @@ export const UpdateBudgetDocument = {
     }
   ]
 } as unknown as DocumentNode<UpdateBudgetMutation, UpdateBudgetMutationVariables>;
+export const UpdatePaidCategoryDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'UpdatePaidCategory' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'ids' } },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'ListType',
+              type: {
+                kind: 'NonNullType',
+                type: { kind: 'NamedType', name: { kind: 'Name', value: 'ID' } }
+              }
+            }
+          }
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'category' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'PaymentCategory' } }
+          }
+        }
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'updatePaidCategory' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'ids' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'ids' } }
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'category' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'category' } }
+              }
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'budget' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'payCycles' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'FragmentSpread',
+                              name: { kind: 'Name', value: 'PayCycleFields' }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'changedRecurringPayments' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'category' } }
+                    ]
+                  }
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'changedOneOffPayments' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'category' } }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'PayCycleFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'PayCycle' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'start' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'end' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'recordedFrom' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'payments' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'recurringPaymentId' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'category' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'date' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'amount' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'estimated' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'frequency' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'account' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'keptOut' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'paysInto' } }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+} as unknown as DocumentNode<UpdatePaidCategoryMutation, UpdatePaidCategoryMutationVariables>;
 export const CreateNoteDocument = {
   kind: 'Document',
   definitions: [
