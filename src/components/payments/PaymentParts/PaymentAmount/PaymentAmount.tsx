@@ -2,7 +2,7 @@ import { useToday } from '~/hooks/useToday';
 import { cn } from '~/lib/cn';
 import { nextAmountDue } from '~/lib/debts';
 import { formatPayment } from '~/lib/format';
-import { movesTo, Payment } from '~/lib/payments';
+import { isInTotals, movesTo, Payment } from '~/lib/payments';
 import { Tooltip } from '../../../ui';
 
 interface PaymentAmountProps {
@@ -13,18 +13,18 @@ interface PaymentAmountProps {
 }
 
 /*
- * A row's amount: red going out, green coming in. Money moving between two accounts that count
- * isn't spent, so it's grey, and hover or focus says why it isn't in the totals.
+ * A row's amount: red going out, green coming in. One the totals leave out is grey, and hover or
+ * focus says why: money moving between two accounts that count, or an account that's kept out.
  */
 export const PaymentAmount = ({ payment, className, hint = true }: PaymentAmountProps) => {
   const today = useToday();
-  const into = movesTo(payment);
+  const explained = !isInTotals(payment) && hint;
   const amount = (
     <span
-      tabIndex={into && hint ? 0 : undefined}
+      tabIndex={explained ? 0 : undefined}
       className={cn(
         'num font-extrabold',
-        into
+        !isInTotals(payment)
           ? cn('text-muted', hint && 'cursor-help rounded-md')
           : payment.signedAmount < 0
             ? 'text-expense'
@@ -35,16 +35,25 @@ export const PaymentAmount = ({ payment, className, hint = true }: PaymentAmount
       {formatPayment(Math.sign(payment.signedAmount) * nextAmountDue(payment, today))}
     </span>
   );
-  if (!into || !hint) return amount;
+  if (!explained) return amount;
   return (
     <Tooltip
       side="top"
       tone="card"
       label={
-        <>
-          <span className="font-bold">Moves to {into}</span>
-          <span>Both accounts count, so it isn&apos;t in the totals</span>
-        </>
+        payment.keptOut ? (
+          <>
+            <span className="font-bold">
+              {payment.type === 'INCOME' ? 'Goes into' : 'Comes out of'} {payment.keptOut}
+            </span>
+            <span>Kept out of free to spend, so it isn&apos;t in the totals</span>
+          </>
+        ) : (
+          <>
+            <span className="font-bold">Moves to {movesTo(payment)}</span>
+            <span>Both accounts count, so it isn&apos;t in the totals</span>
+          </>
+        )
       }>
       {amount}
     </Tooltip>

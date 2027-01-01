@@ -4,12 +4,12 @@ import { useShallow } from 'zustand/react/shallow';
 import { UpdateOneOffPaymentDocument, UpdateRecurringPaymentDocument } from '~/graphql/generated';
 import { useBudget } from '~/hooks/useBudget';
 import { usePayCycle } from '~/hooks/usePayCycle';
-import { forFreeToSpend } from '~/lib/accounts';
 import { formatShortDate, parseIsoDate, toIsoDate } from '~/lib/dates';
 import { amountProblem, formatMoney, formatMoneyInput, parseMoney } from '~/lib/format';
 import {
   dueInfo,
   earliestNewDate,
+  forFreeToSpend,
   Payment,
   repeatsFrom,
   summarise,

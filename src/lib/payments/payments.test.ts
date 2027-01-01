@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { RecurringPaymentFieldsFragment } from '~/graphql/generated';
 import { toIsoDate } from '../dates';
-import { cycleStatus, datesDue, paymentChoices } from './cycle';
+import { cycleStatus, datesDue, isDueToday, paymentChoices } from './cycle';
 import { dueInfo } from './due';
 import { scheduleText } from './labels';
-import { RecurringPayment, toPayments } from './payments';
+import { forFreeToSpend, notInTotals, RecurringPayment, toPayments } from './payments';
 import { nextOccurrence, occurrence, occurrencesBetween } from './recurrence';
 import { cycleDays, summarise } from './summary';
 import { oneOffFields, recurringFields, recurringPayment } from '~/test/builders';
@@ -200,6 +200,74 @@ describe('summarise with a debt in its last cycle', () => {
   });
 });
 
+describe('what the totals count', () => {
+  const accounts = [
+    { id: 'current', name: 'Current account', counts: true },
+    { id: 'joint', name: 'Joint bills', counts: true },
+    { id: 'holiday', name: 'Holiday spending', counts: false },
+    { id: 'isa', name: 'Cash ISA', counts: false }
+  ];
+  const nextDueDate = apiDate('2026-10-09');
+  const payments = toPayments(
+    {
+      accounts,
+      recurringPayments: [
+        recurring({ name: 'Rent', amount: 500, nextDueDate }),
+        recurring({ name: 'Energy', amount: 120, account: 'joint', nextDueDate }),
+        recurring({ name: 'Old', amount: 30, account: 'deleted', nextDueDate }),
+        recurring({ name: 'Into ISA', amount: 250, paysInto: 'isa', nextDueDate }),
+        recurring({ name: 'Into joint', amount: 600, paysInto: 'joint', nextDueDate }),
+        recurring({ name: 'Travel pass', amount: 40, account: 'holiday', nextDueDate })
+      ],
+      oneOffPayments: [
+        oneOff({ name: 'Hotel', amount: 220, account: 'holiday' }),
+        oneOff({
+          name: 'Flights',
+          amount: 300,
+          account: 'holiday',
+          dueDate: apiDate('2026-11-20')
+        }),
+        oneOff({ name: 'Refund', amount: 80, type: 'INCOME', account: 'isa' }),
+        oneOff({ name: 'Birthday', amount: 75 })
+      ]
+    },
+    { today: TODAY, holidays: NO_HOLIDAYS }
+  );
+  const counted = forFreeToSpend(payments);
+
+  it('leaves out moves between accounts that count, and payments from ones kept out', () => {
+    expect(counted.map(payment => payment.name)).toEqual([
+      'Rent',
+      'Energy',
+      // Its account is gone, so it goes out of where pay lands
+      'Old',
+      'Into ISA',
+      'Birthday'
+    ]);
+    expect(payments.filter(payment => notInTotals(payment)).map(payment => payment.name)).toEqual([
+      'Into joint',
+      'Travel pass',
+      'Hotel',
+      'Flights',
+      'Refund'
+    ]);
+  });
+
+  it('keeps a kept-out account’s payments off free to spend and the monthly total', () => {
+    const result = summarise({
+      payments: counted,
+      bankBalance: 2000,
+      monthlyIncome: 3000,
+      cycle,
+      today: TODAY
+    });
+    // Rent, Energy, Old, the ISA and Birthday
+    expect(result.freeToSpend).toBe(2000 - 500 - 120 - 30 - 250 - 75);
+    expect(result.monthlyRecurring).toBe(900);
+    expect(result.laterNet).toBe(0);
+  });
+});
+
 describe('summarise', () => {
   const summary = summarise({
     payments: designPayments,
@@ -281,7 +349,8 @@ describe('summarise', () => {
   });
 
   it('finds what is due today', () => {
-    expect(summary.dueToday.map(payment => payment.name)).toEqual(['Netflix']);
+    const dueToday = designPayments.filter(payment => isDueToday(payment, { cycle, today: TODAY }));
+    expect(dueToday.map(payment => payment.name)).toEqual(['Netflix']);
   });
 
   it('counts each date still to pay before payday, and keeps overdue ones', () => {

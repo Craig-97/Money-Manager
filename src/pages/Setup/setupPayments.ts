@@ -67,6 +67,8 @@ export const regularAsPayment = (
         }
       : null,
     account: input.account ?? null,
+    // As with into, below
+    keptOut: null,
     paysInto: input.paysInto ?? null,
     // Setup doesn't ask for a logo; it's added from Edit later
     iconUrl: null,
@@ -96,6 +98,7 @@ export const oneOffAsPayment = ({ id, input }: SetupOneOff): OneOffPayment => {
     dueReminder,
     dueReminderDays: reminderDays(dueReminder, DEFAULT_REMINDER_SETTINGS.paymentDays),
     account: input.account ?? null,
+    keptOut: null,
     iconUrl: null
   };
 };

@@ -7,7 +7,7 @@ import {
   DueInfo,
   FREQUENCY_LABELS,
   intoText,
-  movesTo,
+  notInTotals,
   Payment
 } from '~/lib/payments';
 import { PaymentIcon } from '../PaymentIcon';
@@ -59,7 +59,7 @@ export const PaymentSummary = ({
           {isDebt(payment)
             ? `Debt · ${formatMoney(payment.debt.balance)} left`
             : (intoText(payment) ?? categoryLabel(payment.category))}
-          {movesTo(payment) ? ' · Not in totals' : null}
+          {notInTotals(payment)}
         </p>
         {due.moved ? (
           <p className="mt-0.5 text-xs font-bold text-accent-text">{due.moved.label}</p>

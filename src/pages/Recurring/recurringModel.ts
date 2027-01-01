@@ -1,12 +1,12 @@
-import { forFreeToSpend } from '~/lib/accounts';
 import { formatMoney, roundPence } from '~/lib/format';
 import { PayCycle } from '~/lib/payday';
 import {
   activeRecurringCount,
   categoryLabel,
+  forFreeToSpend,
   isInCycle,
+  isInTotals,
   isYearly,
-  movesTo,
   PaymentSort,
   PER_MONTH,
   PER_YEAR,
@@ -93,7 +93,8 @@ export const categoriesUsed = (payments: RecurringPayment[]) =>
  * Totals for a list, the way the dashboard counts them: a monthly figure from weekly to monthly
  * payments, "≈" when some count at their average, quarterly and yearly payments as a yearly
  * figure, and what's still to pay before payday counting every date. Negative is money out. Money
- * moving between two accounts that count isn't spent, so it's left out, though it's counted.
+ * moving between two accounts that count isn't spent, and one that's kept out pays from its own
+ * balance, so they're left out, though they're counted.
  */
 export const listTotals = (
   payments: RecurringPayment[],
@@ -149,9 +150,8 @@ export const categoryBreakdown = (payments: RecurringPayment[], period: Category
   let averaged = false;
   let annual = 0;
   for (const payment of payments) {
-    // Ended payments no longer cost anything, and money moving between accounts that count isn't
-    // spent
-    if (!payment.dueDate || movesTo(payment)) continue;
+    // Ended payments no longer cost anything, and the rest are left out as the totals have them
+    if (!payment.dueDate || !isInTotals(payment)) continue;
     if (period === 'month' && isYearly(payment.frequency)) {
       annual -= payment.signedAmount * PER_YEAR[payment.frequency];
       continue;

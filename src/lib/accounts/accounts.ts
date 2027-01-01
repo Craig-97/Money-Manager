@@ -159,11 +159,3 @@ export const mobileAccountMeta = (account: Account, { several }: { several: bool
 /* The first letter, for an account's badge */
 export const accountLetter = (account: Pick<Account, 'name'>) =>
   account.name.trim().charAt(0).toUpperCase() || '·';
-
-/*
- * The payments that come off free to spend: a payment into an account that counts only moves money
- * between the accounts making up the bank balance, so it's left out
- */
-export const forFreeToSpend = <T extends { kind: string; into?: { counts: boolean } | null }>(
-  payments: readonly T[]
-) => payments.filter(payment => !(payment.kind === 'recurring' && payment.into?.counts));

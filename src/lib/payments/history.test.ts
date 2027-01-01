@@ -35,6 +35,7 @@ const card: RecurringPayment = {
     rateEndsOn: null
   },
   account: null,
+  keptOut: null,
   paysInto: null,
   iconUrl: null,
   into: null,

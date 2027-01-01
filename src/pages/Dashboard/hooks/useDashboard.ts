@@ -6,13 +6,16 @@ import { usePayCycle } from '~/hooks/usePayCycle';
 import { usePaymentActions } from '~/hooks/usePaymentActions';
 import { usePaymentSelection } from '~/hooks/usePaymentSelection';
 import { TABLE_SIZES, useTablePaging } from '~/hooks/useTablePaging';
-import { forFreeToSpend, paidIntoAccountOf, toAccounts } from '~/lib/accounts';
+import { paidIntoAccountOf, toAccounts } from '~/lib/accounts';
 import { notesByPayment, toNotes } from '~/lib/notes';
 import {
   activeRecurringCount,
   canPay,
   cycleDays,
   DEFAULT_SORT,
+  forFreeToSpend,
+  isDueToday,
+  movesTo,
   PaymentSort,
   summarise,
   toPayments
@@ -43,7 +46,7 @@ export const useDashboard = (budget: Budget) => {
   const accounts = toAccounts(budget.accounts, today);
   const counted = accounts.filter(account => account.counts);
   const current = paidIntoAccountOf(accounts);
-  // Moves between counted accounts don't change what's free to spend
+  // Moves between counted accounts, and payments from ones kept out, don't change free to spend
   const spendable = forFreeToSpend(payments);
   const summary = summarise({
     payments: spendable,
@@ -63,7 +66,10 @@ export const useDashboard = (budget: Budget) => {
     budgetId: budget.id,
     payments,
     today,
-    dueToday: summary.dueToday,
+    // One from an account that's kept out still has to be paid, so it's said too
+    dueToday: payments.filter(
+      payment => !movesTo(payment) && isDueToday(payment, { cycle, today })
+    ),
     states: toReminderStates(budget.reminderStates)
   });
   const listed = paymentsForTab(payments, { tab, cycle, sort });
@@ -135,7 +141,7 @@ export const useDashboard = (budget: Budget) => {
         ? summary.upcomingNet
         : tab === 'recurring'
           ? -summary.monthlyRecurring
-          : listed.reduce((total, payment) => total + payment.signedAmount, 0),
+          : forFreeToSpend(listed).reduce((total, payment) => total + payment.signedAmount, 0),
     selection,
     // Recurring payments with nothing left this cycle are left out, so they aren't paid ahead
     paySelected: () =>
