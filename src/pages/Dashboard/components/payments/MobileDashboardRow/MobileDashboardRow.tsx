@@ -8,13 +8,14 @@ import {
   cycleStatus,
   FREQUENCY_LABELS,
   intoText,
+  NOT_COUNTED_YET,
   notInTotals,
   Payment,
   renewalNote
 } from '~/lib/payments';
 import { PaymentTab } from '../../../dashboardModel';
 import { Dashboard } from '../../../hooks';
-import { notCountedYet } from '../paymentText';
+import { isNotCountedYet } from '../paymentText';
 
 interface MetaOptions {
   tab: PaymentTab;
@@ -30,12 +31,13 @@ const metaFor = (payment: Payment, { tab, cycle, today }: MetaOptions) => {
   const into = intoText(payment);
   const renewal = renewalNote(payment, today);
   const category = (into ?? categoryLabel(payment.category)) + (renewal ? ` · ${renewal}` : '');
+  const later = isNotCountedYet(payment, cycle) ? ` · ${NOT_COUNTED_YET}` : '';
   const meta =
     tab === 'recurring' && payment.kind === 'recurring'
       ? `${FREQUENCY_LABELS[payment.frequency]} · ${cycleStatus(payment, cycle).label}`
       : tab === 'oneOff'
         ? `${payment.type === 'INCOME' ? 'Income' : 'Expense'} · ${category}`
-        : `${payment.kind === 'recurring' ? 'Recurring' : 'One-off'} · ${category}${notCountedYet(payment, cycle)}`;
+        : `${payment.kind === 'recurring' ? 'Recurring' : 'One-off'} · ${category}${later}`;
   return meta + notInTotals(payment);
 };
 

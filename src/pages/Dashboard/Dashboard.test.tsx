@@ -524,7 +524,7 @@ describe('one-offs due after payday', () => {
     // The Due column says so, so there's no heading as on a phone
     expect(screen.queryByRole('heading', { name: 'After payday' })).not.toBeInTheDocument();
     expect(screen.getAllByText('After payday')).toHaveLength(2);
-    expect(screen.getByText('General · Not counted yet')).toBeInTheDocument();
+    expect(screen.getByText('Not counted yet')).toBeInTheDocument();
     expect(screen.getByText('2 payments before payday · Fri 30 Oct · 2 after')).toBeInTheDocument();
     expect(rowNames().slice(2)).toEqual(['Gift', 'Bonus']);
 
@@ -559,6 +559,75 @@ describe('one-offs due after payday', () => {
 
     expect(await screen.findByText('Nothing left to spend until payday')).toBeInTheDocument();
     expect(screen.queryByText(/Overdrawn/)).not.toBeInTheDocument();
+  });
+});
+
+describe('the line under a payment’s name', () => {
+  // Thursday 8 October 2026. Netflix renews in 12 days, and a top-up goes into savings.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-10-08T09:00:00'));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    resetViewport();
+  });
+
+  const withTopUp = () => {
+    const [netflix] = budget().recurringPayments;
+    return budget({
+      accounts: [
+        {
+          id: 'isa',
+          name: 'Cash ISA',
+          kind: 'SAVINGS',
+          balance: 4200,
+          counts: false,
+          interest: null,
+          purpose: null,
+          balanceUpdatedAt: apiDateFromToday(0)
+        }
+      ],
+      recurringPayments: [
+        { ...netflix, renewalDate: apiDate('2026-10-20') },
+        { ...netflix, id: 'gym', name: 'Gym', category: 'PERSONAL_CARE' },
+        { ...netflix, id: 'top-up', name: 'Top-up', category: 'SAVINGS', paysInto: 'isa' }
+      ]
+    });
+  };
+  // The name's cell: the name, and anything under it
+  const nameCell = (name: string) =>
+    screen.getByRole('button', { name }).closest('[role=cell]') as HTMLElement;
+
+  it('leaves the category to its column, and says what the columns don’t', async () => {
+    const { user } = renderDashboard(withTopUp());
+
+    const gym = (await screen.findByRole('button', { name: 'Gym' })).closest('[role=row]');
+    expect(within(gym as HTMLElement).getAllByText('Personal care')).toHaveLength(1);
+    expect(nameCell('Gym')).not.toHaveTextContent('Personal care');
+    expect(nameCell('Netflix')).toHaveTextContent('Renews in 12 days');
+    expect(nameCell('Netflix')).not.toHaveTextContent('Subscriptions');
+    expect(nameCell('Top-up')).toHaveTextContent('Into Cash ISA');
+
+    await user.click(screen.getByRole('radio', { name: /^One-off/ }));
+    expect(nameCell('Refund')).not.toHaveTextContent(/General|One-off/);
+
+    // Recurring has no category column
+    await user.click(screen.getByRole('radio', { name: /^Recurring/ }));
+    expect(nameCell('Gym')).toHaveTextContent('Personal care');
+  });
+
+  it('keeps the category there when the window is too narrow for its column', async () => {
+    setViewportWidth(1000);
+    const { user } = renderDashboard(withTopUp());
+
+    await screen.findByRole('button', { name: 'Gym' });
+    expect(nameCell('Gym')).toHaveTextContent('Personal care');
+    expect(nameCell('Netflix')).toHaveTextContent('Subscriptions · Renews in 12 days');
+    expect(nameCell('Top-up')).toHaveTextContent('Into Cash ISA');
+
+    await user.click(screen.getByRole('radio', { name: /^One-off/ }));
+    expect(nameCell('Refund')).toHaveTextContent('General');
   });
 });
 

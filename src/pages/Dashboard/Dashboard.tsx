@@ -17,17 +17,13 @@ export const Dashboard = () => {
         actions={
           budget ? (
             <>
-              <Button size="lg" onClick={() => openAdd('oneOff')} className="px-5">
-                <Plus size={16} strokeWidth={2.25} aria-hidden="true" />
-                One-off payment
-              </Button>
-              <Button
-                variant="accent"
-                size="lg"
-                onClick={() => openAdd('recurring')}
-                className="px-5">
+              <Button size="lg" onClick={() => openAdd('recurring')} className="px-5">
                 <Repeat size={16} strokeWidth={2.25} aria-hidden="true" />
                 Recurring payment
+              </Button>
+              <Button variant="accent" size="lg" onClick={() => openAdd('oneOff')} className="px-5">
+                <Plus size={16} strokeWidth={2.25} aria-hidden="true" />
+                One-off payment
               </Button>
             </>
           ) : null
