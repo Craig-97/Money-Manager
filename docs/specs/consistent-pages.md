@@ -1,6 +1,6 @@
 # Consistent money pages
 
-Status: Approved
+Status: Built
 Branch: `claude/project-thread-tte1yu` (app only, one pull request per page)
 
 ## Why
