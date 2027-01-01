@@ -1,6 +1,6 @@
 # Spending page
 
-Status: Approved
+Status: Built
 Branch: `claude/project-thread-yx95mq` (app) · `claude/project-thread-yx95mq` (API)
 
 ## Why
@@ -271,3 +271,6 @@ None left.
 - 2027-01-01: From the first round of checks: a payday moved earlier, or moved for a bank holiday when
   the holidays can't be loaded, no longer starts a second cycle on its usual date. Deleting an account
   kept out of free to spend marks its past payments (`keptOut`), so they don't turn into spending.
+- 2027-01-01: Craig agreed to show each category once in the payments table, as the Dashboard does: in
+  its own column, with the line under the name kept for what the columns don't say. The line has the
+  category on phones and below 1200px, where that column is dropped.

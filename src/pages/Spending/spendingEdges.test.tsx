@@ -1,9 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { fakeRecurring } from '~/test/builders';
 import { apiDateFromToday as fromToday } from '~/test/dates';
 import { createFakeApi, FakeBudget, FakePaidPayment, freshBudget } from '~/test/fakeApi';
 import { renderApp } from '~/test/renderApp';
+import { resetViewport, setViewportWidth } from '~/test/viewport';
 
 let id = 0;
 const paid = (daysFromToday: number, fields: Partial<FakePaidPayment> = {}): FakePaidPayment => ({
@@ -63,6 +64,8 @@ const CATEGORIES = [
 ];
 
 describe('spending page edge cases', () => {
+  afterEach(resetViewport);
+
   it('adds up every category at once, over £10,000, to the penny', async () => {
     const { user } = open(
       cyclesWith(
@@ -149,7 +152,7 @@ describe('spending page edge cases', () => {
     const cards = await figures();
     expect(cards).toHaveTextContent('Spent so far£155.55');
     expect(cards).toHaveTextContent('Recurring£155.55Includes £95.00 yearly');
-    expect(screen.getByText('Finances · Overpayment')).toBeInTheDocument();
+    expect(screen.getByText('Overpayment')).toBeInTheDocument();
   });
 
   it('follows paying and undoing on the dashboard without a reload', async () => {
@@ -190,6 +193,56 @@ describe('spending page edge cases', () => {
     expect(cards).toHaveTextContent('Spent£25.00');
     expect(bars()[0]).toHaveAttribute('aria-pressed', 'true');
     expect(bars()[0]).toHaveFocus();
+  });
+
+  it('clears the search when a category is picked, so its payments show', async () => {
+    const { user } = open(cyclesWith([paid(-1), paid(-2, { name: 'Lidl' })]));
+    await figures();
+    const search = screen.getByRole('searchbox', { name: 'Search payments' });
+    await user.type(search, 'cinema');
+    expect(screen.getByText('No payments match')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /^Groceries/ }));
+
+    expect(search).toHaveValue('');
+    expect(within(table()).getAllByRole('row')).toHaveLength(3);
+  });
+
+  it('says the category once: in its column, or under the name without one', async () => {
+    setViewportWidth(1440);
+    open(
+      cyclesWith([
+        paid(-1),
+        paid(-2, { name: 'Lidl', frequency: 'ANNUALLY', recurringPaymentId: 'l' })
+      ])
+    );
+    await figures();
+    const cells = () => within(table()).getAllByRole('cell');
+    const nameCell = (name: string) => cells().find(cell => cell.textContent?.includes(name));
+    expect(nameCell('Tesco')).not.toHaveTextContent('Groceries');
+    expect(nameCell('Lidl')).toHaveTextContent('Annually');
+    expect(nameCell('Lidl')).not.toHaveTextContent('Groceries');
+
+    act(() => setViewportWidth(1000));
+    expect(nameCell('Tesco')).toHaveTextContent('Groceries');
+    expect(nameCell('Lidl')).toHaveTextContent('Groceries · Annually');
+  });
+
+  it('goes back to today when a touch on the day chart becomes a scroll', async () => {
+    open(cyclesWith([paid(-1), paid(-9)]));
+    await figures();
+    const chart = screen.getByRole('slider');
+    const today = chart.getAttribute('aria-valuenow');
+    vi.spyOn(chart, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 300, 200));
+    const touch = { pointerType: 'touch', clientX: 1 };
+
+    fireEvent.pointerDown(chart, touch);
+    fireEvent.pointerLeave(chart, touch);
+    expect(chart).not.toHaveAttribute('aria-valuenow', today);
+
+    fireEvent.pointerDown(chart, touch);
+    fireEvent.pointerCancel(chart, touch);
+    expect(chart).toHaveAttribute('aria-valuenow', today);
   });
 
   it('reads the cycles again when the day changes, as it may be payday', async () => {

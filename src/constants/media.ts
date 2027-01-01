@@ -7,6 +7,8 @@ export const MEDIA = {
   desktop: `(min-width: ${rem(768)})`,
   // The sidebar is expanded by default from 1101px; below it the icon rail
   wide: `(min-width: ${rem(1101)})`,
+  // Room for Spending's Type and Category columns, and its two tiles side by side
+  spendingColumns: `(min-width: ${rem(1200)})`,
   // Room for one more column beside the expanded sidebar, as the Recurring table shows Frequency
   extraWide: `(min-width: ${rem(1321)})`
 } as const;

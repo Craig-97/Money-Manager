@@ -33,6 +33,8 @@ export const useDayPicker = ({ days, last, start }: Options) => {
       onPointerLeave: (event: PointerEvent<HTMLElement>) => {
         if (event.pointerType !== 'touch') setPicked(null);
       },
+      // The touch became a scroll, so no day was picked
+      onPointerCancel: () => setPicked(null),
       onBlur: () => setPicked(null),
       onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
         const to = {

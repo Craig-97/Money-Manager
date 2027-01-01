@@ -1,5 +1,7 @@
 import { KindTag, PaymentFilters, PaymentIcon, PaymentsTile } from '~/components/payments';
 import { TableBody, TableHeadRow, TableRow } from '~/components/table';
+import { MEDIA } from '~/constants';
+import { useMediaQuery } from '~/hooks/useMediaQuery';
 import { cn } from '~/lib/cn';
 import { formatShortDate } from '~/lib/dates';
 import { categoryLabel } from '~/lib/payments';
@@ -10,14 +12,15 @@ import { PaidDetail } from '../PaidDetail';
 import { PaidFoot } from '../PaidFoot';
 import { ScopeTabs } from '../ScopeTabs';
 
-// Payment, Type and Category (from 1200px), Paid and Amount
+// Payment, Type and Category (from 1200px, as MEDIA.spendingColumns), Paid and Amount
 const columns =
-  'grid-cols-[minmax(0,1fr)_140px_128px] min-[75rem]:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)_128px]';
+  'grid-cols-[minmax(0,1fr)_140px_128px] min-[75rem]:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(8rem,0.9fr)_128px]';
 const wide = 'hidden min-[75rem]:block';
 
 /* Desktop: what was paid, newest first, with search and a category */
 export const PaidTable = ({ spending }: { spending: Spending }) => {
   const { listed, table, today } = spending;
+  const hasColumns = useMediaQuery(MEDIA.spendingColumns);
 
   return (
     <PaymentsTile headingId={PAYMENTS_HEADING_ID} tabs={<ScopeTabs spending={spending} />}>
@@ -50,7 +53,7 @@ export const PaidTable = ({ spending }: { spending: Spending }) => {
                     <span className="text-[15px] font-bold [overflow-wrap:anywhere]">
                       {payment.name}
                     </span>
-                    <PaidDetail payment={payment} />
+                    <PaidDetail payment={payment} hasColumns={hasColumns} />
                   </span>
                 </span>
                 <span role="cell" className={wide}>

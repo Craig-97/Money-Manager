@@ -6,7 +6,7 @@ const card = 'flex min-w-0 flex-col rounded-3xl border border-border bg-surface'
 
 /* The page's shape while the payments load */
 export const SpendingSkeleton = () => (
-  <div aria-busy="true" aria-label="Spending" className="contents">
+  <div aria-busy="true" aria-label="Spending" className="flex flex-col gap-3.5 md:gap-4">
     <span role="status" className="sr-only">
       Loading your spending
     </span>
@@ -14,7 +14,7 @@ export const SpendingSkeleton = () => (
     <section
       aria-hidden="true"
       className="grid gap-4 min-[35rem]:grid-cols-2 min-[68.8125rem]:grid-cols-4">
-      <div className="flex min-h-[176px] flex-col gap-3 rounded-3xl bg-hero-bg p-5 md:min-h-[158px]">
+      <div className="flex min-h-[216px] flex-col gap-3 rounded-3xl bg-hero-bg p-5 md:min-h-[158px]">
         <Skeleton tone="hero" className="my-2 h-4 w-[90px]" />
         <Skeleton tone="hero" className="h-8 w-[150px]" />
         <Skeleton tone="hero" className="mt-auto h-3.5 w-[190px]" />
@@ -39,7 +39,7 @@ export const SpendingSkeleton = () => (
           <Skeleton className="h-5 w-[100px]" />
           <Skeleton shape="pill" className="h-12 w-[210px]" />
         </div>
-        <Skeleton className="min-h-[250px] w-full grow rounded-2xl md:min-h-[380px]" />
+        <Skeleton className="min-h-[250px] w-full grow rounded-2xl md:min-h-[335px] min-[75rem]:min-h-[380px]" />
       </div>
       <div className={cn(card, 'gap-3 p-3.5 md:p-5')}>
         <Skeleton className="h-5 w-[110px]" />

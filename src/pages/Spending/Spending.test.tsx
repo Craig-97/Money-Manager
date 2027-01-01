@@ -109,7 +109,7 @@ describe('spending page', () => {
     expect(cards).toHaveTextContent('Usual cycle£684.0098% of it spent');
     expect(screen.getByText('Not counted: £50.00 into savings')).toBeInTheDocument();
     expect(rows()).toHaveLength(3);
-    expect(screen.getByText('Savings · Into Cash ISA')).toBeInTheDocument();
+    expect(screen.getByText('Into Cash ISA')).toBeInTheDocument();
   });
 
   it('steps back through the cycles as far as the first, the whole page with it', async () => {
@@ -294,7 +294,7 @@ describe('spending page', () => {
       })
     );
 
-    expect(await screen.findByText('Groceries · Not in totals')).toBeInTheDocument();
+    expect(await screen.findByText('Not in totals')).toBeInTheDocument();
     expect(screen.getByText('£9.00')).toHaveClass('text-muted');
     expect(screen.getByText('Not counted: £9.00 not in totals')).toBeInTheDocument();
     expect(await figures()).toHaveTextContent('£0.00');
