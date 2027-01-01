@@ -1,11 +1,14 @@
 import { useId } from 'react';
 import { chartScale } from '~/lib/charts';
 import { cn } from '~/lib/cn';
-import { formatMoney } from '~/lib/format';
+import { formatBalance } from '~/lib/format';
 import { usePointPicker } from './usePointPicker';
 import { chartGap, chartHeight, keyClasses } from '../chartClasses';
 import { Gridlines } from '../Gridlines';
 import { LineKey } from '../LineKey';
+
+// A ring on the line, and the same in the key
+const ringClasses = 'size-2.5 rounded-full border-2 border-accent bg-surface';
 
 interface Line {
   name: string;
@@ -31,6 +34,8 @@ interface LineChartProps {
   ticks: { point: number; label: string; atEnd?: boolean }[];
   // Money moving on a day steps; a balance from month to month slopes
   stepped?: boolean;
+  // Points to ring on the line, and what for. Its card says what happened there.
+  marks?: { name: string; points: { point: number; texts: string[] }[] };
   compact: boolean;
 }
 
@@ -48,17 +53,18 @@ export const LineChart = ({
   titleOf,
   ticks,
   stepped = false,
+  marks,
   compact
 }: LineChartProps) => {
   const id = useId();
   const then = against?.amounts ?? [];
   const last = Math.max(now.length, then.length) - 1;
   const width = Math.max(minWidth, last, 1);
-  const { max, lines } = chartScale([...now, ...then]);
+  const { min, max, lines } = chartScale([...now, ...then]);
   const { point, isPicked, handlers } = usePointPicker({ width, last, start, page });
 
   const left = (index: number) => (index / width) * 100;
-  const top = (amount: number) => ((max - amount) / max) * 100;
+  const top = (amount: number) => ((max - amount) / (max - min)) * 100;
   const path = (amounts: number[]) =>
     amounts
       .map((amount, i) => {
@@ -70,10 +76,12 @@ export const LineChart = ({
   const dot = (amount: number) => ({ left: `${left(point)}%`, top: `${top(amount)}%` });
 
   const title = titleOf(point);
+  const marked = marks?.points.find(mark => mark.point === point)?.texts ?? [];
   const spoken = [
     title,
-    point in now ? `${name} ${formatMoney(now[point])}` : null,
-    against && point in then ? `${against.name} ${formatMoney(then[point])}` : null
+    point in now ? `${name} ${formatBalance(now[point])}` : null,
+    against && point in then ? `${against.name} ${formatBalance(then[point])}` : null,
+    ...marked
   ].filter(Boolean);
 
   const onRight = left(point) <= 50;
@@ -96,6 +104,12 @@ export const LineChart = ({
             {against.name}
           </span>
         ) : null}
+        {marks?.points.length ? (
+          <span className={keyClasses}>
+            <span aria-hidden="true" className={ringClasses} />
+            {marks.name}
+          </span>
+        ) : null}
       </div>
       <div
         role="slider"
@@ -111,7 +125,7 @@ export const LineChart = ({
           chartGap(compact),
           chartHeight(compact)
         )}>
-        <Gridlines lines={lines} max={max} compact={compact} />
+        <Gridlines lines={lines} max={max} min={min} compact={compact} />
         <svg
           viewBox="0 0 1000 1000"
           preserveAspectRatio="none"
@@ -123,7 +137,7 @@ export const LineChart = ({
               <stop offset="1" stopColor="var(--accent)" stopOpacity="0.02" />
             </linearGradient>
           </defs>
-          <path d={`${path(now)} V1000 H0 Z`} fill={`url(#${id})`} />
+          <path d={`${path(now)} V${top(0) * 10} H0 Z`} fill={`url(#${id})`} />
           {then.length ? (
             <path
               d={path(then)}
@@ -135,6 +149,14 @@ export const LineChart = ({
             className="fill-none stroke-accent [stroke-width:3] [stroke-linejoin:round] [vector-effect:non-scaling-stroke]"
           />
         </svg>
+        {marks?.points.map(mark => (
+          <span
+            key={mark.point}
+            aria-hidden="true"
+            style={{ left: `${left(mark.point)}%`, top: `${top(now[mark.point])}%` }}
+            className={cn('absolute -mt-[5px] -ml-[5px]', ringClasses)}
+          />
+        ))}
         {isPicked ? (
           <span
             aria-hidden="true"
@@ -171,15 +193,22 @@ export const LineChart = ({
           {point in now ? (
             <span className={keyClasses}>
               <LineKey />
-              <span className="num text-sm font-extrabold">{formatMoney(now[point])}</span>
+              <span className="num text-sm font-extrabold">{formatBalance(now[point])}</span>
             </span>
           ) : null}
           {point in then ? (
             <span className={keyClasses}>
               <LineKey dashed />
-              <span className="num">{formatMoney(then[point])}</span>
+              <span className="num">{formatBalance(then[point])}</span>
             </span>
           ) : null}
+          {marked.map(text => (
+            <span
+              key={text}
+              className="max-w-[170px] text-[11px] [overflow-wrap:anywhere] whitespace-normal opacity-80">
+              {text}
+            </span>
+          ))}
         </div>
       </div>
       <div aria-hidden="true" className={cn('relative mt-2 h-4', chartGap(compact))}>

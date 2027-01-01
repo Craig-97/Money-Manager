@@ -90,6 +90,8 @@ Out (not this time):
   - The page starts on "Usual". Until there's a full finished cycle, or if past payments can't be read,
     it starts from today's figure (recurring rounded up to the next £500) and "Usual" is left out.
   - When pay isn't monthly, a cycle's figure is scaled to a month.
+- **The first month** is the one the next payday is in, as free to spend now runs up to that payday. Before,
+  the days between payday and the end of the month counted one month's money too many.
 - **Month by month:** Month, Payday, Quarterly and yearly, Change in pounds, and Balance. Before or After
   payday stays. On a phone, six months show at a time, with "Show more months".
 

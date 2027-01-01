@@ -1,7 +1,7 @@
 import { BudgetError } from '~/components/feedback';
 import { PageHeader } from '~/components/layout';
+import { useSpendingCycles } from '~/hooks/useSpendingCycles';
 import { SpendingContent, SpendingSkeleton } from './components';
-import { useSpendingCycles } from './hooks';
 
 /* What went out in each pay cycle, by category, and the payments themselves */
 export const Spending = () => {

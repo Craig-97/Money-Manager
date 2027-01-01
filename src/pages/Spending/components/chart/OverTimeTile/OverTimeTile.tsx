@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { SegmentedControl, tileClasses, tileTitle } from '~/components/ui';
 import { cn } from '~/lib/cn';
+import { RECENT_CYCLES } from '~/lib/spending';
 import { Spending } from '../../../hooks';
-import { RECENT_CYCLES } from '../../../spendingModel';
 import { CyclesChart } from '../CyclesChart';
 import { DayByDayChart } from '../DayByDayChart';
 

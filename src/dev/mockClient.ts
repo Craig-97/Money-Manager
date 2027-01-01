@@ -460,7 +460,7 @@ const demoBudget = (scenario: string | null): FakeBudget => {
   };
 
   if (scenario === 'spending') {
-    const payCycles = demoPayCycles();
+    const payCycles = demoPayCycles(SPENDING_PAYDAY);
     return { ...budget, payCycles, cycleStartedOn: payCycles[0].start, oneOffPayments: [] };
   }
   if (scenario === 'empty') {
@@ -485,6 +485,7 @@ const demoBudget = (scenario: string | null): FakeBudget => {
     // A bit of everything the money pages show: several accounts, debts, renewals and quarterly bills
     return {
       ...budget,
+      payCycles: demoPayCycles(payday, DEBT_ROWS),
       accounts: [...demoSpendingAccounts(), ...(budget.accounts ?? [])],
       recurringPayments: [
         ...budget.recurringPayments,
@@ -677,11 +678,21 @@ const SPENDING_CYCLES: PaidRow[][] = [
   ]
 ];
 
-// The spending scenario's pay cycles, newest first, up to today
-const demoPayCycles = (): FakePayCycle[] => {
+// What the design scenario's debts take each cycle
+const DEBT_ROWS: PaidRow[] = [
+  [14, 'Credit card', 'FINANCES', 150, MONTHLY],
+  [25, 'Car finance', 'FINANCES', 245, MONTHLY],
+  [27, 'Family loan', 'FINANCES', 100, MONTHLY]
+];
+
+// Six pay cycles of payments, newest first, up to today
+const demoPayCycles = (
+  payday: ReturnType<typeof demoPayday>,
+  extra: PaidRow[] = []
+): FakePayCycle[] => {
   const today = startOfToday();
   const starts = getPaydays(
-    { frequency: 'MONTHLY', ...SPENDING_PAYDAY },
+    { frequency: 'MONTHLY', ...payday },
     { holidays: new Set(), from: addDays(today, -200), to: today }
   )
     .filter(payday => payday <= today)
@@ -692,22 +703,24 @@ const demoPayCycles = (): FakePayCycle[] => {
       start: apiDate(toIsoDate(starts[cycle])),
       end: next ? apiDate(toIsoDate(addDays(next, -1))) : null,
       recordedFrom: null,
-      payments: rows.map(([day, name, category, amount, more], index) => ({
-        id: `paid-${cycle}-${index}`,
-        kind: 'PAID',
-        recurringPaymentId: more?.frequency ? name : null,
-        name,
-        category,
-        type: 'EXPENSE',
-        date: apiDate(toIsoDate(addDays(starts[cycle], day))),
-        amount,
-        estimated: false,
-        frequency: null,
-        iconUrl: null,
-        account: null,
-        paysInto: null,
-        ...more
-      }))
+      payments: [...rows, ...extra]
+        .filter(([day]) => addDays(starts[cycle], day) <= (next ? addDays(next, -1) : today))
+        .map(([day, name, category, amount, more], index) => ({
+          id: `paid-${cycle}-${index}`,
+          kind: 'PAID',
+          recurringPaymentId: more?.frequency ? name : null,
+          name,
+          category,
+          type: 'EXPENSE',
+          date: apiDate(toIsoDate(addDays(starts[cycle], day))),
+          amount,
+          estimated: false,
+          frequency: null,
+          iconUrl: null,
+          account: null,
+          paysInto: null,
+          ...more
+        }))
     };
   }).toReversed();
 };

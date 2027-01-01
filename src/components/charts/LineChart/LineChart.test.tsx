@@ -77,4 +77,24 @@ describe('LineChart', () => {
       expect(path.getAttribute('d')).not.toMatch(/NaN|Infinity/);
     });
   });
+
+  it('goes below zero, and rings the points marked with what happened there', async () => {
+    const user = userEvent.setup();
+    const chart = renderChart({
+      line: { name: 'Balance', amounts: [500, 0, -500] },
+      against: undefined,
+      start: 2,
+      marks: { name: 'Yearly payment', points: [{ point: 1, texts: ['Car tax −£195.00'] }] }
+    });
+
+    expect(chart).toHaveAttribute('aria-valuetext', 'Month 2, Balance −£500.00');
+    // £0 is halfway down, which is where the shading starts from
+    expect(chart.querySelector('path')?.getAttribute('d')).toBe(
+      'M0 0 L500 500 L1000 1000 V500 H0 Z'
+    );
+    expect(screen.getByText('Yearly payment')).toBeInTheDocument();
+    await user.tab();
+    await user.keyboard('{ArrowLeft}');
+    expect(chart).toHaveAttribute('aria-valuetext', 'Month 1, Balance £0.00, Car tax −£195.00');
+  });
 });

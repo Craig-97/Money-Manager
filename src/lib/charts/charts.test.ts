@@ -18,6 +18,7 @@ describe('chartScale', () => {
 
   it('uses smaller steps for small amounts', () => {
     expect(chartScale([62.4]).lines).toEqual([0, 20, 40, 60, 80]);
+    expect(chartScale([240_000_000]).lines).toHaveLength(6);
     expect(chartScale([])).toEqual({ min: 0, max: 10, lines: [0, 10] });
   });
 
@@ -25,5 +26,6 @@ describe('chartScale', () => {
     expect(axisLabel(0)).toBe('£0');
     expect(axisLabel(20000)).toBe('£20k');
     expect(axisLabel(-5000)).toBe('−£5k');
+    expect(axisLabel(2_000_000)).toBe('£2m');
   });
 });

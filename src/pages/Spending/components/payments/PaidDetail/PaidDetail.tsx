@@ -1,6 +1,6 @@
 import { Repeat } from 'lucide-react';
 import { categoryLabel, FREQUENCY_LABELS, intoText } from '~/lib/payments';
-import { PaidPayment } from '../../../spendingModel';
+import { PaidPayment } from '~/lib/spending';
 
 interface PaidDetailProps {
   payment: PaidPayment;

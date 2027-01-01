@@ -3,6 +3,7 @@ import { PaydayConfig, toIsoDate } from '../dates';
 import {
   BankHolidays,
   countPaydays,
+  cyclesPerMonth,
   getNextPaydayDates,
   getNextPaydays,
   getPayCycle
@@ -241,6 +242,15 @@ describe('moving a single payday', () => {
     const result = getPayCycle(later, { holidays: christmas, today: day('2026-12-20') });
     expect(toIsoDate(result.end)).toBe('2026-12-28');
     expect(toIsoDate(result.endUsual)).toBe('2026-12-24');
+  });
+});
+
+describe('cyclesPerMonth', () => {
+  it('averages weeks over the year, and counts months apart', () => {
+    expect(cyclesPerMonth('WEEKLY')).toBeCloseTo(52 / 12);
+    expect(cyclesPerMonth('FOUR_WEEKLY')).toBeCloseTo(13 / 12);
+    expect(cyclesPerMonth('MONTHLY')).toBe(1);
+    expect(cyclesPerMonth('QUARTERLY')).toBeCloseTo(1 / 3);
   });
 });
 
