@@ -1,6 +1,6 @@
 # Consistent money pages
 
-Status: Draft
+Status: Approved
 Branch: `claude/project-thread-tte1yu` (app only, one pull request per page)
 
 ## Why
@@ -182,5 +182,6 @@ None left.
 ## Decisions
 
 - 2027-01-01: Craig liked the second versions and said to build all four.
+- 2027-01-01: Craig approved this spec as written.
 - 2027-01-01: Accounts stays as separate lists, Debts puts the debts before the plan, and Recurring keeps
   its quick view of what's coming up.
