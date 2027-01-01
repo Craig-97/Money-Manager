@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
+import { chooseCategory } from '~/test/chooseCategory';
 import { apiDateFromToday as fromToday } from '~/test/dates';
 import { createFakeApi, FakeBudget, FakePaidPayment, freshBudget } from '~/test/fakeApi';
 import { holdCalls } from '~/test/holdCalls';
@@ -200,6 +201,7 @@ describe('spending page', () => {
     const dialog = await screen.findByRole('dialog');
     await user.type(within(dialog).getByLabelText('Name'), 'Shell');
     await user.type(within(dialog).getByLabelText('Amount'), '40');
+    await chooseCategory(user, { dialog, category: 'Transport' });
     await user.click(within(dialog).getByRole('button', { name: /^Add/ }));
 
     await waitFor(async () => expect(await figures()).toHaveTextContent('Spent so far£710.00'));

@@ -3,6 +3,7 @@ import {
   CreateRecurringPaymentInput,
   NonWorkingDay,
   OneOffPaymentInput,
+  PaymentCategory,
   RecurringPaymentInput,
   UpdateOneOffPaymentInput,
   UpdateRecurringPaymentInput
@@ -19,18 +20,23 @@ export type DraftPayment =
   | { kind: 'recurring'; input: RecurringPaymentInput }
   | { kind: 'oneOff'; input: OneOffPaymentInput };
 
-/* What the request is built from. The amount and logo have been checked by the form already. */
+/*
+ * What the request is built from. The amount, category and logo have been checked by the form
+ * already.
+ */
 export interface RequestSource {
   values: PaymentFormValues;
   accounts: readonly FormAccount[];
   amount: number;
+  category: PaymentCategory;
   iconUrl: string | null;
 }
 
-const commonOf = ({ values, amount }: RequestSource) => ({
+const commonOf = ({ values, amount, category }: RequestSource) => ({
   name: values.name.trim(),
   amount,
-  type: values.type
+  type: values.type,
+  category
 });
 
 // With more than one to spend from, saving says which account, so it's no longer unchosen
@@ -64,7 +70,6 @@ const scheduleOf = (values: PaymentFormValues) => ({
 const oneOffFields = (source: RequestSource) => ({
   ...commonOf(source),
   dueDate: source.values.paid ? source.values.paidOn : source.values.date,
-  category: source.values.category,
   dueReminder: fromTimingChoice(source.values.dueReminder)
 });
 
@@ -82,7 +87,6 @@ export const draftPayment = (kind: 'recurring' | 'oneOff', source: RequestSource
       ...commonOf(source),
       ...scheduleOf(values),
       ...endingFields(values),
-      category: values.category,
       ...(account ? { account } : {}),
       ...(paysInto ? { paysInto } : {}),
       ...nonWorkingDayField(values, null),
@@ -103,7 +107,6 @@ export const updateRecurringInput = (
   const scheduleChanged = before.frequency !== values.frequency || before.first !== values.first;
   return {
     ...commonOf(source),
-    category: values.category,
     ...endingFields(values),
     ...(scheduleChanged ? scheduleOf(values) : {}),
     ...accountField(source, payment.account),
@@ -131,7 +134,6 @@ export const createRecurringInput = (
     ...commonOf(source),
     ...scheduleOf(values),
     ...endingFields(values),
-    category: values.category,
     budgetId,
     ...accountField(source, null),
     ...(paysIntoOf(values, accounts) ? { paysInto: paysIntoOf(values, accounts) } : {}),

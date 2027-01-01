@@ -24,6 +24,7 @@ const accounts = [account('main', { paidInto: true }), account('spare')];
 
 const source = (overrides: Partial<RequestSource> = {}): RequestSource => ({
   values: recurringValues(),
+  category: 'SUBSCRIPTIONS',
   accounts: [account('main', { paidInto: true })],
   amount: 9.99,
   iconUrl: null,
@@ -148,10 +149,10 @@ describe('updateRecurringInput', () => {
 });
 
 describe('one-off payments', () => {
-  const values = recurringValues({ date: '2026-10-20', category: 'GENERAL' });
+  const values = recurringValues({ date: '2026-10-20' });
 
   it('creates with the date, category, reminder and budget', () => {
-    const input = createOneOffInput(source({ values }), {
+    const input = createOneOffInput(source({ values, category: 'GENERAL' }), {
       budgetId: 'b1',
       id: 'p1',
       changeBalance: false

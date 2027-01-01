@@ -1,4 +1,4 @@
-import { Payment, paymentLetter } from '~/lib/payments';
+import { categoryOptions, Payment, paymentLetter } from '~/lib/payments';
 import {
   AmountInput,
   DatePicker,
@@ -9,7 +9,7 @@ import {
   TextInput
 } from '../../../../form';
 import { MoreOptions } from '../../../../ui';
-import { categoryOptions, FREQUENCY_OPTIONS } from '../../paymentOptions';
+import { FREQUENCY_OPTIONS } from '../../paymentOptions';
 import { PaymentForm } from '../../usePaymentForm';
 import { BalanceCorrection } from '../BalanceCorrection';
 import { BalanceSwitch } from '../BalanceSwitch';
@@ -59,7 +59,15 @@ export const FormBody = ({ form, kind }: { form: PaymentForm; kind: Payment['kin
         value={values.category}
         onValueChange={category => set('category', category)}
         options={categoryOptions(values.type, values.category)}
+        placeholder="Choose one"
+        invalid={!!errors.category}
+        aria-describedby={errors.category ? 'payment-category-error' : undefined}
       />
+      {errors.category ? (
+        <FieldError id="payment-category-error" alert>
+          {errors.category}
+        </FieldError>
+      ) : null}
     </div>
   );
 

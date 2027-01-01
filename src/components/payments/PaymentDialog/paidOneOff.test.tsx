@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import { CreateOneOffPaymentInput } from '~/graphql/generated';
+import { chooseCategory } from '~/test/chooseCategory';
 import { apiDate } from '~/test/dates';
 import { FakeBudget, freshBudget } from '~/test/fakeApi';
 import { renderApp } from '~/test/renderApp';
@@ -28,6 +29,7 @@ const openAdd = async (overrides: Partial<FakeBudget> = {}) => {
   const fill = async (dialog: typeof form, amount = '42.50') => {
     await view.user.type(dialog.getByLabelText('Name'), 'Tesco');
     await view.user.type(dialog.getByLabelText('Amount'), amount);
+    await chooseCategory(view.user, { dialog: screen.getByRole('dialog'), category: 'General' });
   };
   const add = (dialog: typeof form) =>
     view.user.click(dialog.getByRole('button', { name: 'Add payment' }));

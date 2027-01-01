@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
+import { chooseCategory } from '~/test/chooseCategory';
 import { createFakeApi, freshBudget } from '~/test/fakeApi';
 import { findPageHeading } from '~/test/queries';
 import { renderApp } from '~/test/renderApp';
@@ -123,6 +124,7 @@ describe('setup', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Add recurring payment' });
     await user.type(within(dialog).getByLabelText('Name'), 'ISA top-up');
     await user.type(within(dialog).getByLabelText('Amount'), '250');
+    await chooseCategory(user, { dialog, category: 'Savings' });
     await user.click(within(dialog).getByRole('radio', { name: 'Move money' }));
     await user.click(within(dialog).getByRole('button', { name: 'Add payment' }));
     expect(await screen.findByRole('button', { name: 'Edit ISA top-up' })).toHaveTextContent(
@@ -223,6 +225,7 @@ describe('setup', () => {
       if (income) await user.click(within(dialog).getByRole('button', { name: 'Income' }));
       await user.type(within(dialog).getByLabelText('Name'), name);
       await user.type(within(dialog).getByLabelText('Amount'), '100');
+      await chooseCategory(user, { dialog, category: 'Gifts' });
       await user.click(within(dialog).getByLabelText('Due date'));
       await user.click(await screen.findByRole('button', { name: /next month/i }));
       await user.click(await screen.findByRole('button', { name: 'Friday, 20 November 2026' }));

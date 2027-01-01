@@ -2,7 +2,7 @@ import { NonWorkingDay, PaymentCategory, PaymentFrequency, PaymentType } from '~
 import { addDays, toIsoDate } from '~/lib/dates';
 import { formatMoneyInput } from '~/lib/format';
 import { logoInputOf } from '~/lib/icons';
-import { Payment, PaymentKind, TimingChoice, toTimingChoice } from '~/lib/payments';
+import { Payment, TimingChoice, toTimingChoice } from '~/lib/payments';
 
 // How a recurring payment ends: it carries on, renews on a date (the payments carry on), or stops
 // after a last payment. One choice, so a renewal and a last payment can't both be set.
@@ -33,7 +33,9 @@ export interface PaymentFormValues {
   // When the reminders before each payment and before it renews go off
   dueReminder: TimingChoice;
   reminder: TimingChoice;
-  category: PaymentCategory;
+  // '' until one is chosen: nothing is filled in, as a default that's missed is saved as if it was
+  // picked
+  category: PaymentCategory | '';
   // Recurring payments tracked as a debt: what's owed now, its APR, and what was borrowed
   tracked: boolean;
   // The account it goes out of, or an income lands in; '' for the one pay lands in
@@ -54,12 +56,10 @@ export interface PaymentFormValues {
 export const iso = (date: Date | null) => (date ? toIsoDate(date) : '');
 
 export const initialValues = ({
-  kind,
   payment,
   today,
   asDebt = false
 }: {
-  kind: PaymentKind;
   payment: Payment | undefined;
   today: Date;
   asDebt?: boolean;
@@ -79,7 +79,7 @@ export const initialValues = ({
     renewal: '',
     dueReminder: 'usual',
     reminder: 'usual',
-    category: asDebt ? 'FINANCES' : kind === 'recurring' ? 'SUBSCRIPTIONS' : 'GENERAL',
+    category: asDebt ? 'FINANCES' : '',
     tracked: asDebt,
     account: '',
     paysInto: '',

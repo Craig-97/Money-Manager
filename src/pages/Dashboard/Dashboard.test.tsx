@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { startOfToday, toIsoDate } from '~/lib/dates';
+import { chooseCategory } from '~/test/chooseCategory';
 import { apiDate, apiDateFromToday } from '~/test/dates';
 import { onIPhone } from '~/test/device';
 import { holdExitAnimations } from '~/test/exitAnimation';
@@ -216,6 +217,7 @@ describe('dashboard', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Add one-off payment' });
     await user.type(within(dialog).getByLabelText('Name'), 'Concert');
     await user.type(within(dialog).getByLabelText('Amount'), '45');
+    await chooseCategory(user, { dialog, category: 'Entertainment' });
     await user.click(within(dialog).getByRole('button', { name: 'Add payment' }));
 
     expect(await screen.findByText('Added Concert · £45.00 off your balance')).toBeInTheDocument();
@@ -228,7 +230,7 @@ describe('dashboard', () => {
           paid: true,
           changeBalance: true,
           type: 'EXPENSE',
-          category: 'GENERAL'
+          category: 'ENTERTAINMENT'
         })
       }
     ]);
