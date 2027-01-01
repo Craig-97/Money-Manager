@@ -11,7 +11,7 @@ import {
   isStale,
   updatedText
 } from './accounts';
-import { beforePaydayByAccount, goesBelowZero } from './beforePayday';
+import { beforePaydayByAccount } from './beforePayday';
 import { day, TODAY } from '~/test/dates';
 
 const account = (fields: Partial<Account> & { id: string }): Account => ({
@@ -205,8 +205,21 @@ describe('before payday by account', () => {
 
   it('finds the lowest point, and an account that would go below £0', () => {
     expect(rowOf('holiday').lowest).toEqual({ amount: -40, date: day('2026-10-23') });
-    expect(goesBelowZero(rowOf('holiday'))).toBe(true);
-    expect(goesBelowZero(rowOf('joint'))).toBe(false);
+    expect(rowOf('holiday').belowFrom).toEqual(day('2026-10-23'));
+    expect(rowOf('joint').belowFrom).toBeNull();
+  });
+
+  it('finds the first day it’s below £0, not the day it’s lowest', () => {
+    const [row] = beforePaydayByAccount([holiday], {
+      payments: [
+        oneOff({ id: 'Hotel', amount: 220, dueDate: day('2026-10-05'), account: 'holiday' }),
+        oneOff({ id: 'Taxi', amount: 50, dueDate: day('2026-10-20'), account: 'holiday' })
+      ],
+      cycle,
+      today: TODAY
+    });
+    expect(row.belowFrom).toEqual(day('2026-10-05'));
+    expect(row.lowest).toEqual({ amount: -90, date: day('2026-10-20') });
   });
 
   it('counts today’s balance as the lowest point when money comes in first', () => {
@@ -223,5 +236,6 @@ describe('before payday by account', () => {
       today: TODAY
     });
     expect(row.lowest).toEqual({ amount: -40, date: TODAY });
+    expect(row.belowFrom).toEqual(TODAY);
   });
 });

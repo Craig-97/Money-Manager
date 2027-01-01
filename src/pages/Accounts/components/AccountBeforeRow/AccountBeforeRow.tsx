@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { AccountIcon } from '~/components/accounts';
-import { AccountBeforePayday, goesBelowZero } from '~/lib/accounts';
+import { AccountBeforePayday } from '~/lib/accounts';
 import { cn } from '~/lib/cn';
 import { formatShortDate, isSameDay } from '~/lib/dates';
 import { formatBalance } from '~/lib/format';
 import { AccountBeforeSum } from '../AccountBeforeSum';
 import { BeforePaydayPayment } from '../BeforePaydayPayment';
 import { BeforePaydayWarning } from '../BeforePaydayWarning';
+import { BelowZeroText } from '../BelowZeroText';
 import { PaidIntoTag } from '../PaidIntoTag';
 
 interface AccountBeforeRowProps {
@@ -32,13 +33,12 @@ export const AccountBeforeRow = ({
   isDesktop,
   across
 }: AccountBeforeRowProps) => {
-  const { account, lowest } = row;
-  const below = goesBelowZero(row);
+  const { account, lowest, belowFrom } = row;
   // Already below £0 today, before anything goes out
   const overdrawn = account.balance < 0;
   // And going further down before payday
   const lower = overdrawn && !!lowest && lowest.amount < account.balance;
-  const warn = below || overdrawn;
+  const warn = !!belowFrom || overdrawn;
   const [open, setOpen] = useState(warn);
   const listId = `before-${account.id}`;
   // With nothing going out, even on payday, there's nothing to open: the line under the name says it
@@ -49,9 +49,11 @@ export const AccountBeforeRow = ({
         ? `Already below £0, down to ${formatBalance(lowest.amount)} on ${formatShortDate(lowest.date, today)}`
         : `Already below £0 (${formatBalance(account.balance)})`;
     if (!lowest) return 'Nothing goes out before payday';
-    return below
-      ? `Goes below £0 on ${formatShortDate(lowest.date, today)} (${formatBalance(lowest.amount)})`
-      : `Lowest point ${formatBalance(lowest.amount)} ${isSameDay(lowest.date, today) ? 'today' : `on ${formatShortDate(lowest.date, today)}`}`;
+    return belowFrom ? (
+      <BelowZeroText from={belowFrom} lowest={lowest} today={today} />
+    ) : (
+      `Lowest point ${formatBalance(lowest.amount)} ${isSameDay(lowest.date, today) ? 'today' : `on ${formatShortDate(lowest.date, today)}`}`
+    );
   };
   const lowestText = lowestTextOf();
   const icon = <AccountIcon account={account} />;
