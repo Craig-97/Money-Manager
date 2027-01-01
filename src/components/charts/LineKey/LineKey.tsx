@@ -1,6 +1,6 @@
 import { cn } from '~/lib/cn';
 
-/* Which line is which: solid for the cycle showing, dashed for the one it's compared with */
+/* Which line is which: solid for the one the chart is about, dashed for what it's compared with */
 export const LineKey = ({ dashed = false }: { dashed?: boolean }) => (
   <span
     aria-hidden="true"

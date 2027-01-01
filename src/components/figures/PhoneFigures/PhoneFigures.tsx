@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { splitFigure } from '~/lib/format';
 import { heroPillClasses, HeroTile } from '../../ui';
+import { FigureProgress } from '../FigureProgress';
 
 interface PhoneFiguresProps {
   title: string;
@@ -10,6 +11,8 @@ interface PhoneFiguresProps {
   mark?: ReactNode;
   // Across from the title: "After debts"
   pill?: string;
+  // How far along the figure is, 0 to 1, as a bar
+  progress?: number;
   // Under the figure
   children?: ReactNode;
   // The page's other figures. The unit follows the figure: "/yr".
@@ -22,6 +25,7 @@ export const PhoneFigures = ({
   figure,
   mark,
   pill,
+  progress,
   children,
   others
 }: PhoneFiguresProps) => {
@@ -39,6 +43,11 @@ export const PhoneFigures = ({
           <span className="text-[0.5em] text-hero-muted">{pence}</span>
         </p>
         <div className="mt-2 text-[13px] font-semibold text-hero-muted">{children}</div>
+        {progress === undefined ? null : (
+          <div className="mt-3">
+            <FigureProgress share={progress} />
+          </div>
+        )}
       </div>
       <dl className="relative flex flex-col gap-2.5 rounded-2xl bg-hero-chip px-3.5 py-3 text-[13px]">
         {others.map(other => (

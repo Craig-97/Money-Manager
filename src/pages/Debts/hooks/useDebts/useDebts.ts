@@ -3,7 +3,15 @@ import { Budget } from '~/hooks/useBudget';
 import { useDebtActions } from '~/hooks/useDebtActions';
 import { usePayCycle } from '~/hooks/usePayCycle';
 import { TABLE_SIZES, useTablePaging } from '~/hooks/useTablePaging';
-import { debtTotals, isDebt, monthlyInterest, paidOffThisCycle, simulatePayoff } from '~/lib/debts';
+import {
+  debtTotals,
+  isDebt,
+  monthlyInterest,
+  paidOffThisCycle,
+  simulatePayoff,
+  totalDue
+} from '~/lib/debts';
+import { roundPence } from '~/lib/format';
 import { datesDue, toPayments } from '~/lib/payments';
 import { DebtSort, sortDebts } from '../../debtsModel';
 
@@ -19,7 +27,9 @@ export const useDebts = (budget: Budget) => {
   const debts = toPayments(budget, { today, holidays }).filter(isDebt);
   // As things are: each debt keeps its own payment, with nothing extra
   const base = simulatePayoff(debts);
-  const dueBeforePayday = debts
+  // One that's paid off keeps its dates, but has nothing left to take
+  const owing = debts.filter(debt => debt.debt.balance > 0);
+  const dueBeforePayday = owing
     .filter(debt => datesDue(debt, cycle).length > 0)
     .toSorted((a, b) => a.dueDate!.getTime() - b.dueDate!.getTime());
   const sorted = sortDebts(debts, { sort, clearedIn: base.clearedIn });
@@ -42,8 +52,15 @@ export const useDebts = (budget: Budget) => {
     interest: monthlyInterest(debts),
     paidThisCycle: paidOffThisCycle(debts),
     dueBeforePayday,
+    // Every date counts: a weekly debt has several before payday
+    dueTotal: roundPence(
+      dueBeforePayday.reduce(
+        (total, debt) => total + totalDue(debt, { dates: datesDue(debt, cycle), today }),
+        0
+      )
+    ),
     // The rest, next due after payday, soonest first
-    dueAfterPayday: debts
+    dueAfterPayday: owing
       .filter(debt => debt.dueDate && !dueBeforePayday.includes(debt))
       .toSorted((a, b) => a.dueDate!.getTime() - b.dueDate!.getTime()),
     actions

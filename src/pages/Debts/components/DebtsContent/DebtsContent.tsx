@@ -1,30 +1,23 @@
-import { useState } from 'react';
-import { SegmentedControl, Tile } from '~/components/ui';
+import { Tile } from '~/components/ui';
 import { MEDIA } from '~/constants';
 import { Budget } from '~/hooks/useBudget';
 import { useMediaQuery } from '~/hooks/useMediaQuery';
 import { useDebts, usePayoffPlan } from '../../hooks';
-import { DebtsHero } from '../DebtsHero';
+import { DebtFigures } from '../DebtFigures';
 import { DebtsTable } from '../DebtsTable';
 import { MobileDebtList } from '../MobileDebtList';
-import { MobileDebtsHero } from '../MobileDebtsHero';
-import { MobilePaidOff } from '../MobilePaidOff';
-import { MobilePayoffPlan } from '../MobilePayoffPlan';
 import { NoDebts } from '../NoDebts';
-import { PaidOffTile } from '../PaidOffTile';
 import { PayoffPlanTile } from '../PayoffPlanTile';
-
-type DebtsView = 'debts' | 'plan';
+import { PaySoonerTile } from '../PaySoonerTile';
 
 /*
- * The page once the budget has loaded: what's left, then the debts or the payoff plan behind a
- * tab, so the list stays the main view. Only one layout is rendered.
+ * The page once the budget has loaded: the key figures, every debt, then the payoff plan beside
+ * what to try to clear them sooner. The same order on desktop and mobile.
  */
 export const DebtsContent = ({ budget }: { budget: Budget }) => {
   const debts = useDebts(budget);
   const plan = usePayoffPlan(debts);
-  const isDesktop = useMediaQuery(MEDIA.desktop);
-  const [view, setView] = useState<DebtsView>('debts');
+  const compact = !useMediaQuery(MEDIA.desktop);
 
   if (!debts.debts.length) {
     return (
@@ -34,51 +27,18 @@ export const DebtsContent = ({ budget }: { budget: Budget }) => {
     );
   }
 
-  const tabs = (
-    <SegmentedControl
-      aria-label="Show"
-      value={view}
-      onValueChange={setView}
-      options={[
-        { value: 'debts', label: 'Your debts', count: isDesktop ? debts.debts.length : undefined },
-        { value: 'plan', label: 'Payoff plan' }
-      ]}
-      size={isDesktop ? 'lg' : 'sm'}
-      fullWidth={!isDesktop}
-      className={isDesktop ? undefined : '[&>button]:h-11'}
-    />
-  );
-  return isDesktop ? (
-    <section aria-label="Debts" className="flex flex-col gap-4">
-      <div className="grid items-stretch gap-4 min-[68.75rem]:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-        <DebtsHero debts={debts} />
-        <PaidOffTile debts={debts} />
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {tabs}
-        <p className="text-sm font-semibold text-muted">
-          As you are now,{' '}
-          {plan.figures.base.months === null
-            ? 'not cleared at these payments'
-            : `debt-free about ${plan.figures.baseFreeBy}`}
-        </p>
-      </div>
-      {view === 'debts' ? (
-        <DebtsTable debts={debts} />
-      ) : (
-        <PayoffPlanTile debts={debts} plan={plan} />
-      )}
-    </section>
-  ) : (
-    <section aria-label="Debts" className="flex flex-col gap-3.5">
-      <MobileDebtsHero debts={debts} />
-      <MobilePaidOff debts={debts} />
-      {tabs}
-      {view === 'debts' ? (
-        <MobileDebtList debts={debts} />
-      ) : (
-        <MobilePayoffPlan debts={debts} plan={plan} />
-      )}
+  return (
+    <section aria-label="Debts" className="flex flex-col gap-3.5 md:gap-4">
+      <DebtFigures debts={debts} compact={compact} />
+      {compact ? <MobileDebtList debts={debts} /> : <DebtsTable debts={debts} />}
+      {/* Once every debt is paid off there's nothing to plan. Side by side, the tiles are tall enough
+          for the button to apply it, so the chart keeps its size when that shows. */}
+      {debts.totals.left > 0 ? (
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3.5 md:gap-4 min-[75rem]:min-h-[570px] min-[75rem]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] min-[90rem]:min-h-[500px]">
+          <PayoffPlanTile debts={debts} plan={plan} compact={compact} />
+          <PaySoonerTile plan={plan} compact={compact} />
+        </div>
+      ) : null}
     </section>
   );
 };

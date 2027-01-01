@@ -1,49 +1,51 @@
 import { KeyboardEvent, PointerEvent, useState } from 'react';
 
 interface Options {
-  // The chart's width in days
-  days: number;
-  // The last day with a figure
+  // The chart's width in points, counting from 0
+  width: number;
+  // The last point with a figure
   last: number;
-  // The day showing until one is picked
+  // The point showing until one is picked
   start: number;
+  // How many Page Up and Page Down move by
+  page: number;
 }
 
 /*
- * The day a chart gives the figures for: the one under the pointer, or stepped to with the arrow
+ * The point a chart gives the figures for: the one under the pointer, or stepped to with the arrow
  * keys. Null until one is picked.
  */
-export const useDayPicker = ({ days, last, start }: Options) => {
+export const usePointPicker = ({ width, last, start, page }: Options) => {
   const [picked, setPicked] = useState<number | null>(null);
-  const show = (day: number) => setPicked(Math.min(last, Math.max(0, day)));
-  const day = picked ?? start;
+  const show = (point: number) => setPicked(Math.min(last, Math.max(0, point)));
+  const point = picked ?? start;
 
   const showAt = (event: PointerEvent<HTMLElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
-    if (box.width) show(Math.round(((event.clientX - box.left) / box.width) * days));
+    if (box.width) show(Math.round(((event.clientX - box.left) / box.width) * width));
   };
 
   return {
-    day,
+    point,
     isPicked: picked !== null,
     handlers: {
       onPointerMove: showAt,
       onPointerDown: showAt,
-      // Lifting a finger leaves the day tapped showing
+      // Lifting a finger leaves the point tapped showing
       onPointerLeave: (event: PointerEvent<HTMLElement>) => {
         if (event.pointerType !== 'touch') setPicked(null);
       },
-      // The touch became a scroll, so no day was picked
+      // The touch became a scroll, so nothing was picked
       onPointerCancel: () => setPicked(null),
       onBlur: () => setPicked(null),
       onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
         const to = {
-          ArrowLeft: day - 1,
-          ArrowDown: day - 1,
-          ArrowRight: day + 1,
-          ArrowUp: day + 1,
-          PageDown: day - 7,
-          PageUp: day + 7,
+          ArrowLeft: point - 1,
+          ArrowDown: point - 1,
+          ArrowRight: point + 1,
+          ArrowUp: point + 1,
+          PageDown: point - page,
+          PageUp: point + page,
           Home: 0,
           End: last
         }[event.key];

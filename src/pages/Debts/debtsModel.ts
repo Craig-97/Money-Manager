@@ -13,21 +13,13 @@ import {
 import { formatMoney } from '~/lib/format';
 
 /* The payoff plan's choices: what happens to a cleared debt's payment */
-export const STRATEGIES: Record<PayoffStrategy, { short: string; label: string; blurb: string }> = {
-  avalanche: {
-    short: 'Avalanche',
-    label: 'Highest rate first',
-    blurb:
-      'When a debt is cleared, its payment moves to the one with the highest rate. You pay the least interest.'
-  },
+export const STRATEGIES: Record<PayoffStrategy, { label: string; blurb: string }> = {
+  avalanche: { label: 'Highest rate', blurb: 'You pay the least interest.' },
   snowball: {
-    short: 'Snowball',
     label: 'Smallest first',
-    blurb:
-      'When a debt is cleared, its payment moves to the smallest balance. You clear debts sooner, which keeps you going.'
+    blurb: 'You clear debts sooner, which keeps you going.'
   },
   keep: {
-    short: 'Keep as is',
     label: 'Keep as is',
     blurb:
       'Each debt keeps its own payment. When one is cleared, that money goes back into your free to spend.'
@@ -36,14 +28,14 @@ export const STRATEGIES: Record<PayoffStrategy, { short: string; label: string; 
 
 export const STRATEGY_OPTIONS = (['avalanche', 'snowball', 'keep'] as const).map(value => ({
   value,
-  label: STRATEGIES[value].short
+  label: STRATEGIES[value].label
 }));
 
 // What extra a month the plan can try
-export const EXTRA_CHOICES = [0, 50, 100, 200] as const;
-
-export const extraLabel = (extra: number) =>
-  extra ? `+${formatMoney(extra, { whole: true })}` : 'Nothing extra';
+export const EXTRA_OPTIONS = [0, 50, 100, 200].map(extra => ({
+  value: String(extra),
+  label: extra ? `+${formatMoney(extra, { whole: true })}` : 'Nothing extra'
+}));
 
 export type DebtSort = 'rate' | 'left' | 'least' | 'soonest' | 'name';
 
@@ -84,9 +76,10 @@ interface PlanFigures {
   freeBy: string;
   // "11 months sooner", "Same as now"
   sooner: string;
-  interest: number;
-  // "£308 less than now"
-  saved: string;
+  // Null when a debt with interest never clears, so there's no total
+  interest: number | null;
+  // "£308 less than now", or null when either has no total
+  saved: string | null;
   monthly: number;
   monthlySub: string;
   // Each debt in the order the plan clears them, with when
@@ -117,14 +110,18 @@ export const planFigures = (
   );
   const byId = new Map(debts.map(debt => [debt.id, debt]));
   const { monthly } = debtTotals(debts);
+  const interestEnds = ({ clearedIn }: Payoff) =>
+    debts.every(debt => debt.debt.apr === 0 || clearedIn[debt.id] !== null);
+  const { saved, sooner } = comparedToNow(base, plan);
 
   return {
     base,
     plan,
     baseFreeBy: clearedText(base.months, today),
     freeBy: clearedText(plan.months, today),
-    ...comparedToNow(base, plan),
-    interest: plan.interest,
+    sooner,
+    interest: interestEnds(plan) ? plan.interest : null,
+    saved: interestEnds(plan) && interestEnds(base) ? saved : null,
     monthly: monthly + extra,
     monthlySub: extra
       ? `${formatMoney(monthly, { whole: true })} + ${formatMoney(extra, { whole: true })} extra`
@@ -138,23 +135,60 @@ export const planFigures = (
   };
 };
 
-/* The chart's words: where it starts, where the slower line ends, and the whole thing read out */
-export const chartText = (figures: PlanFigures, { today, left }: { today: Date; left: number }) => {
-  const { base, plan } = figures;
-  const longest = Math.max(base.series.length, plan.series.length) - 1;
-  return {
-    start: `${formatMonthYear(today)} · ${formatMoney(left, { whole: true })}`,
-    end: formatMonthYear(monthFromNow(today, longest)),
-    label:
-      plan.months === null
-        ? `What's left stays above nothing for as far as the chart goes`
-        : `What's left falls from ${formatMoney(left, { whole: true })} to nothing by ${figures.freeBy}, against ${figures.baseFreeBy} as you are now`
-  };
+// How far the chart goes on past the one plan that clears, or in all when neither does, in months
+const PAST_THE_END = 12;
+const NEVER_CLEARS = 60;
+
+/*
+ * Months evenly along the bottom, from the first to the last, in at most `most` steps. Fewer when
+ * rounding to whole months would put the last two too close for their labels.
+ */
+const spread = (last: number, most: number) => {
+  const inSteps = (steps: number) =>
+    Array.from({ length: steps + 1 }, (_, i) => Math.round((i * last) / steps));
+  const isClear = (months: number[]) =>
+    Math.min(months[1], last - months.at(-2)!) / last >= 0.8 / most;
+  const options = Array.from({ length: Math.min(last, most) }, (_, i) => inSteps(i + 1));
+  return options.findLast(isClear)!;
 };
 
-/* The mobile hero's chips: the biggest balances first, named by their first word */
-export const biggestDebts = (debts: readonly DebtPayment[]) =>
-  debts
-    .toSorted((a, b) => b.debt.balance - a.debt.balance)
-    .slice(0, 3)
-    .map(debt => ({ id: debt.id, label: debt.name.split(' ')[0], balance: debt.debt.balance }));
+interface ChartInput {
+  today: Date;
+  compact: boolean;
+}
+
+/*
+ * What's left each month for the chart, with the months along the bottom and the whole thing in
+ * words. Debts that never clear are followed only a little way, as they can grow for years.
+ */
+export const planChart = (
+  { base, plan, ...figures }: PlanFigures,
+  { today, compact }: ChartInput
+) => {
+  const clears = [base.months, plan.months].filter(months => months !== null);
+  const shown =
+    clears.length === 2
+      ? Math.max(...clears)
+      : clears.length
+        ? clears[0] + PAST_THE_END
+        : NEVER_CLEARS;
+  const upTo = (series: number[]) => series.slice(0, shown + 1);
+  const monthOf = (month: number) => formatMonthYear(monthFromNow(today, month));
+  const months = spread(shown, compact ? 3 : 4);
+  const left = formatMoney(plan.series[0], { whole: true });
+
+  return {
+    base: upTo(base.series),
+    plan: upTo(plan.series),
+    titleOf: (month: number) => (month ? monthOf(month) : 'Today'),
+    ticks: months.map(month => ({
+      point: month,
+      label: monthOf(month),
+      atEnd: month === shown
+    })),
+    summary:
+      plan.months === null
+        ? `What's left stays above nothing for as far as the chart goes`
+        : `What's left falls from ${left} to nothing by ${figures.freeBy}, against ${figures.baseFreeBy} as you are now`
+  };
+};

@@ -1,3 +1,4 @@
+import { chartGap, chartHeight, Gridlines, keyClasses } from '~/components/charts';
 import { Tooltip } from '~/components/ui';
 import { chartScale } from '~/lib/charts';
 import { cn } from '~/lib/cn';
@@ -5,8 +6,6 @@ import { formatDayMonth } from '~/lib/dates';
 import { formatMoney } from '~/lib/format';
 import { Spending } from '../../../hooks';
 import { rangeText, SpendingCycle } from '../../../spendingModel';
-import { chartGap, chartHeight, keyClasses } from '../chartClasses';
-import { Gridlines } from '../Gridlines';
 
 interface CyclesChartProps {
   spending: Spending;
