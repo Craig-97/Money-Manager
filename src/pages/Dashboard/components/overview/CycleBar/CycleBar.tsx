@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { hintCardClasses } from '~/components/ui';
 import { cn } from '~/lib/cn';
 import { formatPayment } from '~/lib/format';
-import { CycleDay, CycleDayKind, movesTo } from '~/lib/payments';
+import { CycleDay, CycleDayKind, isInTotals } from '~/lib/payments';
 import { dayTitle } from '../../../dashboardModel';
 
 // default: the next payday tile; hero: white ticks on the accent card on mobile
@@ -106,7 +106,7 @@ export const CycleBar = ({ days, today, tone = 'default', className }: CycleBarP
                     key={payment.id}
                     className={cn(
                       'num font-bold',
-                      movesTo(payment)
+                      !isInTotals(payment)
                         ? 'text-muted'
                         : payment.signedAmount < 0
                           ? 'text-expense'
