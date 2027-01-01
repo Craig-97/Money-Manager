@@ -77,9 +77,6 @@ export interface YearlyPayment {
   amount: number;
 }
 
-/* "Car insurance −£95.00" */
-export const yearlyText = ({ name, amount }: YearlyPayment) => `${name} ${signedMoney(amount)}`;
-
 export interface ForecastPayday {
   date: Date;
   // The day the rule gives, before any bank holiday. None for the last payday of an old schedule.
@@ -142,24 +139,25 @@ const monthPaid = ({ date, nominal }: ForecastPayday, { type, dayOfMonth }: Payd
 
 /*
  * The months ahead, from the one the next payday is in to two years on. What's free to spend now runs
- * up to that payday, so a month whose payday has been is over. Monthly pay has a payday for each
- * month; other pay has the first in each, if there is one.
+ * up to that payday, so nothing's added before it. Monthly pay has a payday for each month. Weekly pay
+ * has the one closest to a whole number of months on, and pay that's months apart can have none.
  */
 const monthsAhead = (input: MonthsInput): Omit<ForecastMonth, 'yearly'>[] => {
-  const { payday, today } = input;
+  const { payday, cycle } = input;
   const paydays = comingPaydays(input);
-  const count = TABLE_MONTHS + 1;
   const isMonthly = payday.frequency === 'MONTHLY';
-  const thisMonth = monthFromNow(today, 0);
-  const next = isMonthly ? monthPaid(paydays[0], payday) : paydays[0].date;
-  // Pay that's months apart starts from this month, though its next payday is further on
-  const isSoon = isMonthly || next < monthFromNow(thisMonth, 2);
-  const first = isSoon ? monthFromNow(next, 0) : thisMonth;
+  const first = isMonthly ? monthPaid(paydays[0], payday) : monthFromNow(cycle.end, 0);
 
-  return Array.from({ length: count }, (_, index) => {
+  return Array.from({ length: TABLE_MONTHS + 1 }, (_, index) => {
     const month = monthFromNow(first, index);
-    const inMonth = ({ date }: ForecastPayday) => date >= month && date < monthFromNow(month, 1);
-    return { month, payday: (isMonthly ? paydays[index] : paydays.find(inMonth)) ?? null };
+    if (isMonthly) return { month, payday: paydays[index] };
+    const wanted = cycle.end.getDate();
+    const closest = paydays
+      .filter(({ date }) => date >= month && date < monthFromNow(month, 1))
+      .toSorted(
+        (a, b) => Math.abs(a.date.getDate() - wanted) - Math.abs(b.date.getDate() - wanted)
+      );
+    return { month, payday: closest[0] ?? null };
   });
 };
 
@@ -174,7 +172,9 @@ const yearlyDates = (
     .flatMap(payment => {
       // Already taken off free to spend, though what they take off a debt still counts
       const before = datesDue(payment, cycle);
-      const dates = [...before, ...occurrencesBetween(payment, { from: cycle.end, to })];
+      // One paid early has moved on to a later date
+      const from = payment.dueDate! > cycle.end ? payment.dueDate! : cycle.end;
+      const dates = [...before, ...occurrencesBetween(payment, { from, to })];
       const amounts = amountsDue(payment, { dates, today });
       return dates
         .map((date, index) => ({
@@ -260,7 +260,14 @@ export const balanceChart = (
     atSpend: projection.atSpend.slice(0, last + 1),
     recurringOnly: projection.recurringOnly.slice(0, last + 1),
     marks: shown.flatMap(({ yearly }, point) =>
-      yearly.length ? [{ point, texts: yearly.map(yearlyText) }] : []
+      yearly.length
+        ? [
+            {
+              point,
+              notes: yearly.map(({ name, amount }) => ({ text: name, figure: signedMoney(amount) }))
+            }
+          ]
+        : []
     ),
     titleOf: (point: number) => (point ? formatMonthYear(months[point].month) : 'Now'),
     ticks: shown.flatMap(({ month }, point) =>

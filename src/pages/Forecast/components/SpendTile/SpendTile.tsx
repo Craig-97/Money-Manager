@@ -73,7 +73,7 @@ export const SpendTile = ({ forecast, compact }: { forecast: Forecast; compact: 
         />
         <div
           aria-hidden="true"
-          className="flex justify-between num text-[11px] font-semibold text-faint">
+          className="flex justify-between num text-[11px] font-semibold text-muted">
           <span>£0</span>
           <span>{formatMoney(spendMax, { whole: true })}</span>
         </div>

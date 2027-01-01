@@ -50,9 +50,11 @@ export const BalanceTile = ({ forecast, compact }: { forecast: Forecast; compact
         ticks={chart.ticks}
         compact={compact}
       />
-      <p className="border-t border-border px-1 pt-3 text-xs font-semibold text-muted">
-        Quarterly and yearly payments come off in the month they&rsquo;re due.
-      </p>
+      {chart.marks.length ? (
+        <p className="border-t border-border px-1 pt-3 text-xs font-semibold text-muted">
+          Quarterly and yearly payments come off in the month they&rsquo;re due.
+        </p>
+      ) : null}
     </section>
   );
 };

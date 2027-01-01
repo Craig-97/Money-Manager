@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LineChart } from './LineChart';
 
@@ -84,7 +84,10 @@ describe('LineChart', () => {
       line: { name: 'Balance', amounts: [500, 0, -500] },
       against: undefined,
       start: 2,
-      marks: { name: 'Yearly payment', points: [{ point: 1, texts: ['Car tax −£195.00'] }] }
+      marks: {
+        name: 'Yearly payment',
+        points: [{ point: 1, notes: [{ text: 'Car tax', figure: '−£195.00' }] }]
+      }
     });
 
     expect(chart).toHaveAttribute('aria-valuetext', 'Month 2, Balance −£500.00');
@@ -96,5 +99,18 @@ describe('LineChart', () => {
     await user.tab();
     await user.keyboard('{ArrowLeft}');
     expect(chart).toHaveAttribute('aria-valuetext', 'Month 1, Balance £0.00, Car tax −£195.00');
+  });
+
+  it('puts its card where it hides less of the line', () => {
+    const cardOf = (props: Parameters<typeof renderChart>[0]) => {
+      const chart = renderChart({ start: 20, ...props });
+      return within(chart).getByText('Month 20').parentElement;
+    };
+    const flat = (amount: number) => Array.from({ length: 21 }, () => amount);
+    const against = { name: 'As you are now', amounts: flat(1000) };
+    // The dashed line is along the top of both
+    expect(cardOf({ line: { name: 'Low', amounts: flat(0) }, against })).toHaveClass('top-0');
+    cleanup();
+    expect(cardOf({ line: { name: 'High', amounts: flat(900) }, against })).toHaveClass('bottom-3');
   });
 });

@@ -21,8 +21,8 @@ export const Gridlines = ({ lines, max, min = 0, compact }: GridlinesProps) =>
       <div className={cn('border-t', min < 0 && !value ? 'border-faint' : 'border-border')} />
       <span
         className={cn(
-          'absolute -translate-y-1/2 text-right num text-[11px] font-semibold text-faint',
-          compact ? '-left-10 w-8' : '-left-12 w-9'
+          'absolute right-full -translate-y-1/2 num text-[11px] font-semibold whitespace-nowrap text-faint',
+          compact ? 'mr-2' : 'mr-3'
         )}>
         {axisLabel(value)}
       </span>

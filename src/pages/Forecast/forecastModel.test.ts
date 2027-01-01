@@ -9,7 +9,7 @@ import {
   project,
   signedMoney,
   spendLimit,
-  yearlyText
+  YearlyPayment
 } from './forecastModel';
 import { day } from '~/test/dates';
 
@@ -50,6 +50,8 @@ const yearly = (due: string, fields: Partial<RecurringPayment> = {}) =>
     debt: null,
     ...fields
   }) as RecurringPayment;
+
+const yearlyText = ({ name, amount }: YearlyPayment) => `${name} ${signedMoney(amount)}`;
 
 /* "2027-02: Car insurance −£95.00" for each month something falls in */
 const falls = (options: Options) =>
@@ -108,17 +110,17 @@ describe('the months', () => {
     expect(paydays({ today: '2027-07-30', payday })[0]).toEqual(['2027-09', '09-01']);
   });
 
-  it('have the first payday to come in each for weekly pay', () => {
+  it('have the payday closest to a month on for weekly pay', () => {
     const payday: PaydayConfig = { frequency: 'WEEKLY', type: 'SET_WEEKDAY', weekday: 'FRIDAY' };
     expect(paydays({ today: '2026-10-20', payday })).toEqual([
       ['2026-10', '10-23'],
-      ['2026-11', '11-06'],
-      ['2026-12', '12-04'],
-      ['2027-01', '01-01']
+      ['2026-11', '11-20'],
+      ['2026-12', '12-25'],
+      ['2027-01', '01-22']
     ]);
   });
 
-  it('can have no payday when pay is quarterly', () => {
+  it('start at the next payday, however far off, when pay is quarterly', () => {
     const payday: PaydayConfig = {
       frequency: 'QUARTERLY',
       type: 'SET_DAY',
@@ -126,11 +128,19 @@ describe('the months', () => {
       firstPayDate: '2026-12-15'
     };
     expect(paydays({ payday })).toEqual([
-      ['2026-10', null],
-      ['2026-11', null],
       ['2026-12', '12-15'],
-      ['2027-01', null]
+      ['2027-01', null],
+      ['2027-02', null],
+      ['2027-03', '03-15']
     ]);
+    // Free to spend already runs up to December's payday, so nothing's added before it
+    const { atSpend } = project(monthsFor({ payday }), {
+      start: 1000,
+      income: 2500,
+      spend: 1000,
+      recurring: 0
+    });
+    expect(atSpend.slice(0, 2)).toEqual([1000, 2500]);
   });
 
   it('say when a bank holiday or the person moved the payday', () => {
@@ -193,6 +203,24 @@ describe('quarterly and yearly payments', () => {
     // Stopped, and monthly ones are in what's spent each month
     expect(falls({ payments: [yearly('2027-03-01', { dueDate: null })] })).toEqual([]);
     expect(falls({ payments: [yearly('2027-03-01', { frequency: 'MONTHLY' })] })).toEqual([]);
+  });
+
+  it('aren’t taken off again when they’ve been paid early', () => {
+    // February's was paid in January, so the next one to pay is a year on
+    const paidEarly = yearly('2026-02-10', { dueDate: day('2028-02-10') });
+    expect(falls({ today: '2027-01-05', payments: [paidEarly] })).toEqual([
+      '2028-02: Car insurance −£95.00'
+    ]);
+  });
+
+  it('come off once each with weekly pay, whichever payday they’re due around', () => {
+    const payday: PaydayConfig = { frequency: 'WEEKLY', type: 'SET_WEEKDAY', weekday: 'FRIDAY' };
+    // The next payday is 23 October, and December's is the 25th
+    const due = (date: string) => falls({ today: '2026-10-20', payday, payments: [yearly(date)] });
+    expect(due('2026-10-22')).toHaveLength(1);
+    expect(due('2026-10-23')[0]).toContain('2026-11');
+    expect(due('2026-12-24')[0]).toContain('2026-12');
+    expect(due('2026-12-25')[0]).toContain('2027-01');
   });
 
   it('take no more than a debt has left', () => {

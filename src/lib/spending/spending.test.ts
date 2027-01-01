@@ -46,12 +46,14 @@ describe('usualMonth', () => {
     });
   });
 
-  it('scales a cycle to a month', () => {
+  it('scales a cycle to a month, even from before pay changed', () => {
     const cycles = cyclesOf([
       cycle('2027-02-08'),
-      whole('2027-02-01', [paid('2027-02-02', { amount: 120 })])
+      cycle('2027-02-01', { end: '2027-02-07', payments: [paid('2027-02-02', { amount: 120 })] })
     ]);
     expect(usualMonth(cycles, { perMonth: 52 / 12 })?.amount).toBe(520);
+    // Pay is monthly now, and that week still was one
+    expect(usualMonth(cycles, { perMonth: 1 })?.amount).toBeCloseTo(521.43);
   });
 
   it('isn’t known before there’s a whole cycle', () => {

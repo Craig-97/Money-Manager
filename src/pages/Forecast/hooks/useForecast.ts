@@ -108,4 +108,3 @@ export const useForecast = (budget: Budget, cycles: readonly SpendingCycle[] | n
 };
 
 export type Forecast = ReturnType<typeof useForecast>;
-export type MonthRow = Forecast['phoneMonths'][number];

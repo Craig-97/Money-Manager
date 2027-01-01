@@ -12,7 +12,7 @@ import { TimingSwitch } from '../TimingSwitch';
 import { YearlyPayments } from '../YearlyPayments';
 
 const columns =
-  'grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,1.7fr)_minmax(0,0.9fr)_minmax(0,1fr)]';
+  'grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,1.5fr)_minmax(0,1.1fr)_minmax(0,1.1fr)]';
 // With no checkbox or menu at the ends, its cells sit further apart and further in
 const spacing = 'gap-4 px-4';
 

@@ -215,6 +215,105 @@ describe('forecast', () => {
     expect(options.map(option => option.textContent)).toEqual(['6', '12', '24']);
   });
 
+  it('leaves out yearly payments from a kept-out account, and one that stops first', async () => {
+    const data = withInsurance();
+    const insurance = data.recurringPayments[1];
+    data.accounts = [
+      {
+        id: 'work',
+        name: 'Work card',
+        kind: 'SPENDING',
+        balance: 300,
+        counts: false,
+        interest: null,
+        purpose: null,
+        balanceUpdatedAt: apiDate('2026-10-01')
+      }
+    ];
+    data.recurringPayments.push(
+      { ...insurance, id: 'work-phone', name: 'Work phone', amount: 500, account: 'work' },
+      {
+        ...insurance,
+        id: 'course',
+        name: 'Course',
+        amount: 30,
+        lastPaymentDate: apiDate('2028-02-09')
+      }
+    );
+    const { user } = renderForecast(data);
+    await findSpend();
+
+    // £19,000 less £95 and the course's last £30
+    expect(figure('In 12 months')).toHaveTextContent('£18,875.00');
+    await user.click(screen.getByRole('button', { name: 'Next months' }));
+    await user.click(screen.getByRole('button', { name: 'Next months' }));
+    expect(within(monthsTable()).getByRole('row', { name: /February 2028/ })).toHaveTextContent(
+      'February 2028Tue 29 FebCar insurance −£95.00+£1,405.00£24,780.00'
+    );
+    expect(screen.queryByText(/Work phone/)).not.toBeInTheDocument();
+  });
+
+  it('scales the usual spend to a month when pay is weekly', async () => {
+    const data = budget({
+      payday: {
+        ...freshBudget().payday!,
+        frequency: 'WEEKLY',
+        type: 'SET_WEEKDAY',
+        weekday: 'FRIDAY',
+        firstPayDate: apiDate('2026-10-02')
+      },
+      payCycles: [
+        { start: apiDate('2026-10-02'), end: null, recordedFrom: null, payments: [] },
+        {
+          start: apiDate('2026-09-25'),
+          end: apiDate('2026-10-01'),
+          recordedFrom: null,
+          payments: [paid({ date: apiDate('2026-09-28'), amount: 120 })]
+        }
+      ]
+    });
+    renderForecast(data);
+
+    // £120 a week, 52 weeks a year
+    expect(await findSpend()).toHaveValue('520');
+    expect(screen.getByText(/^Usual is £520\.00 spent/)).toBeInTheDocument();
+    expect(figure('Payday balance')).toHaveTextContent('Fri 9 Oct, in 7 days');
+  });
+
+  it('works without a payday or any payments', async () => {
+    renderForecast(
+      freshBudget({
+        payday: null,
+        recurringPayments: [],
+        oneOffPayments: [],
+        bankBalance: 0,
+        monthlyIncome: 0
+      })
+    );
+
+    expect(await findSpend()).toHaveValue('500');
+    expect(figure('In 12 months')).toHaveTextContent('−£6,000.00');
+    expect(figure('Free to spend now')).toHaveTextContent('£0.00');
+    expect(screen.queryByText('Quarterly or yearly payment')).not.toBeInTheDocument();
+  });
+
+  it('can be worked from the keyboard', async () => {
+    const { user } = renderForecast(withHistory());
+    const spend = await findSpend();
+
+    await user.click(spend);
+    await user.tab();
+    expect(screen.getByRole('slider', { name: 'Monthly spend slider' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('radio', { name: 'Usual £764' })).toHaveFocus();
+    await user.keyboard('{ArrowRight}');
+    await user.keyboard(' ');
+    expect(screen.getByRole('radio', { name: 'Recurring only £750' })).toBeChecked();
+    expect(spend).toHaveValue('750');
+    await user.tab();
+    expect(screen.getByRole('radio', { name: 'Before payday' })).toHaveFocus();
+  });
+
   it('shows the figures in one card on a phone, and six months at a time', async () => {
     setViewportWidth(375);
     const { user } = renderForecast(withInsurance());

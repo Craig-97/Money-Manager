@@ -10,10 +10,19 @@ import { LineKey } from '../LineKey';
 // A ring on the line, and the same in the key
 const ringClasses = 'size-2.5 rounded-full border-2 border-accent bg-surface';
 
+// The share of the chart's height its card takes up, about
+const CARD_HEIGHT = 38;
+
 interface Line {
   name: string;
   // An amount for each point, from the first
   amounts: number[];
+}
+
+// What a marked point is for: "Car tax" and "−£195.00"
+interface MarkNote {
+  text: string;
+  figure: string;
 }
 
 interface LineChartProps {
@@ -35,7 +44,7 @@ interface LineChartProps {
   // Money moving on a day steps; a balance from month to month slopes
   stepped?: boolean;
   // Points to ring on the line, and what for. Its card says what happened there.
-  marks?: { name: string; points: { point: number; texts: string[] }[] };
+  marks?: { name: string; points: { point: number; notes: MarkNote[] }[] };
   compact: boolean;
 }
 
@@ -76,20 +85,27 @@ export const LineChart = ({
   const dot = (amount: number) => ({ left: `${left(point)}%`, top: `${top(amount)}%` });
 
   const title = titleOf(point);
-  const marked = marks?.points.find(mark => mark.point === point)?.texts ?? [];
+  const marked = marks?.points.find(mark => mark.point === point)?.notes ?? [];
   const spoken = [
     title,
     point in now ? `${name} ${formatBalance(now[point])}` : null,
     against && point in then ? `${against.name} ${formatBalance(then[point])}` : null,
-    ...marked
+    ...marked.map(({ text, figure }) => `${text} ${figure}`)
   ].filter(Boolean);
 
   const onRight = left(point) <= 50;
-  // The card goes along the bottom, or along the top when the lines beside the point leave room
+  // The points the card sits beside
   const beside = Array.from({ length: Math.round(width * (compact ? 0.45 : 0.2)) + 1 }, (_, i) =>
     onRight ? point + i : point - i
-  ).flatMap(index => [now[index], then[index]].filter(amount => amount !== undefined));
-  const isClearAbove = !stepped && top(Math.max(...beside)) > 38;
+  );
+  // How much of the lines it would hide along the top or bottom, the chart's own line counting more
+  const hidden = (isHidden: (fromTop: number) => boolean) => {
+    const count = (amounts: number[]) =>
+      beside.filter(index => index in amounts && isHidden(top(amounts[index]))).length;
+    return count(now) * 2 + count(then);
+  };
+  const above = hidden(fromTop => fromTop <= CARD_HEIGHT);
+  const isAbove = !stepped && (!above || above < hidden(fromTop => fromTop >= 100 - CARD_HEIGHT));
 
   return (
     <div className="flex flex-1 flex-col">
@@ -187,7 +203,7 @@ export const LineChart = ({
           }
           className={cn(
             'pointer-events-none absolute flex flex-col gap-1 rounded-[14px] bg-pill-active-bg px-3 py-2 text-xs font-semibold whitespace-nowrap text-pill-active-text shadow-[0_12px_24px_-12px_var(--shadow)]',
-            isClearAbove ? 'top-0' : 'bottom-3'
+            isAbove ? 'top-0' : 'bottom-3'
           )}>
           <span className="text-[11px] opacity-70">{title}</span>
           {point in now ? (
@@ -202,11 +218,11 @@ export const LineChart = ({
               <span className="num">{formatBalance(then[point])}</span>
             </span>
           ) : null}
-          {marked.map(text => (
+          {marked.map(({ text, figure }, index) => (
             <span
-              key={text}
+              key={index}
               className="max-w-[170px] text-[11px] [overflow-wrap:anywhere] whitespace-normal opacity-80">
-              {text}
+              {text} <span className="num whitespace-nowrap">{figure}</span>
             </span>
           ))}
         </div>

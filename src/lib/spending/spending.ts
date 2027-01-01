@@ -1,5 +1,5 @@
 import { AccountKind, PaymentCategory, PaymentType, SpendingQuery } from '~/graphql/generated';
-import { addDays, fromApiDate } from '../dates';
+import { addDays, daysBetween, fromApiDate } from '../dates';
 import { roundPence } from '../format';
 import { isInTotals, isYearly, keptOutOf, PaymentAccount } from '../payments';
 
@@ -119,18 +119,32 @@ export const RECENT_CYCLES = 6;
 const wholeCycles = (cycles: readonly SpendingCycle[]) =>
   cycles.filter(cycle => !cycle.current && !cycle.recordedFrom).slice(-RECENT_CYCLES);
 
-const average = (amounts: readonly number[]) =>
-  roundPence(amounts.reduce((total, amount) => total + amount, 0) / amounts.length);
-
 /* What a cycle usually comes to: the average of the last few whole ones, or null before there's one */
 export const usualCycle = (cycles: readonly SpendingCycle[]) => {
-  const whole = wholeCycles(cycles);
-  return whole.length ? average(whole.map(cycle => withoutYearly(cycle.payments))) : null;
+  const whole = wholeCycles(cycles).map(cycle => withoutYearly(cycle.payments));
+  return whole.length
+    ? roundPence(whole.reduce((total, spent) => total + spent, 0) / whole.length)
+    : null;
 };
 
 // Money put into an account that's kept apart leaves free to spend, whichever kind of account it is
 const isPutAside = ({ counts, into, keptOut }: PaidPayment) =>
   counts === 'saved' || (counts === 'notInTotals' && !keptOut && into !== null && !into.counts);
+
+// Days in a month on average, and how far from its usual length a cycle can be
+const MONTH_DAYS = 365 / 12;
+const DAYS_EITHER_WAY = 5;
+
+/*
+ * How many months a cycle is. A weekend or a long month doesn't change that, but it goes by its days
+ * when it's from before pay changed to another frequency.
+ */
+const monthsIn = ({ start, end }: SpendingCycle, perMonth: number) => {
+  const days = daysBetween(start, end) + 1;
+  return Math.abs(days - MONTH_DAYS / perMonth) <= DAYS_EITHER_WAY
+    ? 1 / perMonth
+    : days / MONTH_DAYS;
+};
 
 /*
  * What usually leaves free to spend in a month: a usual cycle's spending, plus what's put aside, less
@@ -143,15 +157,13 @@ export const usualMonth = (
 ) => {
   const whole = wholeCycles(cycles);
   if (!whole.length) return null;
-  const averageOf = (counted: (payment: PaidPayment) => boolean) =>
-    roundPence(
-      average(
-        whole.map(cycle => sum(cycle.payments.filter(item => !item.yearly && counted(item))))
-      ) * perMonth
-    );
-  const spent = averageOf(payment => payment.counts === 'spent');
-  const putAside = averageOf(isPutAside);
-  const moneyIn = averageOf(payment => payment.counts === 'in');
+  const months = whole.reduce((total, cycle) => total + monthsIn(cycle, perMonth), 0);
+  const payments = whole.flatMap(cycle => cycle.payments).filter(payment => !payment.yearly);
+  const aMonth = (counted: (payment: PaidPayment) => boolean) =>
+    roundPence(sum(payments.filter(counted)) / months);
+  const spent = aMonth(payment => payment.counts === 'spent');
+  const putAside = aMonth(isPutAside);
+  const moneyIn = aMonth(payment => payment.counts === 'in');
   return {
     amount: Math.max(0, roundPence(spent + putAside - moneyIn)),
     spent,
