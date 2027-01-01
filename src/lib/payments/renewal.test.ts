@@ -111,6 +111,7 @@ describe('renewal labels', () => {
     expect(renewalWhen(renewal(123))).toBe('18 weeks');
     expect(renewalWhen(renewal(300))).toBe('10 months');
     expect(renewalWhen(renewal(800))).toBe('2 years');
+    expect(renewalWhen(renewal(-3))).toBe('Overdue');
   });
 
   it('notes a renewal by the category only while it needs a look', () => {

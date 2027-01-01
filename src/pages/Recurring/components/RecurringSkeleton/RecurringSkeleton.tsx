@@ -2,8 +2,7 @@ import { FiguresSkeleton } from '~/components/figures';
 import { TableSkeletonRows } from '~/components/table';
 import { Skeleton } from '~/components/ui';
 
-const tileClasses =
-  'flex min-w-0 flex-col rounded-3xl border border-border bg-surface p-3.5 md:p-5';
+const card = 'flex min-w-0 flex-col rounded-3xl border border-border bg-surface p-3.5 md:p-5';
 
 /* The recurring page's shape while the budget loads */
 export const RecurringSkeleton = () => (
@@ -12,16 +11,17 @@ export const RecurringSkeleton = () => (
       Loading your budget
     </span>
 
-    <FiguresSkeleton phoneHeight="min-h-[254px]" />
+    <FiguresSkeleton phoneHeight="min-h-[262px]" />
 
     <div
       aria-hidden="true"
       className="grid gap-3.5 md:gap-4 min-[90rem]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <div className={`${tileClasses} gap-4`}>
+      <div className={`${card} gap-4`}>
         <Skeleton className="h-6 w-[110px]" />
-        <div className="grid gap-x-10 md:grid-cols-2">
+        <div className="grid gap-x-10 gap-y-4 md:grid-cols-2">
           {[0, 1].map(list => (
-            <div key={list} className={`flex flex-col ${list ? 'max-md:hidden' : ''}`}>
+            <div key={list} className="flex flex-col">
+              <Skeleton className="mb-3 h-4 w-[90px]" />
               {[0, 1, 2, 3, 4].map(row => (
                 <div
                   key={row}
@@ -34,11 +34,12 @@ export const RecurringSkeleton = () => (
                   <Skeleton className="h-4 w-14" />
                 </div>
               ))}
+              <Skeleton className="my-3.5 h-4 w-[140px]" />
             </div>
           ))}
         </div>
       </div>
-      <div className={`${tileClasses} gap-3`}>
+      <div className={`${card} gap-3`}>
         <div className="flex items-center justify-between gap-3">
           <Skeleton className="h-6 w-[110px]" />
           <Skeleton shape="pill" className="h-12 w-[140px]" />
@@ -48,7 +49,7 @@ export const RecurringSkeleton = () => (
       </div>
     </div>
 
-    <article aria-hidden="true" className={`${tileClasses} gap-3.5`}>
+    <article aria-hidden="true" className={`${card} gap-3.5`}>
       <div className="flex items-center justify-between gap-3 px-1">
         <Skeleton className="h-6 w-[110px]" />
         <Skeleton shape="pill" className="hidden h-11 w-[140px] md:block" />

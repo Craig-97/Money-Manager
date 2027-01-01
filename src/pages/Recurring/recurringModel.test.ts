@@ -52,6 +52,39 @@ describe('nextSevenDays', () => {
     expect(total).toBe(-50);
   });
 
+  it('goes by the day a weekend or bank holiday moves a payment to', () => {
+    const holiday: DateMove = { rule: 'NEXT', holidays: new Set(['2026-10-05']) };
+    const before: DateMove = { rule: 'BEFORE', holidays: NO_HOLIDAYS };
+    const { items } = week(
+      // Saturday 3 October, past a bank holiday Monday
+      payment({
+        id: 'after',
+        firstPaymentDate: day('2026-10-03'),
+        dueDate: day('2026-10-06'),
+        move: holiday
+      }),
+      // Saturday 10 October goes out on the Friday, seven days off
+      payment({
+        id: 'before',
+        firstPaymentDate: day('2026-10-10'),
+        dueDate: day('2026-10-09'),
+        move: before
+      }),
+      // Overdue from Saturday 26 September, and every Saturday since
+      payment({
+        id: 'weekly',
+        frequency: 'WEEKLY',
+        firstPaymentDate: day('2026-09-26'),
+        dueDate: day('2026-09-28'),
+        move: NEXT_WORKING_DAY
+      })
+    );
+    expect(items.map(item => [item.payment.id, item.date])).toEqual([
+      ['weekly', day('2026-10-05')],
+      ['after', day('2026-10-06')]
+    ]);
+  });
+
   it('nets money in, and lists a move between accounts without counting it', () => {
     const into = { id: 'joint', name: 'Joint bills', counts: true };
     const { items, total } = week(
@@ -124,6 +157,52 @@ describe('biggestMonthAhead', () => {
     expect(biggestMonthAhead([rent, insurance], TODAY)).toMatchObject({
       month: day('2027-10-01'),
       amount: 900
+    });
+  });
+
+  it('leaves out kept-out accounts and dates after the last one, and keeps to the pence', () => {
+    const yearly = (id: string, overrides: Partial<RecurringPayment> = {}) =>
+      payment({
+        id,
+        amount: 0.1,
+        frequency: 'ANNUALLY',
+        firstPaymentDate: day('2026-12-10'),
+        ...overrides
+      });
+    expect(
+      biggestMonthAhead(
+        [
+          yearly('One'),
+          yearly('Two', { amount: 0.2 }),
+          yearly('Away', { amount: 900, keptOut: 'Holiday pot' }),
+          payment({
+            id: 'Ends',
+            amount: 0.15,
+            firstPaymentDate: day('2026-10-10'),
+            lastPaymentDate: day('2026-11-10')
+          })
+        ],
+        TODAY
+      )
+    ).toEqual({ month: day('2026-12-01'), amount: 0.3, yearly: ['One', 'Two'] });
+  });
+
+  it('gives this month, not the same one next year, while its yearly payment is still to come', () => {
+    const rentPaid = payment({
+      id: 'Rent',
+      amount: 600,
+      firstPaymentDate: day('2026-10-01'),
+      dueDate: day('2026-11-01')
+    });
+    const insurance = payment({
+      id: 'Insurance',
+      amount: 612,
+      frequency: 'ANNUALLY',
+      firstPaymentDate: day('2026-10-24')
+    });
+    expect(biggestMonthAhead([rentPaid, insurance], TODAY)).toMatchObject({
+      month: day('2026-10-01'),
+      amount: 612
     });
   });
 

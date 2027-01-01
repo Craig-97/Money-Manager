@@ -64,11 +64,11 @@ export const KeyFigures = ({ recurring, compact = false }: KeyFiguresProps) => {
     <FigureGrid>
       <HeroFigure
         title={TITLES.monthly}
-        figure={
-          <>
+        figure={monthly}
+        mark={
+          totals.averaged.length ? (
             <ApproximatelyEqual averaged={totals.averaged} className={onPurple} />
-            {monthly}
-          </>
+          ) : null
         }
         unit="/mo">
         {aboutMonthly}
@@ -89,7 +89,8 @@ export const KeyFigures = ({ recurring, compact = false }: KeyFiguresProps) => {
       <FigureTile Icon={RefreshCw} title={TITLES.yearly} figure={yearly} unit="/yr">
         {nextYearly ? (
           <>
-            Next: <span className={strong}>{nextYearly.name}</span>,{' '}
+            {nextYearly.dueDate! < today ? 'Overdue' : 'Next'}:{' '}
+            <span className={strong}>{nextYearly.name}</span>,{' '}
             {formatShortDate(nextYearly.dueDate!, today)}
           </>
         ) : (

@@ -1,11 +1,12 @@
 import { ReactNode } from 'react';
 import { LucideIcon } from 'lucide-react';
 import { Tile } from '../../ui';
+import { FigureAmount } from '../FigureAmount';
 
 interface FigureTileProps {
   Icon: LucideIcon;
   title: string;
-  figure: ReactNode;
+  figure: string;
   // After the figure, smaller: "/yr"
   unit?: string;
   // Under the figure, along the bottom
@@ -23,12 +24,7 @@ export const FigureTile = ({ Icon, title, figure, unit, children }: FigureTilePr
       </span>
       <h2 className="text-[13px] font-semibold text-muted">{title}</h2>
     </div>
-    <p className="num text-[32px] leading-none font-extrabold">
-      {figure}
-      {unit ? (
-        <span className="text-sm font-semibold tracking-normal text-muted"> {unit}</span>
-      ) : null}
-    </p>
+    <FigureAmount figure={figure} unit={unit} unitClassName="text-muted" />
     <div className="mt-auto text-[13px] font-medium text-muted">{children}</div>
   </Tile>
 );

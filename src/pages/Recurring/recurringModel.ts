@@ -121,14 +121,14 @@ export const CATEGORY_PERIODS: { value: CategoryPeriod; label: string }[] = [
   { value: 'month', label: 'Month' }
 ];
 
-export interface CategoryShare {
+interface CategoryShare {
   category: PaymentCategory;
   label: string;
   // The category's payments over the period: negative for money out, positive for money in
   amount: number;
   // Of all money out, for the bar; null for money in
   share: number | null;
-  // Its slice of the bar, and its dot in the legend; null for money in
+  // Its slice of the bar, and its icon's; null for money in
   colour: string | null;
 }
 
@@ -179,7 +179,7 @@ export const categoryBreakdown = (payments: RecurringPayment[], period: Category
   };
 };
 
-export interface RenewalItem {
+interface RenewalItem {
   payment: RecurringPayment;
   next: RenewalChange;
 }
@@ -227,7 +227,8 @@ export const nextSevenDays = (
         amount: amounts[index]
       }));
     })
-    .filter(item => item.days >= 0)
+    // A debt cleared by an earlier date has nothing left to pay on this one
+    .filter(item => item.days >= 0 && item.amount > 0)
     .toSorted((a, b) => a.date.getTime() - b.date.getTime());
   const counted = items.filter(item => isInTotals(item.payment));
   return {
@@ -241,7 +242,7 @@ export const nextSevenDays = (
 // How far ahead the biggest month looks: a year on from what's left of this month
 const MONTHS_AHEAD = 12;
 
-export interface MonthOut {
+interface MonthOut {
   // Its first day
   month: Date;
   amount: number;
@@ -279,7 +280,11 @@ export const biggestMonthAhead = (payments: RecurringPayment[], today: Date): Mo
     });
   }
 
-  const biggest = months.reduce((most, month) =>
+  // The same month next year only adds to this one when something in it has already gone out. If it's
+  // all still to come, this month is the one to know about.
+  const [thisMonth, nextYear] = [months[0], months[MONTHS_AHEAD]];
+  const repeats = nextYear.yearly.every(name => thisMonth.yearly.includes(name));
+  const biggest = (repeats ? months.slice(0, -1) : months).reduce((most, month) =>
     roundPence(month.amount) > roundPence(most.amount) ? month : most
   );
   return biggest.amount > 0 ? { ...biggest, amount: roundPence(biggest.amount) } : null;

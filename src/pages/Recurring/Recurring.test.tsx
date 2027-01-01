@@ -3,6 +3,7 @@ import { act, screen, within } from '@testing-library/react';
 import { fakeRecurring } from '~/test/builders';
 import { apiDate } from '~/test/dates';
 import { createFakeApi, FakeBudget, fakeRecord, freshBudget } from '~/test/fakeApi';
+import { holdCalls } from '~/test/holdCalls';
 import { editFromRow } from '~/test/paymentRow';
 import { renderApp } from '~/test/renderApp';
 import { resetViewport, setViewportWidth } from '~/test/viewport';
@@ -14,6 +15,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
   resetViewport();
 });
 
@@ -332,7 +334,9 @@ describe('recurring page', () => {
 
     const tile = screen.getByRole('region', { name: 'By category' });
     const finances = within(tile).getByRole('button', { name: /^Finances/ });
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
     await user.click(finances);
+    expect(scroll.mock.contexts).toEqual([screen.getByRole('heading', { name: 'Payments' })]);
 
     expect(finances).toHaveAttribute('aria-pressed', 'true');
     // Nothing else narrows them
@@ -377,8 +381,10 @@ describe('recurring page', () => {
     const { user } = renderRecurring();
 
     await user.type(await screen.findByRole('searchbox', { name: 'Search payments' }), 'net');
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
     await user.click(screen.getByRole('button', { name: 'View all before payday' }));
 
+    expect(scroll.mock.contexts).toEqual([screen.getByRole('heading', { name: 'Payments' })]);
     expect(screen.getByRole('radio', { name: /Before payday/ })).toBeChecked();
     expect(screen.getByRole('searchbox', { name: 'Search payments' })).toHaveValue('');
   });
@@ -574,6 +580,270 @@ describe('recurring page', () => {
     expect(
       within(dialog).getByRole('combobox', { name: 'Remind me before it’s due' })
     ).toHaveTextContent('Usual · 1 day before');
+  });
+});
+
+// A bit of everything the totals treat differently: money in, a move, a kept-out account, a debt's
+// last payment, and quarterly and yearly payments
+const withEverything = (): FakeBudget => {
+  const data = withJoint();
+  return {
+    ...data,
+    monthlyIncome: 2500,
+    accounts: [
+      ...data.accounts!,
+      {
+        id: 'away',
+        name: 'Holiday pot',
+        kind: 'SPENDING',
+        balance: 90,
+        counts: false,
+        interest: null,
+        purpose: null,
+        balanceUpdatedAt: apiDate('2026-09-30')
+      }
+    ],
+    recurringPayments: [
+      ...data.recurringPayments,
+      fakeRecurring({
+        id: 'lodger',
+        name: 'Lodger',
+        amount: 450.55,
+        type: 'INCOME',
+        category: 'INCOME',
+        firstPaymentDate: apiDate('2026-01-05')
+      }),
+      fakeRecurring({
+        id: 'away-club',
+        name: 'Away club',
+        amount: 33,
+        account: 'away',
+        firstPaymentDate: apiDate('2026-01-06')
+      }),
+      fakeRecurring({
+        id: 'away-cover',
+        name: 'Away cover',
+        amount: 99,
+        account: 'away',
+        frequency: 'ANNUALLY',
+        firstPaymentDate: apiDate('2025-10-04')
+      }),
+      fakeRecurring({
+        id: 'card',
+        name: 'Credit card',
+        amount: 150,
+        category: 'FINANCES',
+        firstPaymentDate: apiDate('2026-01-07'),
+        debt: { balance: 40, startingBalance: 500, apr: 0, balanceUpdatedAt: null }
+      }),
+      fakeRecurring({
+        id: 'boiler',
+        name: 'Boiler cover',
+        amount: 84,
+        category: 'BILLS',
+        frequency: 'QUARTERLY',
+        firstPaymentDate: apiDate('2026-08-18')
+      })
+    ]
+  };
+};
+
+describe('recurring key figures', () => {
+  const cardTitles = ['Monthly recurring', 'Still to pay before payday', 'Biggest month ahead'];
+
+  it('opens with four cards, the monthly total first', async () => {
+    renderRecurring();
+
+    const figures = await screen.findByRole('region', { name: 'Key figures' });
+    expect(
+      within(figures)
+        .getAllByRole('heading', { level: 2 })
+        .map(heading => heading.textContent)
+    ).toEqual([...cardTitles, 'Quarterly and yearly']);
+    expect(figures.children).toHaveLength(4);
+    expect(figures.children[0]).toHaveClass('bg-hero-bg');
+  });
+
+  it('puts all four in one card on a phone', async () => {
+    setViewportWidth(375);
+    renderRecurring();
+
+    const figures = await screen.findByRole('region', { name: 'Key figures' });
+    expect(figures).toHaveClass('bg-hero-bg');
+    expect(within(figures).getByRole('heading')).toHaveTextContent('Monthly recurring');
+    expect(
+      within(figures)
+        .getAllByRole('term')
+        .map(term => term.textContent)
+    ).toEqual(['Still to pay before payday', 'Biggest month ahead', 'Quarterly and yearly']);
+  });
+
+  it('gives the same totals as the table under it and the dashboard', async () => {
+    const api = createFakeApi({ budget: withEverything() });
+    const { user, unmount } = renderApp({ route: '/recurring', api });
+
+    const figures = await screen.findByRole('region', { name: 'Key figures' });
+    // £265.17 and the card's £150, less the lodger's £450.55; the club pays from its own pot
+    expect(figures).toHaveTextContent('About +£35.38 /mo');
+    // £612 and four times £84, without the away cover
+    expect(figures).toHaveTextContent('£948.00 /yrNext: Car insurance, Sat 24 Oct');
+    // £860.50 and the £40 left on the card, less the lodger
+    expect(figures).toHaveTextContent('Still to pay before payday£449.95');
+
+    const table = screen.getByRole('article', { name: 'Payments' });
+    expect(table).toHaveTextContent('+£35.38');
+    expect(table).toHaveTextContent('£948.00 /yr');
+    await user.click(screen.getByRole('radio', { name: /Before payday/ }));
+    expect(table).toHaveTextContent('£449.95');
+    unmount();
+
+    renderApp({ route: '/dashboard', api });
+    const monthly = await screen.findByRole('region', { name: 'Monthly money' });
+    expect(monthly).toHaveTextContent('+£35.38');
+    expect(screen.getByRole('main')).toHaveTextContent('£449.95');
+  });
+
+  it('keeps a yearly payment due on payday for the next cycle, and names it in its month', async () => {
+    const data = budget();
+    data.recurringPayments = [
+      fakeRecurring({
+        id: 'tax',
+        name: 'Car tax',
+        amount: 195,
+        frequency: 'ANNUALLY',
+        firstPaymentDate: apiDate('2025-10-30')
+      }),
+      // Its next date is after its last one, so it has ended
+      fakeRecurring({
+        id: 'old',
+        name: 'Old cover',
+        amount: 5000,
+        frequency: 'ANNUALLY',
+        firstPaymentDate: apiDate('2025-11-10'),
+        lastPaymentDate: apiDate('2026-06-01')
+      })
+    ];
+    renderRecurring(data);
+
+    const figures = await screen.findByRole('region', { name: 'Key figures' });
+    expect(figures).toHaveTextContent('Monthly recurring£0.00 /mo1 payment');
+    expect(figures).toHaveTextContent('Still to pay before payday£0.000 payments');
+    expect(figures).toHaveTextContent('Biggest month ahead£195.00October 2026, with Car tax');
+    expect(figures).toHaveTextContent('£195.00 /yrNext: Car tax, Fri 30 Oct');
+    // Nothing is due before payday, so there's nothing to go to
+    expect(screen.getByText('Nothing due this week.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'View all before payday' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'View all renewals' })).toBeInTheDocument();
+  });
+
+  it('works with no payday saved, and over £100,000', async () => {
+    const data = budget();
+    data.payday = null;
+    data.recurringPayments[0].amount = 123456.78;
+    renderRecurring(data);
+
+    const figures = await screen.findByRole('region', { name: 'Key figures' });
+    expect(figures).toHaveTextContent('About £123,701.95 /mo');
+    expect(figures).toHaveTextContent('£124,297.28');
+  });
+});
+
+describe('recurring coming up', () => {
+  it('opens a renewal, and goes to each tab, with the keyboard', async () => {
+    const { user } = renderRecurring();
+
+    const renewals = await screen.findByRole('region', { name: 'Renewals' });
+    within(renewals)
+      .getByRole('button', { name: /Home insurance/ })
+      .focus();
+    await user.keyboard('{Enter}');
+    const dialog = await screen.findByRole('dialog', { name: 'Edit recurring payment' });
+    expect(within(dialog).getByRole('textbox', { name: /Name/ })).toHaveValue('Home insurance');
+    await user.keyboard('{Escape}');
+
+    screen.getByRole('button', { name: 'View all before payday' }).focus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('radio', { name: /Before payday/ })).toBeChecked();
+    screen.getByRole('button', { name: 'View all renewals' }).focus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('radio', { name: /Renewals/ })).toBeChecked();
+  });
+
+  it('lists a kept-out account and a move without counting them', async () => {
+    renderRecurring(withEverything());
+
+    const week = await screen.findByRole('region', { name: 'Next 7 days' });
+    const rows = within(week)
+      .getAllByRole('listitem')
+      .map(row => row.textContent);
+    expect(rows).toHaveLength(5);
+    expect(rows[1]).toMatch(/Joint bills top-up.*Not in totals/);
+    // Netflix £20, the cleaner £50 and the card's last £40, less the lodger's £450.55
+    expect(week).toHaveTextContent('7 payments · +£340.55');
+  });
+
+  it("lists and clears a category's payments on a phone, with the keyboard", async () => {
+    setViewportWidth(375);
+    const { user } = renderRecurring();
+
+    const tile = await screen.findByRole('region', { name: 'By category' });
+    const finances = within(tile).getByRole('button', { name: /^Finances/ });
+    finances.focus();
+    await user.keyboard(' ');
+    expect(finances).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByRole('button', { name: 'Netflix' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Home insurance' })).toBeInTheDocument();
+    await user.keyboard(' ');
+    expect(finances).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Netflix' })).toBeInTheDocument();
+  });
+});
+
+describe('recurring page states', () => {
+  it('works with one debt and nothing else on a phone, its Debts card under Coming up', async () => {
+    setViewportWidth(375);
+    renderRecurring({ ...budget(), recurringPayments: [mortgage('2026-11-20')] });
+
+    const renewals = await screen.findByRole('region', { name: 'Renewals' });
+    expect(within(renewals).getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.getByText('Nothing due this week.')).toBeInTheDocument();
+    const order = [
+      screen.getByRole('region', { name: 'Key figures' }),
+      screen.getByRole('region', { name: 'Coming up' }),
+      within(screen.getByRole('region', { name: 'Recurring' })).getByRole('link', {
+        name: /debt/i
+      }),
+      screen.getByRole('region', { name: 'By category' })
+    ];
+    order.slice(1).forEach((element, index) => {
+      expect(order[index].compareDocumentPosition(element)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+  });
+
+  it('makes sense on a phone with no payments', async () => {
+    setViewportWidth(375);
+    renderRecurring({ ...withSavings(), recurringPayments: [] });
+
+    const figures = await screen.findByRole('region', { name: 'Key figures' });
+    expect(figures).toHaveTextContent('Monthly recurring£0.000 payments');
+    expect(figures).toHaveTextContent('Biggest month ahead£0.00');
+    expect(screen.getByText('Nothing due this week.')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'By category' })).not.toBeInTheDocument();
+  });
+
+  it('shows its shape while loading, and can try again after an error', async () => {
+    const { api, release } = holdCalls(createFakeApi({ budget: budget() }), 'Budget');
+    api.failNext('Budget', { code: 'INTERNAL_SERVER_ERROR' });
+    const { user } = renderApp({ route: '/recurring', api });
+
+    expect(await screen.findByText('Loading your budget')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Recurring' })).toHaveAttribute('aria-busy', 'true');
+    release();
+    await user.click(await screen.findByRole('button', { name: 'Try again' }));
+    release();
+    expect(await screen.findByRole('region', { name: 'Key figures' })).toHaveTextContent(
+      '5 payments'
+    );
   });
 });
 

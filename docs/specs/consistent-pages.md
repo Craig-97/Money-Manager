@@ -187,6 +187,7 @@ None left.
 - 2027-01-01: Accounts stays as separate lists, Debts puts the debts before the plan, and Recurring keeps
   its quick view of what's coming up.
 - 2027-01-01, while building Recurring: Biggest month ahead runs from what's left of this month to the same
-  month next year, so a yearly payment that has just gone out still shows. Next 7 days leaves out overdue
+  month next year, so a yearly payment that has just gone out still shows. Next year's is left out while
+  everything yearly in it is still to come this month. Next 7 days leaves out overdue
   payments, which lead the table. Picking a category also clears the search and goes back to the All tab,
   so its payments always show.

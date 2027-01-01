@@ -86,7 +86,8 @@ export const renewalHeading = (
 export const renewalWhen = (renewal: Renewal) => {
   const { days } = renewal;
   if (renewal.passed) return 'Needs renewing';
-  return timeUntil(days);
+  // A yearly payment renews with its next one, so it's the payment that's late
+  return days < 0 ? 'Overdue' : timeUntil(days);
 };
 
 /* "Today", "Tomorrow", "22 days", "17 weeks", "8 months", "2 years" */

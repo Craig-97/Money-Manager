@@ -5,7 +5,7 @@ import { accentTagClasses, redTagClasses, tagClasses, warnTagClasses } from '../
 /* A tag's colour: an ending is always amber; otherwise red once gone by, accent when coming up */
 const toneClasses = (next: NextChange) => {
   if (next.kind === 'stops') return warnTagClasses;
-  if (next.passed) return redTagClasses;
+  if (next.passed || next.days < 0) return redTagClasses;
   if (next.soon) return accentTagClasses;
   return tagClasses;
 };
