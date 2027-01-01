@@ -3,11 +3,11 @@ import { cn } from '~/lib/cn';
 interface ProgressRingProps {
   // 0 to 1
   share: number;
-  size?: number;
+  size: number;
 }
 
 /* How much is paid off, as a ring with the percentage in the middle */
-export const ProgressRing = ({ share, size = 96 }: ProgressRingProps) => {
+export const ProgressRing = ({ share, size }: ProgressRingProps) => {
   const percent = Math.round(Math.min(Math.max(share, 0), 1) * 100);
   const stroke = size >= 80 ? 10 : 6;
   const radius = (size - stroke) / 2;

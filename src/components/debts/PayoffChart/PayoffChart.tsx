@@ -4,15 +4,12 @@ interface PayoffChartProps {
   plan: number[];
   // Read out in place of the chart
   label: string;
-  // Under the chart on desktop: "Oct 2026 · £10,000" and the month the slower line ends
-  startLabel?: string;
-  endLabel?: string;
 }
 
 const HEIGHT = 160;
 
 /* The total left falling month by month: the plan as a solid line, as things are dashed */
-export const PayoffChart = ({ base, plan, label, startLabel, endLabel }: PayoffChartProps) => {
+export const PayoffChart = ({ base, plan, label }: PayoffChartProps) => {
   const months = Math.max(base.length, plan.length, 2) - 1;
   const top = Math.max(base[0] ?? 0, plan[0] ?? 0, 1);
   const path = (series: number[]) =>
@@ -48,7 +45,6 @@ export const PayoffChart = ({ base, plan, label, startLabel, endLabel }: PayoffC
         />
       </svg>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs font-semibold text-muted">
-        {startLabel ? <span className="num">{startLabel}</span> : null}
         <span className="flex items-center gap-4">
           <span className="flex items-center gap-1.5">
             <span aria-hidden="true" className="h-[3px] w-3.5 rounded-full bg-accent" />
@@ -59,7 +55,6 @@ export const PayoffChart = ({ base, plan, label, startLabel, endLabel }: PayoffC
             As you are now
           </span>
         </span>
-        {endLabel ? <span className="num">{endLabel}</span> : null}
       </div>
     </div>
   );

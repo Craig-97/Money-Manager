@@ -13,21 +13,13 @@ import {
 import { formatMoney } from '~/lib/format';
 
 /* The payoff plan's choices: what happens to a cleared debt's payment */
-export const STRATEGIES: Record<PayoffStrategy, { short: string; label: string; blurb: string }> = {
-  avalanche: {
-    short: 'Avalanche',
-    label: 'Highest rate first',
-    blurb:
-      'When a debt is cleared, its payment moves to the one with the highest rate. You pay the least interest.'
-  },
+export const STRATEGIES: Record<PayoffStrategy, { label: string; blurb: string }> = {
+  avalanche: { label: 'Highest rate', blurb: 'You pay the least interest.' },
   snowball: {
-    short: 'Snowball',
     label: 'Smallest first',
-    blurb:
-      'When a debt is cleared, its payment moves to the smallest balance. You clear debts sooner, which keeps you going.'
+    blurb: 'You clear debts sooner, which keeps you going.'
   },
   keep: {
-    short: 'Keep as is',
     label: 'Keep as is',
     blurb:
       'Each debt keeps its own payment. When one is cleared, that money goes back into your free to spend.'
@@ -36,14 +28,14 @@ export const STRATEGIES: Record<PayoffStrategy, { short: string; label: string; 
 
 export const STRATEGY_OPTIONS = (['avalanche', 'snowball', 'keep'] as const).map(value => ({
   value,
-  label: STRATEGIES[value].short
+  label: STRATEGIES[value].label
 }));
 
 // What extra a month the plan can try
-export const EXTRA_CHOICES = [0, 50, 100, 200] as const;
-
-export const extraLabel = (extra: number) =>
-  extra ? `+${formatMoney(extra, { whole: true })}` : 'Nothing extra';
+export const EXTRA_OPTIONS = [0, 50, 100, 200].map(extra => ({
+  value: String(extra),
+  label: extra ? `+${formatMoney(extra, { whole: true })}` : 'Nothing extra'
+}));
 
 export type DebtSort = 'rate' | 'left' | 'least' | 'soonest' | 'name';
 
@@ -138,23 +130,49 @@ export const planFigures = (
   };
 };
 
-/* The chart's words: where it starts, where the slower line ends, and the whole thing read out */
-export const chartText = (figures: PlanFigures, { today, left }: { today: Date; left: number }) => {
-  const { base, plan } = figures;
-  const longest = Math.max(base.series.length, plan.series.length) - 1;
+// How far the chart goes on past the one plan that clears, or in all when neither does, in months
+const PAST_THE_END = 12;
+const NEVER_CLEARS = 60;
+
+interface ChartInput {
+  today: Date;
+  compact: boolean;
+}
+
+/*
+ * What's left each month for the chart, with the months along the bottom and the whole thing in
+ * words. Debts that never clear are followed only a little way, as they can grow for years.
+ */
+export const planChart = (
+  { base, plan, ...figures }: PlanFigures,
+  { today, compact }: ChartInput
+) => {
+  const clears = [base.months, plan.months].filter(months => months !== null);
+  const shown =
+    clears.length === 2
+      ? Math.max(...clears)
+      : clears.length
+        ? clears[0] + PAST_THE_END
+        : NEVER_CLEARS;
+  const upTo = (series: number[]) => series.slice(0, shown + 1);
+  const monthOf = (month: number) => formatMonthYear(monthFromNow(today, month));
+  const every = Math.max(1, Math.round(shown / (compact ? 3 : 6)));
+  const months = Array.from({ length: Math.ceil(shown / every) }, (_, i) => i * every)
+    // The last month is always there, so one just before it makes way
+    .filter(month => !month || shown - month >= every * 0.7);
+  const left = formatMoney(plan.series[0], { whole: true });
+
   return {
-    start: `${formatMonthYear(today)} · ${formatMoney(left, { whole: true })}`,
-    end: formatMonthYear(monthFromNow(today, longest)),
-    label:
+    base: upTo(base.series),
+    plan: upTo(plan.series),
+    titleOf: (month: number) => (month ? monthOf(month) : 'Today'),
+    ticks: [
+      ...months.map(month => ({ point: month, label: monthOf(month) })),
+      { point: shown, label: monthOf(shown), atEnd: true }
+    ],
+    summary:
       plan.months === null
         ? `What's left stays above nothing for as far as the chart goes`
-        : `What's left falls from ${formatMoney(left, { whole: true })} to nothing by ${figures.freeBy}, against ${figures.baseFreeBy} as you are now`
+        : `What's left falls from ${left} to nothing by ${figures.freeBy}, against ${figures.baseFreeBy} as you are now`
   };
 };
-
-/* The mobile hero's chips: the biggest balances first, named by their first word */
-export const biggestDebts = (debts: readonly DebtPayment[]) =>
-  debts
-    .toSorted((a, b) => b.debt.balance - a.debt.balance)
-    .slice(0, 3)
-    .map(debt => ({ id: debt.id, label: debt.name.split(' ')[0], balance: debt.debt.balance }));

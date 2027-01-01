@@ -71,6 +71,33 @@
       "theme": "dark",
       "fullPage": true,
       "steps": [{"click": "role=radio[name='Before payday']"}, {"wait": 2000}]
+    },
+    {
+      "name": "debts-desktop",
+      "path": "/debts",
+      "mock": "design",
+      "viewport": { "width": 1920, "height": 1080 },
+      "theme": "dark",
+      "fullPage": true,
+      "steps": [{ "wait": 2000 }]
+    },
+    {
+      "name": "debts-desktop-light",
+      "path": "/debts",
+      "mock": "design",
+      "viewport": { "width": 1920, "height": 1080 },
+      "theme": "light",
+      "fullPage": true,
+      "steps": [{ "wait": 2000 }]
+    },
+    {
+      "name": "debts-mobile",
+      "path": "/debts",
+      "mock": "design",
+      "viewport": "mobile",
+      "theme": "dark",
+      "fullPage": true,
+      "steps": [{ "wait": 2000 }]
     }
   ]
 }

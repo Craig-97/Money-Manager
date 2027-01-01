@@ -17,7 +17,6 @@ export const Debts = () => {
     <>
       <PageHeader
         title="Debts"
-        description="Loans and cards you’re paying off, built from your recurring payments."
         actions={
           budget ? (
             <div className="flex shrink-0 items-center gap-2">

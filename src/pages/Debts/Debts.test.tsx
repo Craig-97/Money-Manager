@@ -130,31 +130,95 @@ const budget = (recurringPayments = [card(), car(), family()]): FakeBudget =>
     recurringPayments
   });
 
-// The names in the payoff plan's Order they're cleared
+// The names in the payoff plan's Cleared in this order
 const planOrder = () =>
-  within(screen.getByRole('list', { name: 'Order they’re cleared' }))
+  within(screen.getByRole('list', { name: 'Cleared in this order:' }))
     .getAllByRole('listitem')
-    .map(item => item.textContent?.match(/\d(.+?)(Cleared|Not at)/)?.[1]);
+    .map(item => item.textContent?.match(/^(?:, )?(.+?) (?:\w{3} \d{4}|not at)/)?.[1]);
+
+const findFigures = () => screen.findByRole('region', { name: 'Key figures' });
 
 const renderDebts = (route = '/debts', payments?: FakeRecurringPayment[]) =>
   renderApp({ route, budget: budget(payments) });
 
 describe('debts on desktop', () => {
-  it("shows what's left, how it's worked out, and what's due before payday", async () => {
+  it('opens with what’s left, when it’s cleared, what it costs and what’s due', async () => {
     renderDebts();
 
-    const hero = await screen.findByRole('article', { name: 'Left to pay' });
-    expect(hero).toHaveTextContent('£10,000.00');
-    expect(hero).toHaveTextContent('£495 a month across 3 debts · about £88 of it is interest');
-    expect(within(hero).getByRole('group')).toHaveTextContent(
-      'Started at£17,000.00−Paid off£7,000.0041% so far=Left to pay£10,000.00'
+    const figures = await findFigures();
+    expect(figures).toHaveTextContent(
+      'Left to pay41% paid off£10,000.00£7,000.00 of £17,000.00 paid off'
     );
+    expect(figures).toHaveTextContent('Debt-freeMay 2029In 31 months, as you are now');
+    expect(figures).toHaveTextContent('Each month£495.00About £88 of it is interest');
+    expect(figures).toHaveTextContent('Due before payday£395.00Next: Credit card, Thu 15 Oct');
+  });
 
-    const paidOff = screen.getByRole('region', { name: 'Paid off' });
-    expect(within(paidOff).getByRole('img', { name: '41% paid off' })).toBeInTheDocument();
-    expect(paidOff).toHaveTextContent('Credit cardThu 15 Oct£150.00');
-    expect(paidOff).toHaveTextContent('Car financeMon 26 Oct£245.00');
-    expect(paidOff).toHaveTextContent('Family loan is next due Sun 1 Nov, after payday.');
+  it('counts every date a debt is due before payday, and names the next one when none is', async () => {
+    // On Fridays: the 2nd, 9th, 16th and 23rd, as the 30th is payday itself
+    const weekly = { ...family(), amount: 10, frequency: 'WEEKLY' as const };
+    weekly.firstPaymentDate = apiDate('2026-09-25');
+    const { unmount } = renderDebts('/debts', [weekly]);
+    expect(await findFigures()).toHaveTextContent(
+      'Due before payday£40.00Next: Family loan, Fri 2 Oct'
+    );
+    unmount();
+
+    renderDebts('/debts', [family()]);
+    expect(await findFigures()).toHaveTextContent(
+      'Due before payday£0.00Next: Family loan, Sun 1 Nov'
+    );
+    expect(await findFigures()).toHaveTextContent('None of it is interest');
+  });
+
+  it('lists the debts before the payoff plan, which always shows', async () => {
+    renderDebts();
+
+    await findFigures();
+    const page = screen.getByRole('region', { name: 'Debts' });
+    expect(
+      within(page)
+        .getAllByRole('heading', { level: 2 })
+        .map(heading => heading.textContent)
+        .slice(-3)
+    ).toEqual(['Your debts', 'Payoff plan', 'Pay it off sooner']);
+  });
+
+  it('gives each month’s figures on the payoff plan with the arrow keys', async () => {
+    const { user } = renderDebts();
+
+    const chart = await screen.findByRole('slider', { name: 'What’s left each month' });
+    expect(chart.getAttribute('aria-valuetext')).toMatch(
+      /^Oct 2027, This plan £[\d,.]+, As you are now £[\d,.]+$/
+    );
+    chart.focus();
+    await user.keyboard('{Home}');
+    expect(chart).toHaveAttribute(
+      'aria-valuetext',
+      'Today, This plan £10,000.00, As you are now £10,000.00'
+    );
+    // The plan is cleared first, so the last month only has things as they are
+    await user.keyboard('{End}');
+    expect(chart).toHaveAttribute('aria-valuetext', 'May 2029, As you are now £0.00');
+    expect(
+      screen.getByText(/^What's left falls from £10,000 to nothing by .+, against May 2029/)
+    ).toBeInTheDocument();
+  });
+
+  it('leaves the plan out once everything is paid off', async () => {
+    renderDebts('/debts', [
+      debt({
+        id: 'card',
+        name: 'Old card',
+        amount: 50,
+        firstPaymentDate: '2026-01-15',
+        figures: { balance: 0, startingBalance: 500, apr: 20 }
+      })
+    ]);
+
+    expect(await findFigures()).toHaveTextContent('Debt-freeNowEverything is paid off');
+    expect(screen.queryByRole('region', { name: 'Payoff plan' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Pay it off sooner' })).not.toBeInTheDocument();
   });
 
   it('lists each debt with its rate, payment, progress and when it clears', async () => {
@@ -219,16 +283,13 @@ describe('debts on desktop', () => {
   it('shows a payoff plan, and applies the extra to the first debt in its order', async () => {
     const { user, api } = renderDebts();
 
-    expect(
-      await screen.findByText('As you are now, debt-free about May 2029', { exact: false })
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole('radio', { name: 'Payoff plan' }));
+    expect(await findFigures()).toHaveTextContent('Debt-freeMay 2029');
     await user.click(screen.getByRole('radio', { name: '+£50' }));
 
     const figures = screen.getByRole('group', { name: 'This plan' });
-    expect(figures).toHaveTextContent('Debt-freeJun 202811 months sooner');
-    expect(figures).toHaveTextContent('£850£308 less than now');
-    expect(figures).toHaveTextContent('Each month£545£495 + £50 extra');
+    expect(figures).toHaveTextContent('Debt-free11 months soonerJun 2028');
+    expect(figures).toHaveTextContent(/Interest to pay£308 less than now£(849|850)\.\d\d/);
+    expect(figures).toHaveTextContent('Each month£495 + £50 extra£545.00');
 
     await user.click(screen.getByRole('button', { name: 'Pay £50 extra from October' }));
 
@@ -239,9 +300,8 @@ describe('debts on desktop', () => {
   });
 
   it('lists the plan in the order its debts clear, not where extra goes first', async () => {
-    const { user } = renderDebts();
-
-    await user.click(await screen.findByRole('radio', { name: 'Payoff plan' }));
+    renderDebts();
+    await findFigures();
 
     // The family loan has the lowest rate, so it's last in line for extra, but it clears first
     expect(planOrder()).toEqual(['Family loan', 'Credit card', 'Car finance']);
@@ -383,15 +443,16 @@ describe('debts on desktop', () => {
     ]);
     // The reply names the record, so there's no fetching of the year's history to find it
     expect(api.callsTo('PaymentHistory')).toHaveLength(0);
-    expect(screen.getByRole('article', { name: 'Left to pay' })).toHaveTextContent('£9,800.00');
-    expect(screen.getByText('£200 paid off since payday')).toBeInTheDocument();
+    expect(await findFigures()).toHaveTextContent(
+      '£9,800.00£7,200.00 of £17,000.00 paid off, £200.00 since payday'
+    );
 
     await user.click(screen.getByRole('button', { name: 'Undo' }));
 
     expect(await screen.findByText('Took back the overpayment on Credit card')).toBeInTheDocument();
     expect(api.callsTo('UndoDebtOverpayment')).toHaveLength(1);
-    expect(screen.getByRole('article', { name: 'Left to pay' })).toHaveTextContent('£10,000.00');
-    expect(screen.queryByText(/paid off since payday/)).not.toBeInTheDocument();
+    expect(await findFigures()).toHaveTextContent('£10,000.00');
+    expect(await findFigures()).not.toHaveTextContent('since payday');
   });
 
   it('takes an undone overpayment out of the payments, straight away and on opening again', async () => {
@@ -577,7 +638,7 @@ describe('a debt’s rate end on mobile', () => {
   it('says when the rate ends after the APR, and in the debt’s view', async () => {
     const { user } = renderDebts('/debts', [card(), mortgage()]);
 
-    const list = await screen.findByRole('region', { name: 'Your debts · 2' });
+    const list = await screen.findByRole('region', { name: 'Your debts' });
     const row = within(list).getByRole('button', { name: /^Mortgage/ });
     expect(row).toHaveTextContent('4.29% until 1 Mar 2027 · £750 on the 28th');
 
@@ -592,7 +653,7 @@ describe('debts on mobile', () => {
   beforeEach(() => setViewportWidth(390));
 
   const openDebt = async (user: ReturnType<typeof renderDebts>['user'], name: string) => {
-    const list = await screen.findByRole('region', { name: 'Your debts · 3' });
+    const list = await screen.findByRole('region', { name: 'Your debts' });
     await user.click(within(list).getByRole('button', { name: new RegExp(`^${name}`) }));
     return screen.findByRole('dialog', { name });
   };
@@ -600,7 +661,7 @@ describe('debts on mobile', () => {
   it('lists the debts, each opening its view as a sheet, as a payment does', async () => {
     const { user } = renderDebts();
 
-    const list = await screen.findByRole('region', { name: 'Your debts · 3' });
+    const list = await screen.findByRole('region', { name: 'Your debts' });
     expect(within(list).getByRole('button', { name: /^Credit card/ })).toHaveTextContent(
       'Credit card£2,34024.9% · £150 on the 15th'
     );
@@ -613,10 +674,12 @@ describe('debts on mobile', () => {
   it('shows how much is paid off, overall and since payday', async () => {
     const { user } = renderDebts();
 
-    const paidOff = await screen.findByRole('region', { name: 'Paid off' });
-    expect(within(paidOff).getByRole('img', { name: '41% paid off' })).toBeInTheDocument();
-    expect(paidOff).toHaveTextContent('£7,000 of £17,000 paid off');
-    expect(within(paidOff).queryByText(/since payday/)).not.toBeInTheDocument();
+    const figures = await findFigures();
+    expect(figures).toHaveTextContent(
+      'Left to pay41% paid off£10,000.00£7,000.00 of £17,000.00 paid off'
+    );
+    expect(figures).toHaveTextContent('Debt-freeMay 2029Each month£495.00Due before payday£395.00');
+    expect(figures).not.toHaveTextContent('since payday');
 
     // An overpayment counts towards it
     const view = await openDebt(user, 'Credit card');
@@ -625,16 +688,19 @@ describe('debts on mobile', () => {
     await user.type(within(dialog).getByLabelText('Amount'), '100');
     await user.click(within(dialog).getByRole('button', { name: 'Log overpayment' }));
 
-    expect(await screen.findByText('£100 paid off since payday')).toBeInTheDocument();
+    await waitFor(() => expect(figures).toHaveTextContent('paid off, £100.00 since payday'));
   });
 
   it('lists the plan in the order its debts clear, one that never does last', async () => {
     // £5 a month doesn't cover the car's interest, and keeping each payment means nothing else helps
     const { user } = renderDebts('/debts', [{ ...car(), amount: 5 }, card(), family()]);
 
-    await user.click(await screen.findByRole('radio', { name: 'Payoff plan' }));
-    await user.click(screen.getByRole('radio', { name: 'Keep as is' }));
+    await user.click(await screen.findByRole('radio', { name: 'Keep as is' }));
 
+    expect(await findFigures()).toHaveTextContent('Debt-freeNever');
+    // Followed for five years rather than the fifty it's worked out over
+    const chart = screen.getByRole('slider', { name: 'What’s left each month' });
+    expect(chart).toHaveAttribute('aria-valuemax', '61');
     expect(planOrder()).toEqual(['Family loan', 'Credit card', 'Car finance']);
   });
 
