@@ -136,12 +136,12 @@ const MONTH_DAYS = 365 / 12;
 
 /*
  * How many months a cycle is. Bank holidays and a payday moved a week don't change that, but it goes
- * by its days when it's over a third longer or shorter than usual: pay had another frequency then.
+ * by its days when it's over half longer or shorter than usual: pay had another frequency then.
  */
 const monthsIn = ({ start, end }: SpendingCycle, perMonth: number) => {
   const days = daysBetween(start, end) + 1;
   const usual = MONTH_DAYS / perMonth;
-  return Math.abs(days - usual) <= usual / 3 ? 1 / perMonth : days / MONTH_DAYS;
+  return Math.abs(days - usual) <= usual / 2 ? 1 / perMonth : days / MONTH_DAYS;
 };
 
 /*

@@ -56,15 +56,27 @@ describe('usualMonth', () => {
     expect(usualMonth(cycles, { perMonth: 1 })?.amount).toBeCloseTo(521.43);
   });
 
-  it('is the usual cycle as it is for monthly pay, though a payday was moved a week', () => {
+  it.each([
+    { moved: 'earlier', start: '2027-01-29', end: '2027-02-18', next: '2027-02-19' },
+    { moved: 'later', start: '2027-03-26', end: '2027-05-06', next: '2027-05-07' }
+  ])(
+    'is the usual cycle as it is for monthly pay, though a payday was moved a week $moved',
+    ({ start, end, next }) => {
+      const cycles = cyclesOf([
+        cycle(next),
+        cycle(start, { end, payments: [recurring(start, { amount: 600 })] })
+      ]);
+      expect(usualMonth(cycles, { perMonth: 1 })?.amount).toBe(600);
+    }
+  );
+
+  it('goes by its days for a cycle from before pay changed from fortnightly', () => {
     const cycles = cyclesOf([
-      cycle('2027-02-19'),
-      cycle('2027-01-29', {
-        end: '2027-02-18',
-        payments: [recurring('2027-02-04', { amount: 600 })]
-      })
+      cycle('2027-02-16'),
+      // Fifteen days, as a bank holiday moved its payday
+      cycle('2027-02-01', { end: '2027-02-15', payments: [paid('2027-02-02', { amount: 300 })] })
     ]);
-    expect(usualMonth(cycles, { perMonth: 1 })?.amount).toBe(600);
+    expect(usualMonth(cycles, { perMonth: 1 })?.amount).toBeCloseTo(608.33);
   });
 
   it('is the usual cycle as it is for monthly pay, though bank holidays made it longer', () => {
