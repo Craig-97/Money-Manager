@@ -20,6 +20,7 @@ const payment = (
   dueReminder: { off: false, days: null },
   dueReminderDays: 1,
   account: null,
+  keptOut: null,
   iconUrl: null
 });
 

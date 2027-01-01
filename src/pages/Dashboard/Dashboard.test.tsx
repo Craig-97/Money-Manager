@@ -69,7 +69,10 @@ describe('dashboard', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-10-08T09:00:00'));
   });
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    resetViewport();
+  });
 
   it('works out what is free to spend before payday', async () => {
     renderDashboard();
@@ -78,6 +81,69 @@ describe('dashboard', () => {
     const sum = await screen.findByRole('group', { name: 'How free to spend is worked out' });
     expect(within(sum).getByText('£1,030.00')).toBeInTheDocument();
     expect(within(sum).getByText('2 due before payday')).toBeInTheDocument();
+  });
+
+  // Netflix goes out of a holiday account that's kept out of free to spend, and so does a hotel
+  const withKeptOut = () => {
+    const data = budget({
+      accounts: [
+        {
+          id: 'holiday',
+          name: 'Holiday spending',
+          kind: 'SPENDING',
+          balance: 180,
+          counts: false,
+          interest: null,
+          purpose: null,
+          balanceUpdatedAt: apiDateFromToday(0)
+        }
+      ]
+    });
+    data.recurringPayments[0].account = 'holiday';
+    data.oneOffPayments!.push({
+      id: 'hotel',
+      name: 'Hotel',
+      amount: 220,
+      dueDate: apiDateFromToday(5),
+      type: 'EXPENSE',
+      category: 'HOLIDAYS',
+      account: 'holiday'
+    });
+    return data;
+  };
+
+  it('leaves payments from an account that’s kept out off free to spend', async () => {
+    const { user } = renderDashboard(withKeptOut());
+
+    // £1,000 balance plus the £50 refund: Netflix and the hotel come off the holiday account
+    const sum = await screen.findByRole('group', { name: 'How free to spend is worked out' });
+    expect(within(sum).getByText('£1,050.00')).toBeInTheDocument();
+    expect(within(sum).getByText('1 due before payday')).toBeInTheDocument();
+    // It still has to be paid, so it's still said
+    expect(screen.getByRole('region', { name: 'Due today' })).toHaveTextContent(
+      'Netflix · £20.00 is due today'
+    );
+
+    // Listed, in grey, saying why it isn't in the total
+    await user.click(screen.getByRole('radio', { name: /One-off/ }));
+    const hotel = screen.getByRole('button', { name: 'Hotel' }).closest('[role=row]');
+    const amount = within(hotel as HTMLElement).getByText('£220.00');
+    expect(amount).toHaveClass('text-muted');
+    expect(screen.getByText('Net total').parentElement).toHaveTextContent('+£50.00');
+    await user.hover(amount);
+    await findTooltip(
+      "Comes out of Holiday spendingKept out of free to spend, so it isn't in the totals"
+    );
+  });
+
+  it('says on a phone that a payment from a kept-out account is not in the totals', async () => {
+    setViewportWidth(375);
+    renderDashboard(withKeptOut());
+
+    expect(await screen.findByRole('button', { name: 'Netflix' })).toHaveTextContent(
+      'Recurring · Subscriptions · Not in totals'
+    );
+    expect(screen.getByRole('button', { name: 'Refund' })).not.toHaveTextContent('Not in totals');
   });
 
   it('nudges about a payment due today and marks it paid', async () => {

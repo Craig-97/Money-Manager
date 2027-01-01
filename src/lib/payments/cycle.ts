@@ -1,4 +1,4 @@
-import { addDays, formatShortDate } from '../dates';
+import { addDays, formatShortDate, isSameDay } from '../dates';
 import { PayCycle } from '../payday';
 import { CycleRecordKind, Payment, RecurringPayment } from './payments';
 import { occurrencesBetween } from './recurrence';
@@ -19,6 +19,10 @@ export const datesDue = (payment: Payment, cycle: PayCycle): Date[] => {
 
 /* Whether a payment still has something to pay before payday. Paid one-offs don't. */
 export const isInCycle = (payment: Payment, cycle: PayCycle) => datesDue(payment, cycle).length > 0;
+
+/* Whether a payment's next date is today and still to pay before payday */
+export const isDueToday = (payment: Payment, { cycle, today }: { cycle: PayCycle; today: Date }) =>
+  isInCycle(payment, cycle) && !!payment.dueDate && isSameDay(payment.dueDate, today);
 
 /*
  * An unpaid one-off due once the next payday has been. The money is already promised, so it's listed

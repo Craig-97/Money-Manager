@@ -8,7 +8,7 @@ import {
   cycleStatus,
   FREQUENCY_LABELS,
   intoText,
-  movesTo,
+  notInTotals,
   Payment,
   renewalNote
 } from '~/lib/payments';
@@ -23,8 +23,8 @@ interface MetaOptions {
 }
 
 /*
- * The line under the name. "Into Joint bills" takes the category's place, and money moving between
- * two accounts that count ends "· Not in totals", with no hover card on a phone to say so.
+ * The line under the name. "Into Joint bills" takes the category's place, and one the totals leave
+ * out ends "· Not in totals", with no hover card on a phone to say so.
  */
 const metaFor = (payment: Payment, { tab, cycle, today }: MetaOptions) => {
   const into = intoText(payment);
@@ -36,7 +36,7 @@ const metaFor = (payment: Payment, { tab, cycle, today }: MetaOptions) => {
       : tab === 'oneOff'
         ? `${payment.type === 'INCOME' ? 'Income' : 'Expense'} · ${category}`
         : `${payment.kind === 'recurring' ? 'Recurring' : 'One-off'} · ${category}${notCountedYet(payment, cycle)}`;
-  return movesTo(payment) ? `${meta} · Not in totals` : meta;
+  return meta + notInTotals(payment);
 };
 
 export const MobileDashboardRow = ({
@@ -59,7 +59,11 @@ export const MobileDashboardRow = ({
       timesDue={tab === 'upcoming'}>
       {/* A debt says what's left, as on Recurring; its status still shows on the recurring tab */}
       {isDebt(payment) && tab !== 'recurring' ? (
-        <DebtLeft debt={payment} className="mt-[5px] text-xs font-medium text-muted" />
+        <DebtLeft
+          debt={payment}
+          note={notInTotals(payment)}
+          className="mt-[5px] text-xs font-medium text-muted"
+        />
       ) : (
         <span className="mt-[3px] flex items-center gap-[5px] text-xs font-medium text-muted">
           {payment.kind === 'recurring' ? (

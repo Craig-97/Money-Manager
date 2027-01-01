@@ -87,9 +87,7 @@ export const summarise = ({ payments, bankBalance, monthlyIncome, cycle, today }
     afterRecurring,
     afterRecurringOverdrawn: isOverdrawn(afterRecurring),
     discretionary: roundPence(monthlyIncome - monthlyRecurring),
-    recurringShare,
-    // Every payment due today, as more than one can fall on the same day
-    dueToday: inCycle.filter(payment => payment.dueDate && isSameDay(payment.dueDate, today))
+    recurringShare
   };
 };
 

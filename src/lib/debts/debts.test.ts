@@ -59,6 +59,7 @@ const debt = (
     rateEndsOn: null
   },
   account: null,
+  keptOut: null,
   paysInto: null,
   iconUrl: null,
   into: null,

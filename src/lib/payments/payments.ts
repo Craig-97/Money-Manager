@@ -68,6 +68,9 @@ interface BasePayment {
   dueReminderDays: number | null;
   // The account it goes out of, or an income lands in; null for the one pay lands in
   account: string | null;
+  // That account's name when it's kept out of free to spend. Its balance isn't in the bank balance,
+  // so what it pays, or takes in, is left out of the totals.
+  keptOut: string | null;
   // A logo shown in place of its letter, as a link to an image
   iconUrl: string | null;
 }
@@ -122,12 +125,19 @@ export const signed = (amount: number, type: PaymentType) => (type === 'INCOME' 
 
 const CYCLE_KINDS = { PAID: 'paid', SKIPPED: 'skipped' } as const;
 
-type IntoAccount = Pick<AccountFieldsFragment, 'id' | 'name' | 'counts'>;
+type PaymentAccount = Pick<AccountFieldsFragment, 'id' | 'name' | 'counts'>;
+
+/* The name of the account a payment uses when it's kept out. Where pay lands always counts. */
+const keptOutOf = (
+  payment: { account?: string | null },
+  accounts: readonly PaymentAccount[]
+): string | null =>
+  accounts.find(account => account.id === payment.account && !account.counts)?.name ?? null;
 
 interface RecurringOptions {
   today: Date;
   settings: ReminderSettings;
-  accounts: readonly IntoAccount[];
+  accounts: readonly PaymentAccount[];
   // The budget's choice for dates on a weekend or bank holiday, and the holidays
   usualMove: DateMove;
 }
@@ -183,6 +193,7 @@ const toRecurringPayment = (
         }
       : null,
     account: payment.account ?? null,
+    keptOut: keptOutOf(payment, accounts),
     iconUrl: payment.iconUrl ?? null,
     paysInto: payment.paysInto ?? null,
     into: into ? { name: into.name, counts: into.counts } : null,
@@ -194,7 +205,7 @@ const toRecurringPayment = (
 
 const toOneOffPayment = (
   payment: OneOffPaymentFieldsFragment,
-  settings: ReminderSettings
+  { settings, accounts }: Pick<RecurringOptions, 'settings' | 'accounts'>
 ): OneOffPayment => ({
   kind: 'oneOff',
   id: payment.id,
@@ -210,6 +221,7 @@ const toOneOffPayment = (
   dueReminder: payment.dueReminder,
   dueReminderDays: reminderDays(payment.dueReminder, settings.paymentDays),
   account: payment.account ?? null,
+  keptOut: keptOutOf(payment, accounts),
   iconUrl: payment.iconUrl ?? null
 });
 
@@ -218,8 +230,8 @@ interface BudgetPayments {
   oneOffPayments?: readonly OneOffPaymentFieldsFragment[];
   // The usual reminder timing, for payments that follow it
   reminderSettings?: ReminderSettings;
-  // For the account a payment pays into
-  accounts?: readonly IntoAccount[];
+  // For the account a payment uses, and one it pays into
+  accounts?: readonly PaymentAccount[];
   // When a payment on a weekend or bank holiday goes out, unless it has its own choice
   nonWorkingDay?: NonWorkingDay;
 }
@@ -239,7 +251,9 @@ export const toPayments = (
     ...budget.recurringPayments.map(payment =>
       toRecurringPayment(payment, { today, settings, accounts, usualMove })
     ),
-    ...(budget.oneOffPayments ?? []).map(payment => toOneOffPayment(payment, settings))
+    ...(budget.oneOffPayments ?? []).map(payment =>
+      toOneOffPayment(payment, { settings, accounts })
+    )
   ];
 };
 
@@ -253,6 +267,19 @@ export const isRecurring = (payment: Payment): payment is RecurringPayment =>
  */
 export const movesTo = (payment: Payment) =>
   payment.kind === 'recurring' && payment.into?.counts ? payment.into.name : null;
+
+/*
+ * Whether a payment changes what's free to spend, so the totals count it. Money moving into an
+ * account that counts isn't spent, and an account that's kept out pays from its own balance.
+ */
+export const isInTotals = (payment: Payment) => !payment.keptOut && !movesTo(payment);
+
+/* " · Not in totals", ending the line under a payment's name where there's no hover card to say so */
+export const notInTotals = (payment: Payment) => (isInTotals(payment) ? '' : ' · Not in totals');
+
+/* The payments the totals count: what comes off free to spend, or goes onto it */
+export const forFreeToSpend = <T extends Payment>(payments: readonly T[]) =>
+  payments.filter(isInTotals);
 
 /* "Into Cash ISA" for a payment into one of the accounts, shown in place of its category */
 export const intoText = (payment: Payment) =>

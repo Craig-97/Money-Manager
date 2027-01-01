@@ -2,9 +2,8 @@ import { useState } from 'react';
 import { Budget } from '~/hooks/useBudget';
 import { usePayCycle } from '~/hooks/usePayCycle';
 import { useTablePaging } from '~/hooks/useTablePaging';
-import { forFreeToSpend } from '~/lib/accounts';
 import { daysBetween, formatLongMonthYear } from '~/lib/dates';
-import { summarise, toPayments } from '~/lib/payments';
+import { forFreeToSpend, summarise, toPayments } from '~/lib/payments';
 import { defaultSpend, monthRows, project, spendLimit } from '../forecastModel';
 
 const ROWS_PER_PAGE = [6, 12, 24];
@@ -16,7 +15,7 @@ export const MONTH_TABLE_TITLE_ID = 'month-table-title';
 export const useForecast = (budget: Budget) => {
   const { today, cycle, holidays } = usePayCycle(budget.payday);
   const summary = summarise({
-    // A payment into savings that count only moves money within the bank balance
+    // Only what changes the bank balance: not moves within it, nor payments from accounts kept out
     payments: forFreeToSpend(toPayments(budget, { today, holidays })),
     bankBalance: budget.bankBalance,
     monthlyIncome: budget.monthlyIncome,

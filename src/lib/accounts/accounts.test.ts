@@ -6,7 +6,6 @@ import {
   accountMeta,
   accountOf,
   accountTotals,
-  forFreeToSpend,
   hasSeveralSpending,
   isStale,
   updatedText
@@ -93,15 +92,6 @@ describe('accounts', () => {
       'Savings · 4.5% · Holiday fund'
     );
   });
-
-  it('leaves payments into savings that count out of free to spend', () => {
-    const payments = [
-      { kind: 'recurring', id: 'into-isa', into: { counts: false } },
-      { kind: 'recurring', id: 'into-easy', into: { counts: true } },
-      { kind: 'oneOff', id: 'gift', into: null }
-    ];
-    expect(forFreeToSpend(payments).map(payment => payment.id)).toEqual(['into-isa', 'gift']);
-  });
 });
 
 describe('several spending accounts', () => {
@@ -145,6 +135,7 @@ describe('before payday by account', () => {
       renewalReminderDays: 0,
       debt: null,
       account: null,
+      keptOut: null,
       paysInto: null,
       iconUrl: null,
       ...fields
@@ -160,6 +151,7 @@ describe('before payday by account', () => {
       dueReminder: { off: false, days: null },
       dueReminderDays: 1,
       account: null,
+      keptOut: null,
       iconUrl: null,
       ...fields
     }) as OneOffPayment;

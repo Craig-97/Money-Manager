@@ -73,6 +73,7 @@ export const recurringPayment = (
   return {
     kind: 'recurring',
     account: null,
+    keptOut: null,
     into: null,
     paysInto: null,
     iconUrl: null,

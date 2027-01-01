@@ -8,10 +8,10 @@ import {
   cycleStatus,
   FREQUENCY_LABELS,
   intoText,
-  movesTo,
   RecurringPayment,
   nextChangeOf,
-  nextChangeText
+  nextChangeText,
+  notInTotals
 } from '~/lib/payments';
 import { Recurring } from '../../hooks';
 import { RecurringTab } from '../../recurringModel';
@@ -20,7 +20,7 @@ import { RecurringTab } from '../../recurringModel';
  * The line under the name, as the dashboard's mobile rows have it: how often, then before payday
  * where it stands this cycle ("Weekly · 1 of 4 paid"), otherwise what happens next ("Monthly · Renews
  * 2 Feb 2027"), otherwise the account it pays into ("Monthly · Into Cash ISA"), or its category.
- * Money moving between two accounts that count ends "· Not in totals", with no hover card to say so.
+ * One the totals leave out ends "· Not in totals", with no hover card to say so.
  */
 const subtitle = (
   payment: RecurringPayment,
@@ -34,7 +34,7 @@ const subtitle = (
       : next
         ? nextChangeText(next, { today, form: 'long' })
         : (intoText(payment) ?? categoryLabel(payment.category));
-  return `${frequency} · ${detail}${movesTo(payment) ? ' · Not in totals' : ''}`;
+  return `${frequency} · ${detail}${notInTotals(payment)}`;
 };
 
 /* One recurring payment on a phone, with how often it goes out under its name */
@@ -60,7 +60,11 @@ export const MobileRecurringRow = ({
       timesDue={tab === 'cycle'}>
       {isDebt(payment) && tab !== 'cycle' ? (
         <>
-          <DebtLeft debt={payment} className="mt-[5px] text-xs font-medium text-muted" />
+          <DebtLeft
+            debt={payment}
+            note={notInTotals(payment)}
+            className="mt-[5px] text-xs font-medium text-muted"
+          />
           {next ? <NextChangeTag next={next} today={today} className="mt-1.5 h-[22px]" /> : null}
         </>
       ) : (
