@@ -97,14 +97,12 @@ const total = (accounts: readonly Account[]) =>
 export const accountTotals = (accounts: readonly Account[], { owed }: { owed: number }) => {
   const spending = total(spendingOf(accounts));
   const savings = total(savingsOf(accounts));
-  const counted = accounts.filter(account => account.counts);
   return {
     spending,
     savings,
     owed: roundPence(owed),
     netWorth: roundPence(spending + savings - owed),
-    counted: total(counted),
-    countedCount: counted.length
+    counted: total(accounts.filter(account => account.counts))
   };
 };
 
@@ -126,35 +124,27 @@ export const updatedText = (account: Pick<Account, 'balanceUpdatedAt'>, today: D
 };
 
 /*
- * The line under an account's name. With one account to spend from it's "Where you get paid";
- * with several, "Spending · Shared household bills" (a tag says which one pay lands in). Savings
- * have their rate and what they're for: "Savings · 4.5% · Holiday fund".
+ * The line under an account's name, which its list's heading has already called Spending or Savings:
+ * what it's for, and the rate for savings. "Shared household bills", "4.5% · Holiday fund", or
+ * nothing. With one account to spend from it's "Where you get paid"; with several a tag says so.
  */
 export const accountMeta = (account: Account, { several }: { several: boolean }) => {
   if (isSpending(account)) {
-    if (account.paidInto && !several) return 'Where you get paid';
-    return ['Spending', account.purpose].filter(Boolean).join(' · ');
+    return account.paidInto && !several ? 'Where you get paid' : (account.purpose ?? '');
   }
-  return ['Savings', account.interest ? `${account.interest.rate}%` : null, account.purpose]
+  return [account.interest ? `${account.interest.rate}%` : null, account.purpose]
     .filter(Boolean)
     .join(' · ');
 };
 
 /*
- * A phone's subtitle: savings drop "Savings", as their heading says it, and the rate once interest
- * is paid on a schedule, as the strip under the row has it. "Rainy day fund", "4.1%".
+ * A phone's: savings drop the rate once interest is paid on a schedule, as the strip under the row
+ * has it
  */
-export const mobileAccountMeta = (account: Account, { several }: { several: boolean }) => {
-  if (isSpending(account)) return accountMeta(account, { several });
-  return (
-    [
-      account.interest && !account.interest.frequency ? `${account.interest.rate}%` : null,
-      account.purpose
-    ]
-      .filter(Boolean)
-      .join(' · ') || 'Savings'
-  );
-};
+export const mobileAccountMeta = (account: Account, { several }: { several: boolean }) =>
+  isSpending(account) || !account.interest?.frequency
+    ? accountMeta(account, { several })
+    : (account.purpose ?? '');
 
 /* The first letter, for an account's badge */
 export const accountLetter = (account: Pick<Account, 'name'>) =>

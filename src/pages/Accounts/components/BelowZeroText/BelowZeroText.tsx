@@ -1,3 +1,4 @@
+import { belowZeroOn } from '~/lib/accounts';
 import { formatShortDate, isSameDay } from '~/lib/dates';
 import { formatBalance } from '~/lib/format';
 
@@ -14,7 +15,7 @@ interface BelowZeroTextProps {
  */
 export const BelowZeroText = ({ from, lowest, today }: BelowZeroTextProps) => {
   const amount = formatBalance(lowest.amount);
-  const start = `Goes below £0 on ${formatShortDate(from, today)}`;
+  const start = belowZeroOn(from, today);
 
   return isSameDay(from, lowest.date) ? (
     <>

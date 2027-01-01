@@ -9,14 +9,13 @@ import { AccountBeforeSum } from '../AccountBeforeSum';
 import { BeforePaydayPayment } from '../BeforePaydayPayment';
 import { BeforePaydayWarning } from '../BeforePaydayWarning';
 import { BelowZeroText } from '../BelowZeroText';
+import { KeptOutTag } from '../KeptOutTag';
 import { PaidIntoTag } from '../PaidIntoTag';
 
 interface AccountBeforeRowProps {
   row: AccountBeforePayday;
   today: Date;
   several: boolean;
-  // In the desktop card, where a heading sits above the first account
-  isDesktop: boolean;
   // The sum runs across the row, which needs a wide screen; otherwise the amounts sit in
   // boxes under the name, as on a phone
   across: boolean;
@@ -26,13 +25,7 @@ interface AccountBeforeRowProps {
  * One account to spend from, before payday: its balance, what goes out and what's left, then its
  * payments when opened. One that would go below £0 opens with a warning, so it's never missed.
  */
-export const AccountBeforeRow = ({
-  row,
-  today,
-  several,
-  isDesktop,
-  across
-}: AccountBeforeRowProps) => {
+export const AccountBeforeRow = ({ row, today, several, across }: AccountBeforeRowProps) => {
   const { account, lowest, belowFrom } = row;
   // Already below £0 today, before anything goes out
   const overdrawn = account.balance < 0;
@@ -61,6 +54,8 @@ export const AccountBeforeRow = ({
     <span className="flex min-w-0 flex-wrap items-center gap-2">
       <span className="text-base font-extrabold [overflow-wrap:anywhere]">{account.name}</span>
       {several && account.paidInto ? <PaidIntoTag /> : null}
+      {/* Why its money isn't in the figures at the top */}
+      {account.counts ? null : <KeptOutTag />}
     </span>
   );
   const lowLine = (
@@ -82,10 +77,8 @@ export const AccountBeforeRow = ({
   );
 
   return (
-    // A rule above each account. On desktop the first one sets the accounts off from the heading
-    // inside the card; on mobile the heading sits above the card, so the first would only double
-    // the card's own border.
-    <div className={cn('border-t border-border', !isDesktop && 'first:border-t-0')}>
+    // A rule above each account. The first one sets the accounts off from the heading.
+    <div className="border-t border-border">
       <h3>
         <HeaderTag
           {...(empty
@@ -93,6 +86,8 @@ export const AccountBeforeRow = ({
             : {
                 type: 'button' as const,
                 'aria-expanded': open,
+                // Opens inside the tile, which stays where it is
+                'data-inline': true,
                 'aria-controls': listId,
                 onClick: () => setOpen(current => !current)
               })}

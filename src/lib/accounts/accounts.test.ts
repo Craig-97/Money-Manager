@@ -67,8 +67,7 @@ describe('accounts', () => {
       savings: 12850,
       owed: 10000,
       netWorth: 12850,
-      counted: 14200,
-      countedCount: 2
+      counted: 14200
     });
   });
 
@@ -85,12 +84,12 @@ describe('accounts', () => {
   it('describes each account under its name', () => {
     // One account to spend from: it's simply where you get paid
     expect(accountMeta(current, { several: false })).toBe('Where you get paid');
-    // Several: each is spending, with what it's for, and a tag says where pay lands
-    expect(accountMeta(current, { several: true })).toBe('Spending');
-    expect(accountMeta(joint, { several: true })).toBe('Spending · Shared household bills');
-    expect(accountMeta(isa, { several: true })).toBe('Savings · 4.5%');
+    // Several: what each is for, if it says, and a tag says where pay lands
+    expect(accountMeta(current, { several: true })).toBe('');
+    expect(accountMeta(joint, { several: true })).toBe('Shared household bills');
+    expect(accountMeta(isa, { several: true })).toBe('4.5%');
     expect(accountMeta({ ...isa, purpose: 'Holiday fund' }, { several: false })).toBe(
-      'Savings · 4.5% · Holiday fund'
+      '4.5% · Holiday fund'
     );
   });
 });
