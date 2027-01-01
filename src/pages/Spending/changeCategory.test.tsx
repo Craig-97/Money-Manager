@@ -229,7 +229,7 @@ describe('changing a past payment’s category', () => {
     expect(api.callsTo('UpdatePaidCategory')).toHaveLength(1);
   });
 
-  it('leaves the list it was narrowed to, which then says it’s empty', async () => {
+  it('leaves the list it was narrowed to', async () => {
     const { user, openFor, pick } = await open();
     await user.click(screen.getByRole('button', { name: /^General/ }));
     const filter = screen.getByRole('combobox', { name: 'Category' });
